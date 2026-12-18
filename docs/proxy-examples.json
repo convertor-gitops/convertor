@@ -1,0 +1,460 @@
+[
+  {
+    "name": "example-http",
+    "protocol": {
+      "kind": "http",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      }
+    }
+  },
+  {
+    "name": "example-https",
+    "protocol": {
+      "kind": "https",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "tls": {
+        "sni": "example.com"
+      }
+    }
+  },
+  {
+    "name": "example-h2-connect",
+    "protocol": {
+      "kind": "h2-connect",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "max_streams": 5
+    }
+  },
+  {
+    "name": "example-http2",
+    "protocol": {
+      "kind": "http2",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      }
+    }
+  },
+  {
+    "name": "example-http3",
+    "protocol": {
+      "kind": "http3",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      }
+    }
+  },
+  {
+    "name": "example-socks5",
+    "protocol": {
+      "kind": "socks5",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "username": "demo",
+      "password": "example"
+    }
+  },
+  {
+    "name": "example-socks5-tls",
+    "protocol": {
+      "kind": "socks5-tls",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "tls": {
+        "sni": "example.com"
+      }
+    }
+  },
+  {
+    "name": "example-ss",
+    "protocol": {
+      "kind": "ss",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "cipher": "aes-256-gcm",
+      "password": "example",
+      "plugin": {
+        "obfs": {
+          "mode": "http",
+          "host": "example.com"
+        }
+      }
+    }
+  },
+  {
+    "name": "example-ssr",
+    "protocol": {
+      "kind": "ssr",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "cipher": "chacha20-ietf",
+      "password": "example",
+      "obfs": "tls1.2_ticket_auth",
+      "protocol": "auth_sha1_v4"
+    }
+  },
+  {
+    "name": "example-snell",
+    "protocol": {
+      "kind": "snell",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "psk": "sample",
+      "version": 4,
+      "shadow_tls": {
+        "version": 3,
+        "password": "example",
+        "sni": "example.com"
+      }
+    }
+  },
+  {
+    "name": "example-vmess",
+    "protocol": {
+      "kind": "vmess",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "alter_id": 0,
+      "cipher": "aes-128-gcm",
+      "transport": {
+        "ws": {
+          "path": "/example"
+        }
+      }
+    }
+  },
+  {
+    "name": "example-vless",
+    "protocol": {
+      "kind": "vless",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "transport": {
+        "grpc": {
+          "service_name": "example"
+        }
+      },
+      "tls": {
+        "enabled": true,
+        "sni": "example.com"
+      }
+    }
+  },
+  {
+    "name": "example-trojan",
+    "protocol": {
+      "kind": "trojan",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "password": "example",
+      "tls": {
+        "sni": "example.com"
+      }
+    }
+  },
+  {
+    "name": "example-hysteria",
+    "protocol": {
+      "kind": "hysteria",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "auth_str": "sample",
+      "up": "30 Mbps",
+      "down": "200 Mbps"
+    }
+  },
+  {
+    "name": "example-hysteria2",
+    "protocol": {
+      "kind": "hysteria2",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "password": "example",
+      "obfs": {
+        "salamander": "example"
+      }
+    }
+  },
+  {
+    "name": "example-tuic",
+    "protocol": {
+      "kind": "tuic",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "token": "example"
+    }
+  },
+  {
+    "name": "example-tuic-v5",
+    "protocol": {
+      "kind": "tuic-v5",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "password": "example"
+    }
+  },
+  {
+    "name": "example-anytls",
+    "protocol": {
+      "kind": "anytls",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "password": "example",
+      "tls": {
+        "sni": "example.com"
+      }
+    }
+  },
+  {
+    "name": "example-wireguard",
+    "protocol": {
+      "kind": "wireguard",
+      "private_key": {
+        "keystore": "office-key"
+      },
+      "section_name": "office",
+      "ip": "10.20.0.2",
+      "peers": [
+        {
+          "public_key": "sample1",
+          "allowed_ips": [
+            "10.20.0.0/24"
+          ],
+          "endpoint": {
+            "server": "192.0.2.1",
+            "port": 51820
+          }
+        },
+        {
+          "public_key": "sample2",
+          "allowed_ips": [
+            "10.30.0.0/24"
+          ],
+          "endpoint": {
+            "server": "192.0.2.2",
+            "port": 51820
+          }
+        }
+      ]
+    }
+  },
+  {
+    "name": "example-tailscale",
+    "protocol": {
+      "kind": "tailscale",
+      "auth": "interactive",
+      "hostname": "example-device",
+      "section_name": "home"
+    }
+  },
+  {
+    "name": "example-easytier",
+    "protocol": {
+      "kind": "easytier",
+      "network_name": "example",
+      "peers": [
+        "tcp://192.0.2.8:11010"
+      ]
+    }
+  },
+  {
+    "name": "example-zerotier",
+    "protocol": {
+      "kind": "zerotier",
+      "network": "0123456789abcdef"
+    }
+  },
+  {
+    "name": "example-external",
+    "protocol": {
+      "kind": "external",
+      "exec": "/example/placeholder",
+      "args": [
+        "example"
+      ],
+      "local_port": 1080
+    }
+  },
+  {
+    "name": "example-lua",
+    "protocol": {
+      "kind": "lua",
+      "url": "https://example.com/example.lua"
+    }
+  },
+  {
+    "name": "example-ssh",
+    "protocol": {
+      "kind": "ssh",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "username": "demo",
+      "auth": {
+        "keystore": "office-key"
+      }
+    }
+  },
+  {
+    "name": "example-masque",
+    "protocol": {
+      "kind": "masque",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "auth": {
+        "basic": {
+          "username": "demo",
+          "password": "example"
+        }
+      }
+    }
+  },
+  {
+    "name": "example-trust-tunnel",
+    "protocol": {
+      "kind": "trust-tunnel",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "username": "demo",
+      "password": "example"
+    }
+  },
+  {
+    "name": "example-mieru",
+    "protocol": {
+      "kind": "mieru",
+      "server": "192.0.2.10",
+      "port": {
+        "range": "2000-2099"
+      },
+      "username": "demo",
+      "password": "example"
+    }
+  },
+  {
+    "name": "example-sudoku",
+    "protocol": {
+      "kind": "sudoku",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "key": "mock"
+    }
+  },
+  {
+    "name": "example-shadowquic",
+    "protocol": {
+      "kind": "shadowquic",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "username": "demo",
+      "password": "example"
+    }
+  },
+  {
+    "name": "example-juicity",
+    "protocol": {
+      "kind": "juicity",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "uuid": "00000000-0000-4000-8000-000000000001",
+      "password": "example"
+    }
+  },
+  {
+    "name": "example-brook",
+    "protocol": {
+      "kind": "brook",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "password": "example"
+    }
+  },
+  {
+    "name": "example-relay",
+    "protocol": {
+      "kind": "relay",
+      "extra": {}
+    }
+  },
+  {
+    "name": "example-openconnect",
+    "protocol": {
+      "kind": "openconnect",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "username": "demo",
+      "password": "example",
+      "path": "/login"
+    }
+  },
+  {
+    "name": "example-openvpn",
+    "protocol": {
+      "kind": "openvpn",
+      "endpoint": {
+        "server": "192.0.2.10",
+        "port": 443
+      },
+      "ca": "example-ca",
+      "auth": {
+        "password": {
+          "username": "demo",
+          "password": "example"
+        }
+      }
+    }
+  }
+]

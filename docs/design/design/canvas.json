@@ -1,0 +1,505 @@
+{
+  "artboards": [
+    {
+      "file": "archive/Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "Material 版 · 主界面",
+      "expand": "fill",
+      "page": "archive",
+      "is_interactive": true
+    },
+    {
+      "file": "archive/Spec.dc.html",
+      "x": 0,
+      "y": 1300,
+      "w": 1440,
+      "h": 2320,
+      "title": "Material 版 · 规范",
+      "page": "archive"
+    },
+    {
+      "file": "Main.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "主界面",
+      "expand": "fill",
+      "page": "main",
+      "is_interactive": true
+    },
+    {
+      "file": "S-ListHeader.dc.html",
+      "x": 0,
+      "y": 1300,
+      "w": 760,
+      "h": 278,
+      "title": "S-ListHeader · 列表标题",
+      "page": "main"
+    },
+    {
+      "file": "S-Condition.dc.html",
+      "x": 800,
+      "y": 1300,
+      "w": 760,
+      "h": 417,
+      "title": "S-Condition · 条件行",
+      "page": "main"
+    },
+    {
+      "file": "S-SubscriptionForm.dc.html",
+      "x": 1600,
+      "y": 1300,
+      "w": 760,
+      "h": 880,
+      "title": "S-SubscriptionForm · 订阅表单",
+      "page": "main"
+    },
+    {
+      "file": "S-Section.dc.html",
+      "x": 2400,
+      "y": 1300,
+      "w": 760,
+      "h": 2139,
+      "title": "S-Section · 节点列表",
+      "page": "main"
+    },
+    {
+      "file": "S-RuleTable.dc.html",
+      "x": 0,
+      "y": 3499,
+      "w": 760,
+      "h": 631,
+      "title": "S-RuleTable · 只读规则表",
+      "page": "main"
+    },
+    {
+      "file": "S-Issue.dc.html",
+      "x": 800,
+      "y": 3499,
+      "w": 760,
+      "h": 197,
+      "title": "S-Issue · 健康提示",
+      "page": "main"
+    },
+    {
+      "file": "Cond-0.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 700,
+      "h": 406,
+      "title": "条件区 · 现状（对照）",
+      "page": "explore"
+    },
+    {
+      "file": "Cond-A.dc.html",
+      "x": 770,
+      "y": 0,
+      "w": 700,
+      "h": 547,
+      "title": "条件区 · A 一句话",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-B.dc.html",
+      "x": 1540,
+      "y": 0,
+      "w": 700,
+      "h": 521,
+      "title": "条件区 · B 胶囊输入框",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-C.dc.html",
+      "x": 2310,
+      "y": 0,
+      "w": 700,
+      "h": 546,
+      "title": "条件区 · C 表格",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-D.dc.html",
+      "x": 3080,
+      "y": 0,
+      "w": 700,
+      "h": 709,
+      "title": "条件区 · D 提纲",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-E.dc.html",
+      "x": 3850,
+      "y": 0,
+      "w": 700,
+      "h": 793,
+      "title": "条件区 · E 摘要胶囊 + 弹层",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-F.dc.html",
+      "x": 770,
+      "y": 943,
+      "w": 700,
+      "h": 546,
+      "title": "条件区 · F 一段文字",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-G.dc.html",
+      "x": 1540,
+      "y": 943,
+      "w": 700,
+      "h": 631,
+      "title": "条件区 · G 指给它看",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-H.dc.html",
+      "x": 2310,
+      "y": 943,
+      "w": 700,
+      "h": 618,
+      "title": "条件区 · H 筛选栏",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-I.dc.html",
+      "x": 3080,
+      "y": 943,
+      "w": 700,
+      "h": 659,
+      "title": "条件区 · I 磁贴",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Cond-J.dc.html",
+      "x": 3850,
+      "y": 943,
+      "w": 700,
+      "h": 648,
+      "title": "条件区 · J 清单 + 检查器",
+      "page": "explore",
+      "is_interactive": true
+    },
+    {
+      "file": "Playground.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "编排 · 色块（上一版）",
+      "expand": "fill",
+      "page": "play",
+      "is_interactive": true
+    },
+    {
+      "file": "Blueprint.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "编排 · 蓝图",
+      "expand": "fill",
+      "page": "play",
+      "is_interactive": true
+    },
+    {
+      "file": "Seats.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "座位图",
+      "page": "forms",
+      "is_interactive": true
+    },
+    {
+      "file": "Lines.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "线路图",
+      "page": "forms",
+      "is_interactive": true
+    },
+    {
+      "file": "Page.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "一页纸",
+      "page": "forms",
+      "is_interactive": true
+    },
+    {
+      "file": "Cards.dc.html",
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "编排 · 卡片和线",
+      "expand": "fill",
+      "page": "cards",
+      "is_interactive": true
+    },
+    {
+      "file": "Split.dc.html",
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "编排 · 分栏",
+      "expand": "fill",
+      "page": "cards",
+      "is_interactive": true
+    },
+    {
+      "file": "Bench.dc.html",
+      "x": 3040,
+      "y": 0,
+      "w": 1440,
+      "h": 900,
+      "title": "编排 · 台面",
+      "expand": "fill",
+      "page": "cards",
+      "is_interactive": true
+    }
+  ],
+  "annotations": [
+    {
+      "id": "n1",
+      "x": 1520,
+      "y": 0,
+      "w": 380,
+      "maxH": 210,
+      "text": "实时\n任何编辑立刻更新订阅链接；结果栏按防抖 350ms + 模拟后端往返 500ms 返回，期间顶部有进度条、状态写「更新中」。没有「生成」按钮。",
+      "fill": "blue",
+      "page": "archive"
+    },
+    {
+      "id": "n2",
+      "x": 1520,
+      "y": 230,
+      "w": 380,
+      "maxH": 210,
+      "text": "模拟订阅更新\n点「备用订阅」的刷新：节点改成和 DemoLine 一样的名字 → 撞名 2、链接标红「拉取会失败」。\n点 DemoLine 的刷新：少了「美国 07」→ 写着它的条件报「这次没有出现」。",
+      "fill": "orange",
+      "page": "archive"
+    },
+    {
+      "id": "n3",
+      "x": 1520,
+      "y": 460,
+      "w": 380,
+      "maxH": 210,
+      "text": "修复撞名\n进入备用订阅，前缀填「备用」、分隔符 ｜。示意、计数、健康检查、策略组成员和配置文本随之重算。",
+      "fill": "orange",
+      "page": "archive"
+    },
+    {
+      "id": "n4",
+      "x": 1520,
+      "y": 690,
+      "w": 380,
+      "maxH": 210,
+      "text": "跳转与高亮\n健康检查每条可点，跳到出问题的地方并闪一下。条件后的命中数、节点上的标签、被排除节点的「排除 N」都可点：结果栏高亮并显示「命中 N」。",
+      "fill": "blue",
+      "page": "archive"
+    },
+    {
+      "id": "n5",
+      "x": 1930,
+      "y": 0,
+      "w": 380,
+      "maxH": 210,
+      "text": "撤销 / 重做\n顶栏按钮。删除订阅需点两次，之后的提示里可直接撤销。文字类修改在离开输入框或按回车时生效，Esc 放弃。",
+      "fill": "gray",
+      "page": "archive"
+    },
+    {
+      "id": "n6",
+      "x": 1930,
+      "y": 230,
+      "w": 380,
+      "maxH": 210,
+      "text": "勾选成组\n在结果栏勾选节点 → 操作栏可起名「打成标签」或「建成组」。被规则、FINAL 或其他组用着的组不能删，悬停垃圾桶看是谁在用。",
+      "fill": "gray",
+      "page": "archive"
+    },
+    {
+      "id": "n7",
+      "x": 1930,
+      "y": 460,
+      "w": 380,
+      "maxH": 210,
+      "text": "外观与入口\n主题、密度：顶栏右侧或画板 Tweaks。源页面：点左栏卡片。弹窗：左栏的 + 和节点旁的铅笔。三栏分隔线可拖宽；窄于 900px 变成三个可切换面板。",
+      "fill": "gray",
+      "page": "archive"
+    },
+    {
+      "id": "n8",
+      "x": 1930,
+      "y": 690,
+      "w": 380,
+      "maxH": 210,
+      "text": "演示数据\nDemoLine 10 节点（2 个信息节点被排除）、备用订阅 4 节点、我的节点 4 个（东京 VPS 是 Snell v4 → 仅 Surge；美国 10 是 VLESS → 仅 Mihomo）。",
+      "fill": "teal",
+      "page": "archive"
+    },
+    {
+      "id": "n9",
+      "x": 1520,
+      "y": 0,
+      "w": 380,
+      "maxH": 460,
+      "text": "工作台（唯一的正式方案；早期的 Material 版在「归档」页）\n暖奶油底 / 炭灰底、粉彩填色 + 同色描边 + 2px 硬投影、Geist 字体。亮 / 暗在顶栏右侧或画板 Tweaks 切换。\n顶栏有两个页签：「工作台」是客户端无关的主界面，以两栏为本——左边编辑、右边结果；订阅源和我的节点那一栏只在窗口放得下三栏时（≥1228px）并排，放不下就是从左边滑出的抽屉（顶栏最左的按钮打开；点外面、按 Esc、或从里面打开某个订阅就收起），760px 以下两栏再并成一栏、顶栏切「方案 / 结果」；任何宽度都不横向滚动（中区是上中下：页签栏通铺当头、中间列表滚动、底部固定一张「＋ 新增」虚线卡；三个页签：标签、策略组、规则；编辑栏的卡片不带结果预览——标签卡的头上和每条条件上都有一颗「定位」数字（设计系统的 Count locate：准星 + 数字），点它到右栏看它数的东西（高亮命中的节点）；节点都直接写在主配置里；开了「自家规则」的订阅，规则按策略分桶成 RULE-SET、指向同名策略（指向订阅自己策略组的不收），排在自己的规则之后、FINAL 之前；Mihomo 的每个组都写 empty-fallback: REJECT，组空了就拒绝、不静默直连；接入页的链接行不写节点数（那是上游的内容）；右栏结果是四个页签：节点、策略组、规则、规则供应（每个规则集指向的策略和里面的规则）；页签占满一行，状态标签在默认宽度下只留图标、悬停出文字，右栏拖宽后文字回来）；「接入」是两个面板：左面板是设计系统的 SideNav（宽 250 / 窄 62 / 隐藏，Tweaks 里 navMode；图标列 30px）选客户端 app（Surge、Clash Verge Rev、Clash Party、ClashX Meta、FlClash、Stash、Shadowrocket，图标是各 app 图标的线稿遮罩（按文字色上色，内嵌 data URI），平台是无边的淡底灰标签（选中的那项深一级）；「安装」卡上的平台标签才带色）；右边没有面板底，但按面板的圆角裁切、与侧栏齐平，一列卡片往下走——「安装」（标题行：平台彩色标签，右端是这个客户端的参数 interval / strict，改了链接、二维码、配置一起变；一行三个等宽按钮：在 X 中安装 / 扫描二维码（只有码的 popover，点外面即关）/ 下载文件）、链接列方案里有名字的东西：主配置、Surge 另有一段可贴片段（managed-config 行；Rule Provider 块和 rule-provider 清单要靠后端分桶上游规则，不在前端）。没有配置预览：主配置链接在浏览器里打开就是那份文件；方案指纹在「链接」标题行右端。没有「生成」：一切随方案实时变，服务器不存状态；主链接是 deflate 后的方案（约 1.6 KB）。点顶栏最右的「组件库」（或 Tweaks 里把 route 切成 lib）进入组件库——6 个共享组件（只有被两处以上引用的块才单独成组件：列表标题、条件行、订阅表单、节点列表、只读规则表、健康提示），亮 / 暗并排，样例由同一个引擎喂数据、可以直接操作。\n基座来自独立的「Convertor 设计系统」artifact（令牌 + 19 个原子组件），已安装到画布的 ds/convertor/，主界面和共享组件用 x-import 挂它的真组件；改颜色、字号、按钮、下拉去设计系统改，再重新安装一次。自动分组按维度分层：第一个维度是顶层组，后面的维度一层层往下切，每层有自己的择优模式，父组的成员是子组。链接就是方案：服务器和工作台都不存状态，整个方案编码在链接里（schema 版本 + 校验和 + 正文），Surge 的更新间隔 / 严格也是方案的一部分。标签卡、组卡、弹窗这些只出现一次的区块直接写在主界面里；组件文件只有结构，数据都在页面里。要改哪块，直接说区块名。",
+      "fill": "purple",
+      "page": "main"
+    },
+    {
+      "id": "t1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Material 版（已归档）",
+      "kind": "title1",
+      "page": "archive"
+    },
+    {
+      "id": "t5",
+      "x": 0,
+      "y": 1020,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Material 版 · 规范",
+      "kind": "title1",
+      "page": "archive"
+    },
+    {
+      "id": "t6",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1440,
+      "text": "Convertor 工作台 · Creem 风格",
+      "kind": "title1",
+      "page": "main"
+    },
+    {
+      "id": "n10",
+      "x": 1520,
+      "y": 500,
+      "w": 380,
+      "maxH": 420,
+      "text": "Convertor 怎么用基座（产品层约定；基础库只说长什么样，这些映射不在它里面）\n色相：violet 主动作与聚焦；peach 次主动作（复制、生成）；green 只给组；blue 给来源；teal 给私有 / 自建；amber 提醒；red 阻断与删除。标签这类用户命名的对象按色板循环 violet → blue → teal → peach → amber，取用得最少的，建好后不再变。\n图标块：来源 blue + link，组 green + layers，标签按自己的色相 + tag，自动分组 green 虚线 + spark。\nLabel：solid 给引用（标签 / 组 / 成员，可点），outline 给协议，status 给健康状态（一切正常 / 拉取会失败），dashed 给自动组，neutral 给跳过 / 内置值。Chip：plain 节点，solid 组，dashed 自动组，mono 内置策略（DIRECT / REJECT）。\nDropdown state：warn = 目标组没有节点，error = 目标不存在；caret=plus = 选一个来添加成员。Count：命中 0 给 hue=amber；能带人去结果栏看的数字用 locate（定位按钮）。Button variant=word：条件行的且 / 或。IconButton hue=red：删除类。code 面：链接行、配置片段、配置预览。\n专有名词保留原文：Surge、Mihomo、FINAL、DIRECT、RULE-SET、managed-config。",
+      "fill": "blue",
+      "page": "main"
+    },
+    {
+      "id": "t7",
+      "x": 0,
+      "y": 1100,
+      "w": 240,
+      "maxW": 1440,
+      "text": "共享组件源文件 · 6 个（静态缩略；在主界面的「组件库」里看活的）",
+      "kind": "title1",
+      "page": "main"
+    },
+    {
+      "id": "xt1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1440,
+      "text": "条件区 · 十个方向（最左是现状，对照用）",
+      "kind": "title1",
+      "page": "explore"
+    },
+    {
+      "id": "xn1",
+      "x": -460,
+      "y": 0,
+      "w": 380,
+      "maxH": 760,
+      "text": "怎么看\n同一个标签（流媒体：名称 包含 香港，或 名称 等于 美国 07 / 美国 08 / 美国 - 备用）的十种做法。除了「现状」，每张都能直接点、直接打字：背后是同一份 11 个节点的假数据，命中数是活的，点准星数字会列出命中了谁，右上角「重来」复位。板子底下四句话说清怎么加值、删值、加条件、删条件。\n\nA 一句话——读起来是句子，没有控件框。\nB 胶囊输入框——一条一行，字段、匹配方式各一个下拉，值是输入框里的胶囊，打字和退格。\nC 表格——一切都是格子，最后一行永远空着。\nD 提纲——「或」收到顶上一个开关；条件竖着排，值一行一个。\nE 摘要胶囊 + 弹层——平时只读一行；点开在弹层里勾选。\nF 一段文字——条件就是几行字，直接打，右栏逐行给命中数。\nG 指给它看——不写条件，节点摆出来点；关键字一把带进来。\nH 筛选栏——像购物网站，一栏一行，值按下去就是。\nI 磁贴——一条一块，命中数当标题。\nJ 清单 + 检查器——左边只读清单，右边改选中的那条。\n\nG、H 换了模型（不再是「字段 + 匹配 + 值」的自由组合），表达力比别的弱，胜在一眼看全。\n\n匹配方式跟着字段走，从不把「字段 × 匹配方式」排成一张单子：名称有 包含 / 不包含 / 等于 / 不等于 / 开头是 / 结尾是；地区、协议只有 是 / 不是。换字段时匹配方式保留正反（不包含 → 不是），值清空。\n\n选一个方向（或者点名要混搭哪几处），再做进工作台。",
+      "fill": "purple",
+      "page": "explore"
+    },
+    {
+      "id": "p1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1440,
+      "text": "编排 · 先摆预期，再兑现",
+      "kind": "title1",
+      "page": "play"
+    },
+    {
+      "id": "f1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1440,
+      "text": "编排 · 三种样子",
+      "kind": "title1",
+      "page": "forms"
+    },
+    {
+      "id": "c1",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1440,
+      "text": "编排 · 卡片和线",
+      "kind": "title1",
+      "page": "cards"
+    }
+  ],
+  "launch": {
+    "view": "canvas",
+    "page": "main"
+  },
+  "pages": [
+    {
+      "id": "cards",
+      "name": "编排 · 卡片和线"
+    },
+    {
+      "id": "forms",
+      "name": "编排 · 三种样子"
+    },
+    {
+      "id": "play",
+      "name": "编排 · 新方向"
+    },
+    {
+      "id": "main",
+      "name": "工作台"
+    },
+    {
+      "id": "archive",
+      "name": "归档 · Material 版"
+    },
+    {
+      "id": "explore",
+      "name": "探索 · 条件区"
+    }
+  ]
+}

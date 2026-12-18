@@ -1,0 +1,19 @@
+<!-- @dsCard group="输入" height=344 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Input — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function App() {
+  var a = React.useState('DemoLine'), b = React.useState('https://sub.example.net/api/v1/client/subscribe?token=demo'), c = React.useState('香港'), d = React.useState('');
+  return h(F, null,
+    h('div', { className: 'cv-preview__row' }, h(C.Input, { 'aria-label': '名称', placeholder: '名称', value: a[0], onChange: function (e) { a[1](e.target.value); }, style: { maxWidth: 200 } }), h(C.Input, { 'aria-label': '链接', mono: true, placeholder: 'https://', value: b[0], onChange: function (e) { b[1](e.target.value); } }), h('span', { className: 'cv-preview__cap' }, '标准 · 等宽')),
+    h('div', { className: 'cv-preview__row' }, h(C.Input, { size: 'sm', 'aria-label': '值', placeholder: '值', value: c[0], onChange: function (e) { c[1](e.target.value); }, style: { maxWidth: 160 } }), h(C.Input, { size: 'sm', mono: true, 'aria-label': '值', placeholder: '值', defaultValue: 'netflix.com', style: { maxWidth: 160 } }), h(C.Input, { 'aria-label': '必填', placeholder: '必填项', invalid: true, value: d[0], onChange: function (e) { d[1](e.target.value); }, style: { maxWidth: 160 } }), h('span', { className: 'cv-preview__cap' }, '小号 · 必填未填（invalid：描边变红）')),
+    h('div', { className: 'cv-preview__row' }, h(C.Input, { type: 'password', mono: true, 'aria-label': '密码', defaultValue: 'demo-password', style: { maxWidth: 200 } }), h(C.Input, { multiline: true, 'aria-label': '多行', placeholder: '粘贴多行文本' }), h('span', { className: 'cv-preview__cap' }, '密码 · 多行（等宽）')));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

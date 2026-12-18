@@ -1,0 +1,22 @@
+<!-- @dsCard group="动作" height=160 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>IconButton — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function row(cap, kids) { return h('div', { className: 'cv-preview__row' }, kids.concat([h('span', { className: 'cv-preview__cap' }, cap)])); }
+function App() {
+  var st = React.useState(false), confirming = st[0];
+  return h(F, null,
+    row('图标集里的任意图标；无底色，悬停铺底', ['plus', 'trash', 'refresh', 'pencil', 'x', 'up', 'down', 'copy', 'undo', 'redo'].map(function (n) { return h(C.IconButton, { key: n, icon: n, label: n }); })),
+    row('hue="red" 悬停变红 · 禁用 · 带 tip · 二次确认（点垃圾桶）· 小号', [h(C.IconButton, { icon: 'trash', label: '删除', hue: 'red' }), h(C.IconButton, { icon: 'up', label: '上移', disabled: true }), h(C.IconButton, { icon: 'refresh', label: '刷新', tip: '上次读取 09:12' }),
+      confirming ? h(C.IconButton, { confirm: true, confirmText: '确认删除', label: '确认删除', onClick: function () { st[1](false); } }) : h(C.IconButton, { icon: 'trash', label: '删除订阅', hue: 'red', onClick: function () { st[1](true); } }),
+      h(C.IconButton, { icon: 'x', label: '移除', size: 'sm', iconSize: 'sm' })]));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

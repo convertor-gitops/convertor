@@ -1,0 +1,17 @@
+<!-- @dsCard group="输入" height=94 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>InlineEdit — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function App() {
+  var v = React.useState('流媒体');
+  return h(F, null, h(C.InlineEdit, { 'aria-label': '名称', placeholder: '名称', value: v[0], onChange: function (e) { v[1](e.target.value); } }), h(C.InlineEdit, { 'aria-label': '组名', placeholder: '组名', defaultValue: '这个组的名字实在太长了以至于需要截断显示才行', style: { maxWidth: 200 } }), h(C.InlineEdit, { 'aria-label': '组名', placeholder: '占位', defaultValue: '' }), h('span', { className: 'cv-preview__cap' }, '静止像文字，悬停出边框和铅笔，点进去是输入框；占弹性一格（最宽 280），再长也截断'));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

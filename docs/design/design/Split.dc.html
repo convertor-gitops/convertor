@@ -1,0 +1,299 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--ground:#f8f4f1;--panel:#fbf9f8;--surface:#ffffff;--well:#efe8e4;--input:#ffffff;--thumb:#ffffff;--highlight:#efe8e4;--code:#eee7dc;--line:#d1c6bf;--line-strong:#b5a399;--line-focus:#ab988c;--dash:#b5a399;--code-edge:#cabbab;--text:#181614;--text-2:#181614b2;--text-3:#18161499;--ink:#181614;--ink-soft:#3b3734;--on-tint:#181614;--code-text:#181614;--code-text-2:#1816148c;--hover:#1816140d;--row-hover:#18161408;--scrim:#00000059;--violet:#d1c3fe;--violet-edge:#927dd0;--violet-ink:#745cb4;--peach:#ffc19b;--peach-edge:#ba7a53;--peach-ink:#975a35;--green:#a1e0a9;--green-edge:#319751;--green-ink:#137738;--amber:#fad779;--amber-edge:#b67700;--amber-ink:#945a00;--blue:#a2cfff;--blue-edge:#3070c7;--blue-ink:#2a6ac0;--red:#ffaeb7;--red-edge:#bb515e;--red-ink:#ad4251;--teal:#95e1e0;--teal-edge:#228a8f;--teal-ink:#007277;--gray:#efe8e4;--gray-edge:#b5a399;--blue-tint:#a2cfff;--green-tint:#a1e0a9;--peach-tint:#ffc19b;--tint-chip:#ffffff;--tint-tile:#ffffff85;--tint-tile-hover:#ffffffc7;--tint-ink-amber:#7e4600;--green-soft:#a1e0a966;--violet-soft:#d1c3fe66;--red-soft:#ffaeb752;--amber-soft:#fad77957;--focus:#927dd0;--lip-1:0 1px 0 0 #d1c6bf;--lip-2:0 2px 0 0 #d1c6bf;--lip-3:0 3px 0 0 #d1c6bf;--lip-4:0 4px 0 0 #d1c6bf;--pop:0 14px 34px -10px #00000038;--focus-ring:0 0 0 3px #d1c3fe99;--space-2:2px;--space-4:4px;--space-6:6px;--space-8:8px;--space-10:10px;--space-12:12px;--space-14:14px;--space-16:16px;--space-18:18px;--space-24:24px;--radius-xs:4px;--radius-sm:6px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-pill:999px;--control:28px;--control-sm:26px;--row:30px;--icon:15px;--icon-sm:12px;--tile:24px;--badge:18px;--checkbox:16px;--fs-body:13px;--fs-label:12px;--fs-badge:11.5px;--fs-code:12px;--fs-code-xs:9.5px;--fs-title:14px;--fs-heading:16px;--icon-dim:0.7;--icon-faint:0.6;--disabled:0.4;--font-sans:"Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;--font-mono:"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei UI", monospace;--font-display:"Gasoek One", "Geist", -apple-system, BlinkMacSystemFont, sans-serif;--text-body:400 13px/1.45 var(--font-sans);--text-body-medium:500 13px/1.45 var(--font-sans);--text-body-strong:600 13px/1 var(--font-sans);--text-title:600 14px/1.3 var(--font-sans);--text-heading:600 16px/1.3 var(--font-sans);--text-label:500 12px/1.45 var(--font-sans);--text-label-strong:600 12px/1 var(--font-sans);--text-badge:600 11.5px/1 var(--font-sans);--text-overline:700 11.5px/1 var(--font-sans);--text-code:400 12px/1.55 var(--font-mono);--text-code-medium:500 12px/1 var(--font-mono);--text-code-xs:600 9.5px/1 var(--font-mono);--text-wordmark:400 18px/1 var(--font-display);}}</style>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Convertor 编排 · 分栏</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/convertor/tokens.css">
+<link rel="stylesheet" href="ds/convertor/components/bundle.css">
+<script src="ds/convertor/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&amp;family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+/* Sources are cards. Policy groups and rule-sets are one split list: pick a group on the left, its rule-sets are on the right. */
+.c{position:relative;height:100vh;min-height:560px;overflow:hidden;background:var(--ground);color:var(--text);font:500 15.5px/1.35 var(--font-sans);-webkit-font-smoothing:antialiased;outline:none;user-select:none;-webkit-user-select:none}
+.c[data-theme="light"]{color-scheme:light}.c[data-theme="dark"]{color-scheme:dark;--line-focus:#8b8c90;--well:#3e3f42}
+.c *{box-sizing:border-box}
+:where(.c) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:where(.c) input{font:inherit;color:inherit;background:none;border:0;padding:0;outline:none;min-width:0;user-select:text;-webkit-user-select:text}
+.c .sc-host{display:contents}
+.c button:focus-visible{outline:3px solid var(--violet-edge);outline-offset:2px}
+.page{position:absolute;inset:0;padding:62px 26px 24px;display:grid;grid-template-columns:minmax(226px,284px) minmax(0,1fr);gap:0 34px}
+.side{min-width:0;min-height:0;display:flex;flex-direction:column;position:relative}
+.cap{display:flex;align-items:center;gap:8px;height:42px;flex:none;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.c .more{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--text-2)}
+.c .more:hover{background:var(--text);color:var(--ground)}
+.list{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-focus) transparent;display:flex;flex-direction:column;gap:10px;padding:12px 4px 12px 2px;margin:0 -4px 0 -2px}
+.split{flex:1;min-height:0;display:grid;grid-template-columns:minmax(244px,2fr) minmax(0,3fr);border:2px solid var(--line-strong);border-radius:22px;background:var(--surface);overflow:hidden}
+.c[data-theme="dark"] .split{border-color:var(--line)}
+.caps{display:grid;grid-template-columns:minmax(244px,2fr) minmax(0,3fr);flex:none}.caps .cap{padding-left:14px}
+.split .list{margin:0;padding:10px 0 12px 12px;gap:10px}.split .list:first-child{scrollbar-width:none}
+.split .pane{padding:10px 14px 14px;background:var(--tint);transition:background-color .25s}
+.split{--tint:color-mix(in oklab,var(--h) 46%,var(--surface))}
+.c[data-theme="dark"] .split{--tint:color-mix(in oklab,var(--h) 24%,var(--surface))}
+.split.plain{--tint:var(--highlight)}.c[data-theme="dark"] .split.plain{--tint:var(--ground)}
+
+.it{flex:none;position:relative;touch-action:pan-y;cursor:grab;border-radius:15px;outline:none}
+.it:focus-visible{outline:3px solid var(--violet-edge);outline-offset:2px}
+.it.gone{opacity:.25}
+.row{display:flex;align-items:center;gap:11px;height:54px;padding:0 16px;white-space:nowrap;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.row .nm{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;min-width:2em}
+.row .sub{margin-left:auto;font-size:15px;font-weight:500;letter-spacing:0;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row .no{width:21px;flex:none;font-size:15px;letter-spacing:0;font-weight:400;color:var(--text-2);font-variant-numeric:tabular-nums}
+.face{border-radius:15px;border:2px solid var(--line-strong);background:var(--surface);box-shadow:0 3px 0 0 var(--line-strong)}
+.face > .row{height:50px}
+.c[data-theme="dark"] .face{border-color:var(--line);box-shadow:var(--lip-2)}
+.face.hollow{border-style:dashed;border-color:var(--line-focus)!important;background:transparent;box-shadow:none!important}
+.src .row .sub{flex:none}
+.it.open{cursor:default}
+/* whether the picked group takes nodes from this source */
+.c .tick{width:28px;height:28px;margin-right:-6px;flex:none;border-radius:50%;display:grid;place-items:center;border:2px dashed var(--line-focus);color:transparent;transition:scale .18s cubic-bezier(.3,1.6,.5,1)}
+.c .tick:hover{scale:1.14;border-color:var(--text)}
+.c .tick.on{border:2px solid var(--he);background:var(--h);color:var(--ink)}
+
+.grp{border-radius:14px 0 0 14px;margin-right:0}
+.grp .dot{width:24px;height:24px;border-radius:8px;flex:none;background:var(--h);border:2px solid var(--he)}
+.grp.cv-hue-gray .dot{background:var(--highlight);border-color:var(--line-focus)}
+.grp.hollow .dot{background:transparent;border-style:dashed}
+.grp .dot.all{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:0;overflow:hidden;border-color:var(--line-focus);max-height:none}.dot.all i{background:var(--h)}
+.grp:hover{background:var(--hover)}
+.grp.sel{background:var(--tint)}
+.grp.over{background:var(--h);color:var(--ink)}.grp.over .sub{color:inherit}
+.grp .edit{width:30px;height:30px;margin-right:-4px;flex:none;border-radius:50%;display:none;place-items:center}
+.grp.sel .edit{display:grid}.c .grp .edit:hover{background:var(--text);color:var(--ground)}
+.grp.sel .row .sub{color:inherit;opacity:.8}
+.rest .face{background:var(--text);border-color:var(--text);color:var(--ground);box-shadow:none}
+.pill{margin-left:auto;flex:none;display:inline-flex;align-items:center;height:30px;padding:0 13px;border-radius:99px;font-size:15px;font-weight:600;letter-spacing:0;background:var(--h);color:var(--ink)}
+.pill.cv-hue-gray{background:var(--highlight);color:var(--text)}
+.pill.none{background:none;border:2px dashed var(--line-focus);color:var(--text-2)}
+.to{display:flex;flex-wrap:wrap;gap:7px}
+.c .rule .to .chip{background:var(--h);color:var(--ink)}.c .rule .to .chip.cv-hue-gray{background:var(--highlight);color:var(--text)}
+.c .rule .to .chip.on{background:var(--h);color:var(--ink);outline:2.5px solid var(--text);outline-offset:1.5px}
+.ghost{position:absolute;left:0;top:0;z-index:20;pointer-events:none;width:250px;rotate:-1.5deg}
+.ghost .face{box-shadow:0 16px 28px -10px #0006}
+.held,.held *{cursor:grabbing!important}
+.in{padding:13px 15px 15px;display:flex;flex-direction:column;gap:11px}
+.in .title{font-size:19px;font-weight:700;letter-spacing:-.02em;width:100%}
+.ln{display:flex;align-items:center;gap:8px;min-height:30px;font-weight:400;font-size:14.5px}
+.ln span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c .x{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;opacity:.6}
+.c .x:hover{opacity:1;background:var(--hover)}
+.in .write{height:36px;border-radius:10px;padding:0 12px;width:100%;background:var(--well);font-size:14.5px;font-weight:400}
+.group .in .write{background:#ffffff8c}.group .face.hollow .in .write{background:var(--well)}
+.write::placeholder{color:currentColor;opacity:.62}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.c .chip{height:32px;padding:0 12px;border-radius:99px;font-size:14.5px;background:#ffffff73;display:inline-flex;align-items:center;gap:6px}
+.c .chip.on{background:var(--ink);color:#fff}
+.face.hollow .chip,.pop .chip{background:var(--well)}
+.face.hollow .chip.on,.pop .chip.on{background:var(--text);color:var(--ground)}
+.all{max-height:186px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;font-size:14px;font-weight:400;line-height:26px;scrollbar-width:thin;scrollbar-color:var(--line-focus) transparent}
+.all span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .del{align-self:flex-start;font-size:14px;opacity:.72}
+.c .del:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+
+.grp .in .write{background:var(--surface)}.grp .in .chip{background:var(--surface)}.grp .in .chip.on{background:var(--text);color:var(--ground)}
+.src .in .chip,.add .chip{background:var(--well);cursor:pointer}
+.src .in .chip.on{background:var(--text);color:var(--ground)}
+.c .chip:hover{box-shadow:inset 0 0 0 1.5px currentColor}
+.have{font-size:14.5px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.in .all{grid-auto-rows:26px}
+.mine{max-height:200px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-focus) transparent}
+.chip input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.chip:focus-within{outline:3px solid var(--violet-edge);outline-offset:2px}
+.head{position:absolute;left:26px;right:22px;top:16px;display:flex;align-items:center;gap:8px;pointer-events:none;z-index:12;font-size:14px}
+.head > *{pointer-events:auto}
+.wm{font:400 20px/1 var(--font-display);letter-spacing:-.01em;text-transform:uppercase;margin-right:auto}
+.pop{position:absolute;right:22px;top:58px;width:340px;z-index:13;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--lip-3),var(--pop);padding:16px;display:flex;flex-direction:column;gap:12px;font-size:15px}
+.c .add{right:auto;left:0;top:40px;width:300px}
+.err{font-size:14px;color:var(--red-ink);font-weight:400}.err:empty{display:none}
+.soft{color:var(--text-2);font-weight:400}
+@media (prefers-reduced-motion:reduce){.c *{transition-duration:0s!important}}
+</style>
+</helmet>
+<div class="c {{cls}}" data-theme="{{theme}}" ref="{{rootRef}}" tabIndex="-1" onKeyDown="{{keys}}" onPointerDown="{{away}}" onDragOver="{{dragOver}}" onDrop="{{dropFile}}">
+  <div class="page">
+    <section class="side"><div class="cap"><span>订阅源</span><button type="button" class="more" aria-label="加一个订阅源" onClick="{{addSub}}"><x-import component-from-global-scope="Convertor.Icon" name="plus" size="{{18}}" stroke="{{2.25}}"></x-import></button></div>
+      <div class="list" data-list="subs"><sc-for list="{{subs}}" as="b" hint-placeholder-count="4"><div class="it src {{b.cls}}" data-id="{{b.id}}" tabIndex="0" onPointerDown="{{b.down}}" onKeyDown="{{b.key}}"><div class="face {{b.hollow}}"><sc-if value="{{b.shut}}" hint-placeholder-val="{{true}}"><div class="row"><x-import component-from-global-scope="Convertor.Icon" name="{{b.icon}}" size="{{17}}"></x-import><span class="nm">{{b.name}}</span><span class="sub">{{b.sub}}</span><sc-if value="{{b.ticks}}" hint-placeholder-val="{{true}}"><button type="button" role="checkbox" class="tick cv-hue-{{b.hue}} {{b.tickCls}}" aria-checked="{{b.checked}}" aria-label="{{b.tickLabel}}" onClick="{{b.tick}}"><x-import component-from-global-scope="Convertor.Icon" name="check" size="sm"></x-import></button></sc-if></div></sc-if>
+        <sc-if value="{{b.open}}" hint-placeholder-val="{{false}}"><div class="in"><input class="title" aria-label="名字" placeholder="名字" value="{{b.name}}" onChange="{{rename}}" onKeyDown="{{nameKey}}" ref="{{nameRef}}"><sc-if value="{{b.isUrl}}" hint-placeholder-val="{{true}}"><input class="write" aria-label="订阅链接" placeholder="订阅链接" value="{{b.url}}" onChange="{{relink}}" onKeyDown="{{nameKey}}"></sc-if><sc-if value="{{b.isFile}}" hint-placeholder-val="{{false}}"><label class="chip" style="align-self: flex-start"><x-import component-from-global-scope="Convertor.Icon" name="folderOpen" size="sm"></x-import>换一个文件<input type="file" accept=".yaml,.yml,.conf,.txt" onChange="{{b.swap}}"></label></sc-if><sc-if value="{{b.isMine}}" hint-placeholder-val="{{false}}"><input class="write" aria-label="粘贴节点" placeholder="粘贴节点" value="{{text}}" onChange="{{typing}}" onKeyDown="{{b.write}}"></sc-if><div class="err" role="status">{{err}}</div><sc-if value="{{b.two}}" hint-placeholder-val="{{true}}"><div class="have"><span>{{b.have}}</span><div class="all"><sc-for list="{{b.list}}" as="o" hint-placeholder-count="6"><span>{{o}}</span></sc-for></div></div></sc-if><sc-if value="{{b.one}}" hint-placeholder-val="{{false}}"><div class="mine"><sc-for list="{{b.own}}" as="o" hint-placeholder-count="3"><div class="ln"><span>{{o.name}}</span><button type="button" class="x" aria-label="{{o.label}}" onClick="{{o.go}}"><x-import component-from-global-scope="Convertor.Icon" name="x" size="sm"></x-import></button></div></sc-for></div></sc-if><button type="button" class="del" onClick="{{remove}}">删掉</button></div></sc-if></div></div></sc-for></div>
+      <sc-if value="{{isAdd}}" hint-placeholder-val="{{false}}"><div class="pop add"><div class="in" style="padding: 0"><input class="write" aria-label="订阅链接" placeholder="粘贴订阅链接" value="{{text}}" onChange="{{typing}}" onKeyDown="{{subKey}}" ref="{{addRef}}"></div><div class="err" role="status">{{err}}</div><div class="chips"><label class="chip"><x-import component-from-global-scope="Convertor.Icon" name="file" size="sm"></x-import>本地文件<input type="file" accept=".yaml,.yml,.conf,.txt" onChange="{{addFile}}"></label><button type="button" class="chip" onClick="{{addMine}}"><x-import component-from-global-scope="Convertor.Icon" name="folder" size="sm"></x-import>自己的节点</button></div></div></sc-if>
+    </section>
+    <section class="side">
+      <div class="caps"><div class="cap"><span>策略组</span><button type="button" class="more" aria-label="加一个策略组" onClick="{{addGroup}}"><x-import component-from-global-scope="Convertor.Icon" name="plus" size="{{18}}" stroke="{{2.25}}"></x-import></button></div><div class="cap"><span>规则集</span><button type="button" class="more" aria-label="加一个规则集" onClick="{{addRule}}"><x-import component-from-global-scope="Convertor.Icon" name="plus" size="{{18}}" stroke="{{2.25}}"></x-import></button></div></div>
+      <div class="split cv-hue-{{hue}} {{plain}}">
+        <div class="list" data-list="groups">
+          <div class="it grp {{all.cls}}" tabIndex="0" role="button" onClick="{{all.go}}" onKeyDown="{{all.key}}"><div class="row"><span class="dot all"><i class="cv-hue-red"></i><i class="cv-hue-blue"></i><i class="cv-hue-amber"></i><i class="cv-hue-green"></i></span><span class="nm">全部</span></div></div>
+          <sc-for list="{{groups}}" as="g" hint-placeholder-count="8"><div class="it grp cv-hue-{{g.hue}} {{g.cls}} {{g.hollow}}" data-group="{{g.id}}" data-id="{{g.id}}" tabIndex="0" onPointerDown="{{g.down}}" onKeyDown="{{g.key}}"><sc-if value="{{g.shut}}" hint-placeholder-val="{{true}}"><div class="row"><span class="dot"></span><span class="nm">{{g.name}}</span><span class="sub">{{g.sub}}</span><sc-if value="{{g.edits}}" hint-placeholder-val="{{true}}"><button type="button" class="edit" aria-label="{{g.editLabel}}" onClick="{{g.edit}}"><x-import component-from-global-scope="Convertor.Icon" name="pencil" size="sm"></x-import></button></sc-if></div></sc-if>
+            <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div class="in"><input class="title" aria-label="名字" placeholder="名字" value="{{g.name}}" onChange="{{rename}}" onKeyDown="{{nameKey}}" ref="{{nameRef}}"><sc-if value="{{g.any}}" hint-placeholder-val="{{true}}"><div class="chips"><sc-for list="{{g.words}}" as="o" hint-placeholder-count="2"><button type="button" class="chip on" aria-label="{{o.label}}" onClick="{{o.go}}">{{o.name}}<x-import component-from-global-scope="Convertor.Icon" name="x" size="sm"></x-import></button></sc-for></div></sc-if><input class="write" aria-label="节点名字里带什么" placeholder="节点名字里带什么" value="{{text}}" onChange="{{typing}}" onKeyDown="{{g.write}}"><div class="have"><span>{{g.have}}</span><sc-if value="{{g.got}}" hint-placeholder-val="{{true}}"><div class="all"><sc-for list="{{g.list}}" as="o" hint-placeholder-count="6"><span>{{o}}</span></sc-for></div></sc-if></div><div class="chips"><sc-for list="{{g.modes}}" as="o" hint-placeholder-count="4"><button type="button" class="chip {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.name}}</button></sc-for></div><sc-if value="{{g.dels}}" hint-placeholder-val="{{true}}"><button type="button" class="del" onClick="{{remove}}">删掉</button></sc-if></div></sc-if></div></sc-for>
+          <sc-if value="{{hasLoose}}" hint-placeholder-val="{{true}}"><div class="it grp cv-hue-gray hollow {{loose.cls}}" tabIndex="0" role="button" onClick="{{loose.go}}" onKeyDown="{{loose.key}}"><div class="row"><span class="dot"></span><span class="nm">未分配</span></div></div></sc-if>
+        </div>
+        <div class="list pane" data-list="rules"><sc-for list="{{rules}}" as="r" hint-placeholder-count="3"><div class="it rule {{r.cls}}" data-id="{{r.id}}" tabIndex="0" onPointerDown="{{r.down}}" onKeyDown="{{r.key}}"><div class="face {{r.hollow}}"><sc-if value="{{r.shut}}" hint-placeholder-val="{{true}}"><div class="row"><sc-if value="{{r.no}}" hint-placeholder-val="{{true}}"><span class="no">{{r.no}}</span></sc-if><span class="nm">{{r.name}}</span><sc-if value="{{r.plain}}" hint-placeholder-val="{{true}}"><span class="sub">{{r.sub}}</span></sc-if><sc-if value="{{r.pills}}" hint-placeholder-val="{{false}}"><span class="pill {{r.pill}}">{{r.goes}}</span></sc-if></div></sc-if>
+          <sc-if value="{{r.open}}" hint-placeholder-val="{{false}}"><div class="in"><sc-if value="{{r.own}}" hint-placeholder-val="{{true}}"><input class="title" aria-label="名字" placeholder="名字" value="{{r.name}}" onChange="{{rename}}" onKeyDown="{{nameKey}}" ref="{{nameRef}}"><sc-if value="{{r.any}}" hint-placeholder-val="{{true}}"><div><sc-for list="{{r.fill}}" as="f" hint-placeholder-count="2"><div class="ln"><span>{{f.name}}</span><button type="button" class="x" aria-label="{{f.label}}" onClick="{{f.go}}"><x-import component-from-global-scope="Convertor.Icon" name="x" size="sm"></x-import></button></div></sc-for></div></sc-if><input class="write" aria-label="放进去" placeholder="网站，或规则集地址" value="{{text}}" onChange="{{typing}}" onKeyDown="{{r.write}}"><div class="err" role="status">{{err}}</div></sc-if><sc-if value="{{r.fixed}}" hint-placeholder-val="{{false}}"><div class="title">{{r.name}}</div></sc-if><div class="to"><sc-for list="{{r.to}}" as="o" hint-placeholder-count="8"><button type="button" class="chip cv-hue-{{o.hue}} {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.name}}</button></sc-for></div><sc-if value="{{r.own}}" hint-placeholder-val="{{true}}"><button type="button" class="del" onClick="{{remove}}">删掉</button></sc-if></div></sc-if></div></div></sc-for></div>
+      </div>
+    </section>
+  </div>
+  <sc-if value="{{dragging}}" hint-placeholder-val="{{false}}"><div class="ghost" style="transform: translate({{gx}}px,{{gy}}px)"><div class="face"><div class="row"><span class="nm">{{gname}}</span></div></div></div></sc-if>
+
+  <header class="head"><span class="wm">Convertor</span>
+    <x-import component-from-global-scope="Convertor.IconButton" icon="undo" label="撤销" on-click="{{undo}}" disabled="{{noUndo}}"></x-import>
+    <x-import component-from-global-scope="Convertor.Button" tone="violet" on-click="{{openOut}}">导出</x-import>
+  </header>
+  <sc-if value="{{isOut}}" hint-placeholder-val="{{false}}"><div class="pop"><div class="chips"><sc-for list="{{clients}}" as="o" hint-placeholder-count="3"><button type="button" class="chip {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.name}}</button></sc-for></div><x-import component-from-global-scope="Convertor.Button" tone="violet" icon="{{copyIcon}}" on-click="{{copy}}">{{copyText}}</x-import><sc-if value="{{hasBad}}" hint-placeholder-val="{{false}}"><span class="soft">{{bad}}</span></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"外观"},"start":{"editor":"enum","options":["sample","blank"],"default":"sample","section":"开场"},"$preview":{"width":1440,"height":900}}'>
+/* subs   {id, name, kind, url, nodes}: a subscription link, a file read once, or a box of nodes put in by hand
+   groups {id, name, hue, uses, words, mode}: the nodes of the sources it uses, narrowed to names holding one of the words
+   rules  {id, name, to, fill}, in the order they are tried; the last is 'rest', whatever no other took */
+var HUES = ['violet', 'blue', 'teal', 'peach', 'amber', 'green'], MODES = ['手动选', '自动选最快', '坏了再换', '轮流用'], SERVER = 'https://convertor.example.test/';
+function run(n, a, b, t) { var o = []; for (var i = a; i <= b; i++) o.push(n + ' ' + (i < 10 ? '0' : '') + i + (t || '')); return o; }
+var PACK = [[].concat(run('香港', 1, 14), run('日本', 1, 8), run('新加坡', 1, 6), run('美国', 1, 11)), [].concat(run('香港', 31, 37), run('日本', 31, 34), run('新加坡', 31, 33), run('美国', 31, 35))], ICON = { url: 'link', file: 'file', mine: 'folder' };
+/* node names out of pasted lines or a file: share links, a Surge [Proxy] section, a Mihomo proxies list */
+function names(t) {
+  var o = [], add = function (n) { n = (n || '').trim(); if (n) o.push(n); }, m;
+  if (!/[\s:=]/.test(t.trim().slice(0, 200)) || /^[A-Za-z0-9+\/=\s]+$/.test(t.trim())) { try { t = new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), function (c) { return c.charCodeAt(0); })); } catch (e) {} }
+  t.split(/\r?\n|\s+(?=[a-z0-9]+:\/\/)/i).forEach(function (l) { if ((m = l.trim().match(/^(ss|ssr|vmess|vless|trojan|hysteria2?|hy2|tuic|anytls|socks5?|snell):\/\/([^#]+)(?:#(.*))?$/i))) { var n = m[3]; try { n = decodeURIComponent(n || ''); } catch (e) {} add(n || m[2].replace(/^.*@/, '').split(/[/?]/)[0].slice(0, 40)); } });
+  if (o.length) return o;
+  var sec = t.match(/^\[Proxy\][^\n]*\n([\s\S]*?)(?=^\[|(?![\s\S]))/mi), y = t.match(/^proxies:[^\n]*\n([\s\S]*?)(?=^[^\s#-]|(?![\s\S]))/m);
+  if (y) y[1].replace(/(?:^|[\s{,])name:\s*(?:"([^"]*)"|'([^']*)'|([^,}\n]+))/g, function (_, a, b, c) { add(a || b || c); });
+  else (sec ? sec[1] : t).split(/\r?\n/).forEach(function (l) { if ((m = l.match(/^\s*([^#;=]+?)\s*=\s*(ss|ssr|vmess|vless|trojan|snell|https?|socks5(?:-tls)?|hysteria2?|tuic(?:-v5)?|anytls|wireguard|ssh)\s*[,$]/i))) add(m[1]); });
+  return o;
+}
+function sample() {
+  var n = 0, r = function (to, name, fill) { return { id: 'r' + (++n), name: name, to: to, fill: fill ? fill.split(' ') : [] }; }, g = function (id, name, hue, uses, words, mode) { return { id: id, name: name, hue: hue, uses: uses ? uses.split(' ') : [], words: words ? words.split(' ') : [], mode: mode || 0 }; };
+  return {
+    groups: [g('reject', '拒绝', 'red'), g('g2', 'AI', 'blue', 'sa', '美国', 2), g('g1', '影音', 'violet', 'sa sb', '香港 新加坡', 1), g('g3', '社交', 'teal', 'sa', '新加坡 日本', 1), g('g5', '开发', 'amber', 'sa sf', '香港 日本', 1), g('g4', '游戏', 'peach', 'sm'), g('direct', '直连', 'gray'), g('final', '默认', 'green', 'sa sb sf sm')],
+    rules: [r('reject', '广告', SERVER + 'ads.list'), r('reject', '跟踪统计', SERVER + 'tracking.list'), r('g2', 'AI 对话', 'openai.com claude.ai'), r('g2', 'AI 编程', 'cursor.com'), r('g1', '国际流媒体', 'netflix.com disneyplus.com primevideo.com youtube.com'), r('g1', '动漫'), r('g1', '音乐', 'spotify.com'), r('g3', '即时通讯', 'telegram.org signal.org'), r('g3', '社交媒体', 'x.com reddit.com'),
+      r('g5', '代码托管', 'github.com gitlab.com'), r('g5', '学术'), r('g5', '软件包镜像', 'npmjs.org crates.io'), r('g4', '游戏平台', 'steampowered.com'), r(null, '海外银行'), r('direct', '游戏下载', SERVER + 'game.list'), r('direct', '苹果服务', 'apple.com icloud.com'), r('direct', '微软服务', 'microsoft.com'), r('direct', '国内网站', SERVER + 'china.list'), r('direct', '局域网', 'home.arpa'), r('direct', 'BT 下载'), { id: 'rest', name: '其余所有流量', to: 'final', fill: ['*'] }],
+    subs: [{ id: 'sa', name: 'DemoLine', kind: 'url', url: 'https://demoline.example.test/sub?token=demo', nodes: PACK[0] }, { id: 'sb', name: '备用订阅', kind: 'url', url: 'https://backup.example.test/sub?token=demo', nodes: PACK[1] }, { id: 'sf', name: '旧配置.yaml', kind: 'file', nodes: [].concat(run('香港', 51, 54), run('日本', 51, 53)) }, { id: 'sm', name: '我的节点', kind: 'mine', nodes: ['东京 VPS', '新加坡 VPS', '家里', '公司'] }]
+  };
+}
+function blank() { return { groups: [{ id: 'final', name: '默认', hue: 'green', uses: [], words: [], mode: 0 }, { id: 'direct', name: '直连', hue: 'gray', uses: [], words: [], mode: 0 }, { id: 'reject', name: '拒绝', hue: 'red', uses: [], words: [], mode: 0 }], rules: [{ id: 'rest', name: '其余所有流量', to: 'final', fill: ['*'] }], subs: [] }; }
+function end(g) { return g.id === 'direct' || g.id === 'reject'; }
+function get(l, id) { return l.filter(function (x) { return x.id === id; })[0] || null; }
+function any(d, id) { return get(d.subs, id) || get(d.groups, id) || get(d.rules, id); }
+function kind(d, id) { return get(d.subs, id) ? 'subs' : get(d.groups, id) ? 'groups' : 'rules'; }
+function copy(d) { return JSON.parse(JSON.stringify(d)); }
+function matched(d, g) { var o = []; d.subs.forEach(function (s) { if (g.uses.indexOf(s.id) >= 0) s.nodes.forEach(function (x) { if (!g.words.length || g.words.some(function (w) { return x.indexOf(w) >= 0; })) o.push(x); }); }); return o; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props); var self = this, blankly = (props && props.start) === 'blank';
+    this.state = { doc: blankly ? blank() : sample(), past: [], sel: blankly ? 'final' : 'g1', open: null, fresh: false, drag: null, over: null, pop: null, text: '', err: '', client: 'Surge', copied: false };
+    this.n = 100; this.tops = {};
+    this.rootRef = function (el) { self.root = el; };
+    this.nameRef = function (el) { if (el && self.named !== self.state.open) { self.named = self.state.open; if (self.state.fresh) el.focus({ preventScroll: true }); } };
+  }
+  componentWillUnmount() { if (this.off) this.off(); clearTimeout(this.copyT); }
+  componentDidUpdate(prev) {
+    if (prev && prev.start !== this.props.start) { var b = this.props.start === 'blank'; this.setState({ doc: b ? blank() : sample(), sel: b ? 'final' : 'g1', past: [], open: null }); }
+    this.glide();
+    if (this.state.open && this.state.open !== this.seen) { var el = this.root && this.root.querySelector('[data-id="' + this.state.open + '"]'); if (el) { this.seen = this.state.open; el.scrollIntoView({ block: 'nearest' }); } } if (!this.state.open) this.seen = null;
+  }
+  /* rows slide to their new place instead of jumping */
+  glide() {
+    if (!this.root) return; var old = this.tops, now = {}, calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches, sel = this.state.sel;
+    this.root.querySelectorAll('[data-id]').forEach(function (el) { var id = el.getAttribute('data-id'), y = el.offsetTop; now[id] = y; if (!calm && el.animate && old[id] != null && old.sel === sel && Math.abs(old[id] - y) > 1) el.animate([{ transform: 'translateY(' + (old[id] - y) + 'px)' }, { transform: 'none' }], { duration: 190, easing: 'cubic-bezier(.2,.8,.3,1)' }); });
+    now.sel = sel; this.tops = now;
+  }
+  commit(fn, extra) { var d = copy(this.state.doc); if (fn(d) === false) return; this.setState(Object.assign({ doc: d, past: this.state.past.concat([this.state.doc]).slice(-60) }, extra || {})); }
+  shut(extra) {
+    var id = this.state.open, d = this.state.doc, x = id && any(d, id), out = Object.assign({ open: null, fresh: false, pop: null, text: '', err: '' }, extra || {}); this.named = null;
+    if (x && !x.name.trim()) { d = copy(d); if (get(d.groups, id)) get(d.groups, id).name = '新的组'; else if (get(d.subs, id)) get(d.subs, id).name = { url: '订阅', file: '配置', mine: '我的节点' }[x.kind]; else d.rules = d.rules.filter(function (n) { return n.id !== id; }); out.doc = d; }
+    this.setState(out);
+  }
+  toggle(id) { if (this.state.open === id) return this.shut(); if (this.state.open || this.state.pop) this.shut({ open: id }); else this.setState({ open: id, text: '', err: '' }); }
+  pick(id) { this.shut({ sel: id }); }
+  tap(id) { var k = kind(this.state.doc, id); if (k !== 'groups') return this.toggle(id); if (this.state.sel !== id) return this.pick(id); if (!end(get(this.state.doc.groups, id))) this.toggle(id); }
+  sel(d) { d = d || this.state.doc; var s = this.state.sel; return get(d.groups, s) ? s : s === 'none' && d.rules.some(function (r) { return !r.to; }) ? s : 'all'; }
+  shown(d) { var s = this.sel(d); return d.rules.filter(function (r) { return s === 'all' || (s === 'none' ? !r.to : r.to === s); }); }
+  make(k) {
+    var self = this, id = k[0] + (++this.n), s; this.shut();
+    setTimeout(function () { s = self.sel(); self.commit(function (d) {
+      if (k === 'rules') d.rules.splice(d.rules.length - 1, 0, { id: id, name: '', to: get(d.groups, s) ? s : null, fill: [] });
+      else { var u = {}; d.groups.forEach(function (g) { u[g.hue] = (u[g.hue] || 0) + 1; }); d.groups.push({ id: id, name: '', hue: HUES.slice().sort(function (a, b) { return (u[a] || 0) - (u[b] || 0); })[0], uses: d.subs.map(function (x) { return x.id; }), words: [], mode: 1 }); }
+    }, Object.assign({ open: id, fresh: true, pop: null, text: '', err: '' }, k === 'groups' ? { sel: id } : {})); }, 0);
+  }
+  /* a new source also goes to every group that so far takes from all of them */
+  source(x, open) {
+    var id = 's' + (++this.n), had = this.state.doc.subs.map(function (o) { return o.id; }); x.id = id;
+    this.commit(function (d) { d.subs.push(x); d.groups.forEach(function (g) { if (!end(g) && had.every(function (o) { return g.uses.indexOf(o) >= 0; })) g.uses.push(id); }); }, { open: open ? id : null, fresh: !!open, pop: null, text: '' , err: '' });
+  }
+  read(file, done) { var self = this; if (!file) return; file.text().then(function (t) { var l = names(t); if (l.length) done(l, file.name); else self.setState({ err: file.name + ' 里没有节点' }); }, function () { self.setState({ err: '读不了 ' + file.name }); }); }
+
+  /* drag a row: up and down its own list, or a source or rule-set onto a group */
+  down(id, e) {
+    if (e.button || (e.target.closest && e.target.closest('input,button,label,.all,.mine') && !e.target.closest('.dot'))) return; e.stopPropagation();
+    var self = this, d0 = this.state.doc, k = kind(d0, id), past = this.state.past, was = this.state.open, x = e.clientX, y = e.clientY, far = false, last = null, box = e.currentTarget.parentNode; if (this.off) this.off();
+    var step = function () {
+      var r = self.root.getBoundingClientRect(), z = r.width / self.root.offsetWidth || 1, over = null, d = self.state.doc, L = box.getBoundingClientRect();
+      if (k !== 'groups') self.root.querySelectorAll('[data-group]').forEach(function (el) { var q = el.getBoundingClientRect(), g = get(d.groups, el.getAttribute('data-group')); if (last.clientX > q.left && last.clientX < q.right && last.clientY > q.top && last.clientY < q.bottom && !(k === 'subs' && end(g))) over = g.id; });
+      if (!over && id !== 'rest' && last.clientX > L.left - 30 && last.clientX < L.right + 30) {
+        var at = 0, ids = []; box.querySelectorAll('[data-id]').forEach(function (el) { var i = el.getAttribute('data-id'); if (i === id || i === 'rest') return; ids.push(i); if (last.clientY > L.top + (el.offsetTop - box.offsetTop - box.scrollTop + el.offsetHeight / 2) * z) at = ids.length; });
+        d = copy(d); var l = d[k], me = get(l, id); l.splice(l.indexOf(me), 1); var next = ids[at], prev = ids[at - 1]; l.splice(next ? l.indexOf(get(l, next)) : prev ? l.indexOf(get(l, prev)) + 1 : Math.max(0, k === 'rules' ? l.length - 1 : 0), 0, me); if (JSON.stringify(d) === JSON.stringify(self.state.doc)) d = self.state.doc;
+      }
+      self.setState({ doc: d, over: over, open: null, pop: null, drag: { id: id, x: (last.clientX - r.left) / z - 60, y: (last.clientY - r.top) / z - 26 } });
+    };
+    var move = function (m) { if (!far && Math.abs(m.clientX - x) + Math.abs(m.clientY - y) < 5) return; if (was === id) return; far = true; last = m; m.preventDefault(); step(); };
+    var roll = setInterval(function () { if (!far || !last) return; var L = box.getBoundingClientRect(), v = last.clientX < L.left || last.clientX > L.right ? 0 : last.clientY < L.top + 34 ? -8 : last.clientY > L.bottom - 34 ? 8 : 0, t = box.scrollTop; if (v) { box.scrollTop += v; if (box.scrollTop !== t) step(); } }, 16);
+    var done = function (m) {
+      self.off(); if (!far) { if (m.type === 'pointerup' && was !== id) self.tap(id); return; }
+      var o = self.state.over, ok = m.type === 'pointerup', d = ok ? copy(o ? d0 : self.state.doc) : d0, did; if (ok && o) { var g = get(d.groups, o); if (k === 'rules') get(d.rules, id).to = o; else if (g.uses.indexOf(id) < 0) g.uses.push(id); }
+      did = JSON.stringify(d) !== JSON.stringify(d0); self.setState({ doc: did ? d : d0, drag: null, over: null, past: did ? past.concat([d0]).slice(-60) : past });
+    };
+    this.off = function () { clearInterval(roll); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', done); window.removeEventListener('pointercancel', done); self.off = null; };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', done); window.addEventListener('pointercancel', done);
+  }
+
+  renderVals() {
+    var self = this, s = this.state, doc = s.doc, dr = s.drag, sel = this.sel(), G = get(doc.groups, sel), takes = G && !end(G), edit = function (fn) { self.commit(function (d) { var x = any(d, s.open); return x ? fn(x) : false; }); };
+    var enter = function (fn) { return function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing)) { var t = self.state.text.trim(); if (t) fn(t); else self.shut(); } }; };
+    var got = {}; doc.groups.forEach(function (g) { got[g.id] = matched(doc, g); }); var dry = function (g) { return !end(g) && !got[g.id].length; };
+    var tapKey = function (fn) { return function (e) { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); fn(); } }; };
+    var base = function (x) { var open = s.open === x.id; return { id: x.id, name: x.name, open: open, shut: !open, cls: (open ? 'open' : '') + (dr && dr.id === x.id ? ' gone' : '') + (s.over === x.id || sel === x.id ? (s.over === x.id ? ' over' : ' sel') : ''), down: function (e) { self.down(x.id, e); }, key: tapKey(function () { self.tap(x.id); }) }; };
+    var side = function (id) { return { cls: sel === id ? 'sel' : '', go: function () { self.pick(id); }, key: tapKey(function () { self.pick(id); }) }; };
+    var bad = doc.groups.filter(function (g) { return dry(g) && doc.rules.some(function (r) { return r.to === g.id; }); });
+    var copyIt = function () {
+      var b = new TextEncoder().encode(JSON.stringify({ groups: doc.groups, rules: doc.rules, subs: doc.subs.map(function (x) { return { id: x.id, name: x.name, kind: x.kind, url: x.url }; }) })), q = ''; b.forEach(function (c) { q += String.fromCharCode(c); });
+      var url = SERVER + 'config?client=' + s.client.toLowerCase() + '&p=' + btoa(q).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), ok = function () { self.setState({ copied: true }); clearTimeout(self.copyT); self.copyT = setTimeout(function () { self.setState({ copied: false }); }, 1600); }, t = document.createElement('textarea'), done = false;
+      t.value = url; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { done = document.execCommand('copy'); } catch (e) {} t.remove(); if (done) ok(); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () {});
+    };
+    return {
+      rootRef: this.rootRef, nameRef: this.nameRef, theme: this.props.theme || 'light', cls: dr ? 'held' : '', hue: G ? G.hue : 'gray', plain: !G || G.hue === 'gray' ? 'plain' : '',
+      away: function (e) { if (e.target.closest && e.target.closest('.it,.pop,button,label')) return; if (s.open || s.pop) self.shut(); },
+      keys: function (e) { if (e.key === 'Escape') self.shut(); if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') { e.preventDefault(); self.undo(); } },
+      dragging: !!dr, gx: dr ? dr.x : 0, gy: dr ? dr.y : 0, gname: dr ? any(doc, dr.id).name : '',
+      addSub: function () { self.added = false; self.shut({ pop: s.pop === 'add' ? null : 'add' }); }, addGroup: function () { self.make('groups'); }, addRule: function () { self.make('rules'); },
+      all: side('all'), loose: side('none'), hasLoose: doc.rules.some(function (r) { return !r.to; }),
+      subs: doc.subs.map(function (x) { var b = base(x), n = x.nodes.length, on = takes && G.uses.indexOf(x.id) >= 0; return Object.assign(b, { icon: ICON[x.kind], sub: n ? n + ' 个' : '', hollow: n ? '' : 'hollow', ticks: !!takes, hue: G ? G.hue : 'gray', tickCls: on ? 'on' : '', checked: on ? 'true' : 'false', tickLabel: (G ? G.name : '') + '用' + x.name, tick: function () { self.commit(function (d) { var g = get(d.groups, sel); g.uses = on ? g.uses.filter(function (u) { return u !== x.id; }) : g.uses.concat([x.id]); }); },
+        isUrl: x.kind === 'url', isFile: x.kind === 'file', isMine: x.kind === 'mine', url: x.url || '', two: x.kind !== 'mine' && n > 0, one: x.kind === 'mine' && n > 0, have: n + ' 个节点', list: b.open && x.kind !== 'mine' ? x.nodes : [],
+        own: b.open && x.kind === 'mine' ? x.nodes.map(function (o, i) { return { name: o, label: '拿掉 ' + o, go: function () { edit(function (y) { y.nodes.splice(i, 1); }); } }; }) : [],
+        swap: function (e) { var f = e.target.files[0]; e.target.value = ''; self.read(f, function (l, name) { self.commit(function (d) { var y = get(d.subs, x.id); y.nodes = l; y.name = name; }, { err: '' }); }); },
+        write: enter(function (t) { var l = names(t); if (!l.length) return self.setState({ err: '要一条节点，比如 ss://…' }); edit(function (y) { y.nodes = y.nodes.concat(l); }); self.setState({ text: '', err: '' }); }) }); }),
+      groups: doc.groups.map(function (g) { var b = base(g); return Object.assign(b, { hue: g.hue, hollow: dry(g) ? 'hollow' : '', sub: end(g) ? '' : g.words.join('、') || (g.uses.length ? '全部节点' : ''), edits: !end(g), editLabel: '改' + g.name, edit: function () { self.toggle(g.id); },
+        any: g.words.length > 0, words: g.words.map(function (w, i) { return { name: w, label: '拿掉 ' + w, go: function () { edit(function (x) { x.words.splice(i, 1); }); } }; }), write: enter(function (t) { edit(function (x) { x.words = x.words.filter(function (w) { return w !== t; }).concat([t]); }); self.setState({ text: '' }); }), got: got[g.id].length > 0, have: got[g.id].length ? '现在有 ' + got[g.id].length + ' 个节点' : '还没有节点', list: b.open ? got[g.id] : [], dels: !doc.rules.some(function (r) { return r.id === 'rest' && r.to === g.id; }), modes: MODES.map(function (m, i) { var on = g.mode === i; return { name: m, on: on ? 'true' : 'false', cls: on ? 'on' : '', go: function () { edit(function (x) { x.mode = i; }); } }; }) }); }),
+      rules: this.shown(doc).map(function (r) { var b = base(r), rest = r.id === 'rest', to = get(doc.groups, r.to), f = r.fill.map(function (x) { return x.replace(/^https?:\/\/.*\//, ''); }); return Object.assign(b, { cls: b.cls + (rest ? ' rest' : ''), no: rest ? '' : doc.rules.indexOf(r) + 1, sub: rest ? '' : f.join('、'), hollow: r.fill.length ? '' : 'hollow', own: !rest, fixed: rest, any: r.fill.length > 0, plain: sel !== 'all', pills: sel === 'all', pill: to ? 'cv-hue-' + to.hue : 'none', goes: to ? to.name : '未分配',
+        to: doc.groups.map(function (g) { var on = r.to === g.id; return { name: g.name || '新的组', hue: g.hue, cls: on ? 'on' : '', on: on ? 'true' : 'false', go: function () { self.commit(function (d) { var y = get(d.rules, r.id); if (y.to === g.id) return false; y.to = g.id; }, sel === 'all' ? {} : { sel: g.id }); } }; }),
+        fill: b.open ? r.fill.map(function (f, j) { return { name: f.replace(/^https?:\/\//, ''), label: '拿掉 ' + f, go: function () { edit(function (x) { x.fill.splice(j, 1); }); } }; }) : [],
+        write: enter(function (t) { if (!/^https?:\/\/[^\s/]+\.\S+$/i.test(t) && !/^([a-z0-9_-]+\.)+[a-z][a-z0-9-]+$/i.test(t)) return self.setState({ err: '要一个网站，比如 netflix.com' }); edit(function (x) { if (x.fill.indexOf(t) < 0) x.fill.push(t); }); self.setState({ text: '', err: '' }); }) }); }),
+      text: s.text, err: s.err, typing: function (e) { self.setState({ text: e.target.value, err: '' }); }, relink: function (e) { var d = copy(s.doc); get(d.subs, s.open).url = e.target.value; self.setState({ doc: d }); }, rename: function (e) { var d = copy(s.doc); any(d, s.open).name = e.target.value; self.setState({ doc: d }); }, nameKey: function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing)) self.shut(); },
+      remove: function () { var id = s.open; self.named = null; self.commit(function (d) { ['subs', 'groups', 'rules'].forEach(function (k) { d[k] = d[k].filter(function (x) { return x.id !== id; }); }); d.rules.forEach(function (r) { if (r.to === id) r.to = null; }); d.groups.forEach(function (g) { g.uses = g.uses.filter(function (u) { return u !== id; }); }); }, { open: null, text: '', err: '' }); },
+      undo: function () { self.undo(); }, noUndo: !s.past.length, openOut: function () { self.shut({ pop: s.pop === 'out' ? null : 'out', copied: false }); }, isAdd: s.pop === 'add', addRef: function (el) { if (el && !self.added) { self.added = true; el.focus({ preventScroll: true }); } }, isOut: s.pop === 'out',
+      subKey: enter(function (t) { if (!/^https?:\/\/[^\s/]+/i.test(t)) return self.setState({ err: '要 http 开头的链接' }); self.source({ name: t.replace(/^https?:\/\//i, '').split(/[/?:]/)[0], kind: 'url', url: t, nodes: PACK[doc.subs.some(function (x) { return x.nodes.length === PACK[0].length; }) ? 1 : 0] }); }),
+      addFile: function (e) { var f = e.target.files[0]; e.target.value = ''; self.read(f, function (l, name) { self.source({ name: name, kind: 'file', nodes: l }); }); }, addMine: function () { self.source({ name: '我的节点', kind: 'mine', nodes: [] }, true); },
+      dragOver: function (e) { e.preventDefault(); }, dropFile: function (e) { e.preventDefault(); var f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; if (s.open || s.pop !== 'add') { self.added = false; self.shut({ pop: 'add' }); } self.read(f, function (l, name) { self.source({ name: name, kind: 'file', nodes: l }); }); },
+      clients: ['Surge', 'Shadowrocket', 'Mihomo'].map(function (n) { var on = s.client === n; return { name: n, on: on ? 'true' : 'false', cls: on ? 'on' : '', go: function () { self.setState({ client: n, copied: false }); } }; }), copy: copyIt, copyIcon: s.copied ? 'check' : 'copy', copyText: s.copied ? '已复制' : '复制链接',
+      hasBad: bad.length > 0, bad: bad.map(function (g) { return g.name; }).join('、') + ' 还没有节点，这几路会连不上'
+    };
+  }
+  undo() { var p = this.state.past; if (!p.length) return; this.named = null; this.setState({ doc: p[p.length - 1], past: p.slice(0, -1), open: null, text: '', err: '', drag: null }); }
+}
+</script>
+</body>
+</html>

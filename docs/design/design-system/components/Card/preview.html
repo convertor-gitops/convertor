@@ -1,0 +1,23 @@
+<!-- @dsCard group="展示" height=320 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Card — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function App() {
+  var pad = { padding: '12px 14px', fontSize: 12 };
+  return h(F, null,
+    h(C.Card, { style: { width: '100%' } }, h('div', { style: pad }, '默认：line 描边 + radius-lg + surface 底 + lip-2。标签卡、组卡、规则表都用它。')),
+    h(C.Card, { variant: 'clip', style: { width: '100%' } }, h('div', { style: { padding: '8px 14px', background: 'var(--well)', fontSize: 12 } }, 'clip：内容贴边时裁掉圆角外的底色'), h('div', { style: pad }, '第二行')),
+    h('div', { className: 'cv-preview__row' },
+      h(C.Card, { variant: 'tint', hue: 'green', style: { flex: 1 } }, h('div', { style: pad }, 'tint + hue：浅染卡，系统生成的实体')),
+      h(C.Card, { variant: 'tint', hue: 'blue', style: { flex: 1 } }, h('div', { style: pad }, 'tint blue：选中的来源卡'))),
+    h(C.Card, { variant: 'code', style: { width: '100%' } }, h('div', { style: Object.assign({}, pad, { fontFamily: 'var(--font-mono)' }) }, 'code：代码块。https://convertor.example.test/surge?p=1.807185.eyJzb…  亮色是暖沙纸，暗色更深的炭灰，3px 底托')),
+    h(C.Card, { variant: 'panel', style: { width: '100%' } }, h('div', { style: pad }, 'panel：栏面板。panel 底、radius-xl，一栏包一块')));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

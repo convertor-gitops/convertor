@@ -1,0 +1,346 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--ground:#f8f4f1;--panel:#fbf9f8;--surface:#ffffff;--well:#efe8e4;--input:#ffffff;--thumb:#ffffff;--highlight:#efe8e4;--code:#eee7dc;--line:#d1c6bf;--line-strong:#b5a399;--line-focus:#ab988c;--dash:#b5a399;--code-edge:#cabbab;--text:#181614;--text-2:#181614b2;--text-3:#18161499;--ink:#181614;--ink-soft:#3b3734;--on-tint:#181614;--code-text:#181614;--code-text-2:#1816148c;--hover:#1816140d;--row-hover:#18161408;--scrim:#00000059;--violet:#d1c3fe;--violet-edge:#927dd0;--violet-ink:#745cb4;--peach:#ffc19b;--peach-edge:#ba7a53;--peach-ink:#975a35;--green:#a1e0a9;--green-edge:#319751;--green-ink:#137738;--amber:#fad779;--amber-edge:#b67700;--amber-ink:#945a00;--blue:#a2cfff;--blue-edge:#3070c7;--blue-ink:#2a6ac0;--red:#ffaeb7;--red-edge:#bb515e;--red-ink:#ad4251;--teal:#95e1e0;--teal-edge:#228a8f;--teal-ink:#007277;--gray:#efe8e4;--gray-edge:#b5a399;--blue-tint:#a2cfff;--green-tint:#a1e0a9;--peach-tint:#ffc19b;--tint-chip:#ffffff;--tint-tile:#ffffff85;--tint-tile-hover:#ffffffc7;--tint-ink-amber:#7e4600;--green-soft:#a1e0a966;--violet-soft:#d1c3fe66;--red-soft:#ffaeb752;--amber-soft:#fad77957;--focus:#927dd0;--lip-1:0 1px 0 0 #d1c6bf;--lip-2:0 2px 0 0 #d1c6bf;--lip-3:0 3px 0 0 #d1c6bf;--lip-4:0 4px 0 0 #d1c6bf;--pop:0 14px 34px -10px #00000038;--focus-ring:0 0 0 3px #d1c3fe99;--space-2:2px;--space-4:4px;--space-6:6px;--space-8:8px;--space-10:10px;--space-12:12px;--space-14:14px;--space-16:16px;--space-18:18px;--space-24:24px;--radius-xs:4px;--radius-sm:6px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-pill:999px;--control:28px;--control-sm:26px;--row:30px;--icon:15px;--icon-sm:12px;--tile:24px;--badge:18px;--checkbox:16px;--fs-body:13px;--fs-label:12px;--fs-badge:11.5px;--fs-code:12px;--fs-code-xs:9.5px;--fs-title:14px;--fs-heading:16px;--icon-dim:0.7;--icon-faint:0.6;--disabled:0.4;--font-sans:"Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;--font-mono:"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei UI", monospace;--font-display:"Gasoek One", "Geist", -apple-system, BlinkMacSystemFont, sans-serif;--text-body:400 13px/1.45 var(--font-sans);--text-body-medium:500 13px/1.45 var(--font-sans);--text-body-strong:600 13px/1 var(--font-sans);--text-title:600 14px/1.3 var(--font-sans);--text-heading:600 16px/1.3 var(--font-sans);--text-label:500 12px/1.45 var(--font-sans);--text-label-strong:600 12px/1 var(--font-sans);--text-badge:600 11.5px/1 var(--font-sans);--text-overline:700 11.5px/1 var(--font-sans);--text-code:400 12px/1.55 var(--font-mono);--text-code-medium:500 12px/1 var(--font-mono);--text-code-xs:600 9.5px/1 var(--font-mono);--text-wordmark:400 18px/1 var(--font-display);}}</style>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Convertor 编排</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/convertor/tokens.css">
+<link rel="stylesheet" href="ds/convertor/components/bundle.css">
+<script src="ds/convertor/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&amp;family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+/* Sources, policy groups, rule-sets. Down the rule-sets is the order they are tried in; a thread says who takes from whom.
+   A dashed card is still only an expectation. */
+.c{position:relative;height:100vh;min-height:560px;overflow:hidden;background:var(--ground);color:var(--text);font:500 15.5px/1.35 var(--font-sans);-webkit-font-smoothing:antialiased;outline:none;user-select:none;-webkit-user-select:none}
+.c[data-theme="light"]{color-scheme:light}.c[data-theme="dark"]{color-scheme:dark;--line-focus:#8b8c90;--well:#3e3f42}
+.c *{box-sizing:border-box}
+:where(.c) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:where(.c) input{font:inherit;color:inherit;background:none;border:0;padding:0;outline:none;min-width:0;user-select:text;-webkit-user-select:text}
+.c .sc-host{display:contents}
+.c button:focus-visible{outline:3px solid var(--violet-edge);outline-offset:2px}
+.bg{position:absolute;inset:0;touch-action:none}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.threads{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.threads g{transition:opacity .16s}
+.threads g.off{opacity:.12}
+.t{fill:none;stroke:var(--he);stroke-width:3;stroke-linecap:round;transition:stroke-width .15s}
+.threads g.on > .t{stroke-width:4.5}
+.threads g.src > .t{stroke-width:2.25}.threads g.src.on > .t{stroke-width:4}
+.cv-hue-gray .t{--he:var(--line-focus)}
+.t.loose{stroke:var(--text);stroke-width:4;stroke-dasharray:1 11}
+.grab{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.threads g:hover > .t{stroke-width:6}
+.snip{pointer-events:none;opacity:0;transition:opacity .12s}
+.threads g:hover > .snip{opacity:1}
+.snip circle{fill:var(--text)}.snip path{stroke:var(--ground);stroke-width:2.5;stroke-linecap:round}
+
+.top{position:absolute;left:0;right:0;top:0;background:var(--ground);z-index:11;pointer-events:none}
+.col{pointer-events:auto;position:absolute;bottom:10px;display:flex;align-items:center;gap:8px;height:34px;font-size:17px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.c .more{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:var(--text-2)}
+.c .more:hover{background:var(--text);color:var(--ground)}
+
+.card{position:absolute;touch-action:none;cursor:grab;transition:opacity .16s}
+.card.off{opacity:.28}
+.card.up{z-index:8;cursor:grabbing}.card.up .face{rotate:-1.2deg;box-shadow:0 14px 26px -10px #0006}
+.card.open{z-index:9;cursor:default}
+.face{border-radius:15px;border:2px solid var(--line-strong);background:var(--surface);box-shadow:0 3px 0 0 var(--line-strong);transition:rotate .18s,box-shadow .18s,background-color .3s}
+.c[data-theme="dark"] .face{border-color:var(--line);box-shadow:var(--lip-2)}
+.face.hollow{border-style:dashed;border-color:var(--line-focus)!important;background:var(--ground);box-shadow:none!important}
+.row{display:flex;align-items:center;gap:11px;height:50px;padding:0 18px;white-space:nowrap;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.row .nm{overflow:hidden;text-overflow:ellipsis}
+.row .no{width:19px;flex:none;font-size:15px;letter-spacing:0;font-weight:400;color:var(--text-2);font-variant-numeric:tabular-nums}
+.row .sub{margin-left:auto;font-size:15px;font-weight:500;letter-spacing:0;color:var(--text-2);overflow:hidden;text-overflow:ellipsis}
+.rule.over .face{outline:3px solid var(--text);outline-offset:2px}
+.sub-card .row .sub{flex:none}
+.rule .row .nm{flex:none}
+.rule .row .sub{font-size:14px;letter-spacing:-.01em}
+.sub-card.over .face{outline:3px solid var(--text);outline-offset:2px}
+.sub-card .in .chip,.add .chip{background:var(--well);cursor:pointer}
+.c .chip:hover{box-shadow:inset 0 0 0 1.5px currentColor}
+.chip input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.chip:focus-within{outline:3px solid var(--violet-edge);outline-offset:2px}
+.mine{max-height:200px;overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-focus) transparent}
+.rest .face{background:var(--text);border-color:var(--text);color:var(--ground);box-shadow:none}
+.rest .row .no{display:none}
+.group .face{border-color:var(--he);background:var(--h);box-shadow:0 3px 0 0 var(--he)!important;color:var(--ink);transition:scale .22s cubic-bezier(.3,1.6,.5,1),rotate .18s,background-color .4s,color .4s}
+.c[data-theme="dark"] .group .face{border-color:var(--he)}
+.group.cv-hue-gray .face{--he:var(--line-focus);--h:var(--highlight);color:var(--text)}
+.group .face.hollow{background:var(--ground);border:2px dashed var(--he)!important;box-shadow:none!important;color:var(--text)}
+.group.over .face{scale:1.04}
+.group .row .sub{color:inherit;opacity:.82}
+.have{font-size:14.5px;font-weight:600;display:flex;flex-direction:column;gap:4px;padding-bottom:4px}
+/* where a thread is pulled from */
+.c .pull{position:absolute;top:50%;width:28px;height:28px;margin-top:-14px;border-radius:50%;display:grid;place-items:center;opacity:0;transition:opacity .12s,scale .15s;touch-action:none;z-index:2}
+.pull.l{left:-14px}.pull.r{right:-14px}
+.pull i{width:15px;height:15px;border-radius:50%;background:var(--text);border:3px solid var(--ground)}
+.card:hover > .pull,.pull:focus-visible,.pull.always{opacity:1}
+.card:hover > .pull:hover{scale:1.25}
+.held .pull{opacity:0!important}
+.held,.held *{cursor:grabbing!important}
+
+.in{padding:13px 15px 15px;display:flex;flex-direction:column;gap:11px}
+.card.open .face{border-radius:16px}
+.in .title{font-size:19px;font-weight:700;letter-spacing:-.02em;width:100%}
+.ln{display:flex;align-items:center;gap:8px;min-height:30px;font-weight:400;font-size:14.5px}
+.ln span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c .x{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;opacity:.6}
+.c .x:hover{opacity:1;background:var(--hover)}
+.in .write{height:36px;border-radius:10px;padding:0 12px;width:100%;background:var(--well);font-size:14.5px;font-weight:400}
+.group .in .write{background:#ffffff8c}.group .face.hollow .in .write{background:var(--well)}
+.write::placeholder{color:currentColor;opacity:.62}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.c .chip{height:32px;padding:0 12px;border-radius:99px;font-size:14.5px;background:#ffffff73;display:inline-flex;align-items:center;gap:6px}
+.c .chip.on{background:var(--ink);color:#fff}
+.face.hollow .chip,.pop .chip{background:var(--well)}
+.face.hollow .chip.on,.pop .chip.on{background:var(--text);color:var(--ground)}
+.all{max-height:186px;overflow:auto;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;font-size:14px;font-weight:400;line-height:26px;scrollbar-width:thin;scrollbar-color:var(--line-focus) transparent}
+.all span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.c .del{align-self:flex-start;font-size:14px;opacity:.72}
+.c .del:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+
+.head{position:absolute;left:26px;right:22px;top:16px;display:flex;align-items:center;gap:8px;pointer-events:none;z-index:12;font-size:14px}
+.head > *{pointer-events:auto}
+.wm{font:400 20px/1 var(--font-display);letter-spacing:-.01em;text-transform:uppercase;margin-right:auto}
+.pop{position:absolute;right:22px;top:58px;width:340px;z-index:13;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--lip-3),var(--pop);padding:16px;display:flex;flex-direction:column;gap:12px;font-size:15px}
+.c .add{right:auto;width:300px}
+.err{font-size:14px;color:var(--red-ink);font-weight:400}.err:empty{display:none}
+.soft{color:var(--text-2);font-weight:400}
+@media (prefers-reduced-motion:reduce){.c *{transition-duration:0s!important}}
+</style>
+</helmet>
+<div class="c {{cls}}" data-theme="{{theme}}" ref="{{rootRef}}" tabIndex="-1" onKeyDown="{{keys}}" onDragOver="{{dragOver}}" onDrop="{{dropFile}}">
+  <div class="bg" onPointerDown="{{bgDown}}"></div>
+  <div class="world" style="transform: {{tf}}">
+    <svg class="threads" aria-hidden="true"><sc-for list="{{threads}}" as="w" hint-placeholder-count="10"><g class="cv-hue-{{w.hue}} {{w.cls}}"><path class="t" d="{{w.d}}"></path><sc-if value="{{w.cuts}}" hint-placeholder-val="{{true}}"><path class="grab" d="{{w.d}}" onClick="{{w.cut}}"></path><g class="snip" transform="{{w.mid}}"><circle r="13"></circle><path d="M-4.5 -4.5L4.5 4.5M4.5 -4.5L-4.5 4.5"></path></g></sc-if></g></sc-for><sc-if value="{{pulling}}" hint-placeholder-val="{{false}}"><path class="t loose" d="{{pullD}}"></path></sc-if></svg>
+
+    <sc-for list="{{subs}}" as="b" hint-placeholder-count="4"><div class="card sub-card {{b.cls}}" style="left: {{b.x}}px; top: {{b.y}}px; width: {{b.w}}px" onPointerDown="{{b.down}}" onPointerEnter="{{b.enter}}" onPointerLeave="{{leave}}">
+      <div class="face {{b.hollow}}"><sc-if value="{{b.shut}}" hint-placeholder-val="{{true}}"><div class="row"><x-import component-from-global-scope="Convertor.Icon" name="{{b.icon}}" size="{{17}}"></x-import><span class="nm">{{b.name}}</span><span class="sub">{{b.sub}}</span></div></sc-if>
+        <sc-if value="{{b.open}}" hint-placeholder-val="{{false}}"><div class="in"><input class="title" aria-label="名字" placeholder="名字" value="{{b.name}}" onChange="{{rename}}" onKeyDown="{{nameKey}}" ref="{{nameRef}}"><sc-if value="{{b.isUrl}}" hint-placeholder-val="{{true}}"><input class="write" aria-label="订阅链接" placeholder="订阅链接" value="{{b.url}}" onChange="{{relink}}" onKeyDown="{{nameKey}}"></sc-if><sc-if value="{{b.isFile}}" hint-placeholder-val="{{false}}"><label class="chip" style="align-self: flex-start"><x-import component-from-global-scope="Convertor.Icon" name="folderOpen" size="sm"></x-import>换一个文件<input type="file" accept=".yaml,.yml,.conf,.txt" onChange="{{b.swap}}"></label></sc-if><sc-if value="{{b.isMine}}" hint-placeholder-val="{{false}}"><input class="write" aria-label="粘贴节点" placeholder="粘贴节点" value="{{text}}" onChange="{{typing}}" onKeyDown="{{b.write}}"></sc-if><div class="err" role="status">{{err}}</div><sc-if value="{{b.two}}" hint-placeholder-val="{{true}}"><div class="have"><span>{{b.have}}</span><div class="all"><sc-for list="{{b.list}}" as="o" hint-placeholder-count="6"><span>{{o}}</span></sc-for></div></div></sc-if><sc-if value="{{b.one}}" hint-placeholder-val="{{false}}"><div class="mine"><sc-for list="{{b.own}}" as="o" hint-placeholder-count="3"><div class="ln"><span>{{o.name}}</span><button type="button" class="x" aria-label="{{o.label}}" onClick="{{o.go}}"><x-import component-from-global-scope="Convertor.Icon" name="x" size="sm"></x-import></button></div></sc-for></div></sc-if><button type="button" class="del" onClick="{{remove}}">删掉</button></div></sc-if></div>
+      <sc-if value="{{b.shut}}" hint-placeholder-val="{{true}}"><button type="button" class="pull r {{b.always}}" aria-label="{{b.pullLabel}}" onPointerDown="{{b.pull}}"><i></i></button></sc-if>
+    </div></sc-for>
+
+    <sc-for list="{{groups}}" as="g" hint-placeholder-count="8"><div class="card group cv-hue-{{g.hue}} {{g.cls}}" style="left: {{g.x}}px; top: {{g.y}}px; width: {{g.w}}px" onPointerDown="{{g.down}}" onPointerEnter="{{g.enter}}" onPointerLeave="{{leave}}">
+      <div class="face {{g.hollow}}"><sc-if value="{{g.shut}}" hint-placeholder-val="{{true}}"><div class="row"><span class="nm">{{g.name}}</span><span class="sub">{{g.sub}}</span></div></sc-if>
+        <sc-if value="{{g.open}}" hint-placeholder-val="{{false}}"><div class="in"><input class="title" aria-label="名字" placeholder="名字" value="{{g.name}}" onChange="{{rename}}" onKeyDown="{{nameKey}}" ref="{{nameRef}}"><sc-if value="{{g.any}}" hint-placeholder-val="{{true}}"><div class="chips"><sc-for list="{{g.words}}" as="o" hint-placeholder-count="2"><button type="button" class="chip on" aria-label="{{o.label}}" onClick="{{o.go}}">{{o.name}}<x-import component-from-global-scope="Convertor.Icon" name="x" size="sm"></x-import></button></sc-for></div></sc-if><input class="write" aria-label="节点名字里带什么" placeholder="节点名字里带什么" value="{{text}}" onChange="{{typing}}" onKeyDown="{{g.write}}"><div class="have"><span>{{g.have}}</span><sc-if value="{{g.got}}" hint-placeholder-val="{{true}}"><div class="all"><sc-for list="{{g.list}}" as="o" hint-placeholder-count="6"><span>{{o}}</span></sc-for></div></sc-if></div><div class="chips"><sc-for list="{{g.modes}}" as="o" hint-placeholder-count="4"><button type="button" class="chip {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.name}}</button></sc-for></div><sc-if value="{{g.dels}}" hint-placeholder-val="{{true}}"><button type="button" class="del" onClick="{{remove}}">删掉</button></sc-if></div></sc-if></div>
+      <sc-if value="{{g.shut}}" hint-placeholder-val="{{true}}"><sc-if value="{{g.lefts}}" hint-placeholder-val="{{true}}"><button type="button" class="pull l" aria-label="{{g.leftLabel}}" onPointerDown="{{g.pullL}}"><i></i></button></sc-if><button type="button" class="pull r" aria-label="{{g.rightLabel}}" onPointerDown="{{g.pullR}}"><i></i></button></sc-if>
+    </div></sc-for>
+
+    <sc-for list="{{rules}}" as="r" hint-placeholder-count="20"><div class="card rule {{r.cls}}" style="left: {{r.x}}px; top: {{r.y}}px; width: {{r.w}}px" onPointerDown="{{r.down}}" onPointerEnter="{{r.enter}}" onPointerLeave="{{leave}}">
+      <div class="face {{r.hollow}}"><sc-if value="{{r.shut}}" hint-placeholder-val="{{true}}"><div class="row"><span class="no">{{r.no}}</span><span class="nm">{{r.name}}</span><span class="sub">{{r.sub}}</span></div></sc-if>
+        <sc-if value="{{r.open}}" hint-placeholder-val="{{false}}"><div class="in"><input class="title" aria-label="名字" placeholder="名字" value="{{r.name}}" onChange="{{rename}}" onKeyDown="{{nameKey}}" ref="{{nameRef}}"><sc-if value="{{r.any}}" hint-placeholder-val="{{true}}"><div><sc-for list="{{r.fill}}" as="f" hint-placeholder-count="2"><div class="ln"><span>{{f.name}}</span><button type="button" class="x" aria-label="{{f.label}}" onClick="{{f.go}}"><x-import component-from-global-scope="Convertor.Icon" name="x" size="sm"></x-import></button></div></sc-for></div></sc-if><input class="write" aria-label="放进去" placeholder="网站，或规则集地址" value="{{text}}" onChange="{{typing}}" onKeyDown="{{r.write}}"><div class="err" role="status">{{err}}</div><button type="button" class="del" onClick="{{remove}}">删掉</button></div></sc-if></div>
+      <sc-if value="{{r.shut}}" hint-placeholder-val="{{true}}"><button type="button" class="pull l {{r.always}}" aria-label="{{r.pullLabel}}" onPointerDown="{{r.pull}}"><i></i></button></sc-if>
+    </div></sc-for>
+  </div>
+
+  <div class="top" style="height: {{topH}}px">
+    <sc-for list="{{cols}}" as="k" hint-placeholder-count="3"><div class="col" style="left: {{k.x}}px"><span>{{k.name}}</span><button type="button" class="more" aria-label="{{k.label}}" onClick="{{k.add}}"><x-import component-from-global-scope="Convertor.Icon" name="plus" size="{{18}}" stroke="{{2.25}}"></x-import></button></div></sc-for>
+  </div>
+  <header class="head"><span class="wm">Convertor</span>
+    <x-import component-from-global-scope="Convertor.IconButton" icon="undo" label="撤销" on-click="{{undo}}" disabled="{{noUndo}}"></x-import>
+    <x-import component-from-global-scope="Convertor.Button" tone="violet" on-click="{{openOut}}">导出</x-import>
+  </header>
+  <sc-if value="{{isAdd}}" hint-placeholder-val="{{false}}"><div class="pop add" style="left: {{addX}}px; top: {{addY}}px"><div class="in" style="padding: 0"><input class="write" aria-label="订阅链接" placeholder="粘贴订阅链接" value="{{text}}" onChange="{{typing}}" onKeyDown="{{subKey}}" ref="{{addRef}}"></div><div class="err" role="status">{{err}}</div><div class="chips"><label class="chip"><x-import component-from-global-scope="Convertor.Icon" name="file" size="sm"></x-import>本地文件<input type="file" accept=".yaml,.yml,.conf,.txt" onChange="{{addFile}}"></label><button type="button" class="chip" onClick="{{addMine}}"><x-import component-from-global-scope="Convertor.Icon" name="folder" size="sm"></x-import>自己的节点</button></div></div></sc-if>
+  <sc-if value="{{isOut}}" hint-placeholder-val="{{false}}"><div class="pop"><div class="chips"><sc-for list="{{clients}}" as="o" hint-placeholder-count="3"><button type="button" class="chip {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.go}}">{{o.name}}</button></sc-for></div><x-import component-from-global-scope="Convertor.Button" tone="violet" icon="{{copyIcon}}" on-click="{{copy}}">{{copyText}}</x-import><sc-if value="{{hasBad}}" hint-placeholder-val="{{false}}"><span class="soft">{{bad}}</span></sc-if></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","section":"外观"},"start":{"editor":"enum","options":["sample","blank"],"default":"sample","section":"开场"},"$preview":{"width":1440,"height":900}}'>
+/* subs   {id, name, kind, url, nodes}: a subscription link, a file read once, or a box of nodes put in by hand
+   groups {id, name, hue, uses, words, mode}: the nodes of the sources it uses, narrowed to names holding one of the words
+   rules  {id, name, to, fill}, in the order they are tried; the last is 'rest', whatever no other took */
+var HUES = ['violet', 'blue', 'teal', 'peach', 'amber', 'green'], MODES = ['手动选', '自动选最快', '坏了再换', '轮流用'], SERVER = 'https://convertor.example.test/';
+var W = 284, H = 54, STEP = 64, TOP = 112, OPEN = 324, LISTS = ['subs', 'groups', 'rules'];
+function run(n, a, b, t) { var o = []; for (var i = a; i <= b; i++) o.push(n + ' ' + (i < 10 ? '0' : '') + i + (t || '')); return o; }
+var PACK = [[].concat(run('香港', 1, 14), run('日本', 1, 8), run('新加坡', 1, 6), run('美国', 1, 11)), [].concat(run('香港', 31, 37), run('日本', 31, 34), run('新加坡', 31, 33), run('美国', 31, 35))], ICON = { url: 'link', file: 'file', mine: 'folder' };
+/* node names out of pasted lines or a file: share links, a Surge [Proxy] section, a Mihomo proxies list */
+function names(t) {
+  var o = [], add = function (n) { n = (n || '').trim(); if (n) o.push(n); }, m;
+  if (!/[\s:=]/.test(t.trim().slice(0, 200)) || /^[A-Za-z0-9+\/=\s]+$/.test(t.trim())) { try { t = new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g, '')), function (c) { return c.charCodeAt(0); })); } catch (e) {} }
+  t.split(/\r?\n|\s+(?=[a-z0-9]+:\/\/)/i).forEach(function (l) { if ((m = l.trim().match(/^(ss|ssr|vmess|vless|trojan|hysteria2?|hy2|tuic|anytls|socks5?|snell):\/\/([^#]+)(?:#(.*))?$/i))) { var n = m[3]; try { n = decodeURIComponent(n || ''); } catch (e) {} add(n || m[2].replace(/^.*@/, '').split(/[/?]/)[0].slice(0, 40)); } });
+  if (o.length) return o;
+  var sec = t.match(/^\[Proxy\][^\n]*\n([\s\S]*?)(?=^\[|(?![\s\S]))/mi), y = t.match(/^proxies:[^\n]*\n([\s\S]*?)(?=^[^\s#-]|(?![\s\S]))/m);
+  if (y) y[1].replace(/(?:^|[\s{,])name:\s*(?:"([^"]*)"|'([^']*)'|([^,}\n]+))/g, function (_, a, b, c) { add(a || b || c); });
+  else (sec ? sec[1] : t).split(/\r?\n/).forEach(function (l) { if ((m = l.match(/^\s*([^#;=]+?)\s*=\s*(ss|ssr|vmess|vless|trojan|snell|https?|socks5(?:-tls)?|hysteria2?|tuic(?:-v5)?|anytls|wireguard|ssh)\s*[,$]/i))) add(m[1]); });
+  return o;
+}
+function sample() {
+  var n = 0, r = function (to, name, fill) { return { id: 'r' + (++n), name: name, to: to, fill: fill ? fill.split(' ') : [] }; }, g = function (id, name, hue, uses, words, mode) { return { id: id, name: name, hue: hue, uses: uses ? uses.split(' ') : [], words: words ? words.split(' ') : [], mode: mode || 0 }; };
+  return {
+    groups: [g('reject', '拒绝', 'red'), g('g2', 'AI', 'blue', 'sa', '美国', 2), g('g1', '影音', 'violet', 'sa sb', '香港 新加坡', 1), g('g3', '社交', 'teal', 'sa', '新加坡 日本', 1), g('g5', '开发', 'amber', 'sa sf', '香港 日本', 1), g('g4', '游戏', 'peach', 'sm'), g('direct', '直连', 'gray'), g('final', '默认', 'green', 'sa sb sf sm')],
+    rules: [r('reject', '广告', SERVER + 'ads.list'), r('reject', '跟踪统计', SERVER + 'tracking.list'), r('g2', 'AI 对话', 'openai.com claude.ai'), r('g2', 'AI 编程', 'cursor.com'), r('g1', '国际流媒体', 'netflix.com disneyplus.com primevideo.com youtube.com'), r('g1', '动漫'), r('g1', '音乐', 'spotify.com'), r('g3', '即时通讯', 'telegram.org signal.org'), r('g3', '社交媒体', 'x.com reddit.com'),
+      r('g5', '代码托管', 'github.com gitlab.com'), r('g5', '学术'), r('g5', '软件包镜像', 'npmjs.org crates.io'), r('g4', '游戏平台', 'steampowered.com'), r(null, '海外银行'), r('direct', '游戏下载', SERVER + 'game.list'), r('direct', '苹果服务', 'apple.com icloud.com'), r('direct', '微软服务', 'microsoft.com'), r('direct', '国内网站', SERVER + 'china.list'), r('direct', '局域网', 'home.arpa'), r('direct', 'BT 下载'), { id: 'rest', name: '其余所有流量', to: 'final', fill: ['*'] }],
+    subs: [{ id: 'sa', name: 'DemoLine', kind: 'url', url: 'https://demoline.example.test/sub?token=demo', nodes: PACK[0] }, { id: 'sb', name: '备用订阅', kind: 'url', url: 'https://backup.example.test/sub?token=demo', nodes: PACK[1] }, { id: 'sf', name: '旧配置.yaml', kind: 'file', nodes: [].concat(run('香港', 51, 54), run('日本', 51, 53)) }, { id: 'sm', name: '我的节点', kind: 'mine', nodes: ['东京 VPS', '新加坡 VPS', '家里', '公司'] }]
+  };
+}
+function blank() { return { groups: [{ id: 'final', name: '默认', hue: 'green', uses: [], words: [], mode: 0 }, { id: 'direct', name: '直连', hue: 'gray', uses: [], words: [], mode: 0 }, { id: 'reject', name: '拒绝', hue: 'red', uses: [], words: [], mode: 0 }], rules: [{ id: 'rest', name: '其余所有流量', to: 'final', fill: ['*'] }], subs: [] }; }
+function end(g) { return g.id === 'direct' || g.id === 'reject'; }
+function get(l, id) { return l.filter(function (x) { return x.id === id; })[0] || null; }
+function any(d, id) { return get(d.subs, id) || get(d.groups, id) || get(d.rules, id); }
+function kind(d, id) { return get(d.subs, id) ? 'subs' : get(d.groups, id) ? 'groups' : 'rules'; }
+function copy(d) { return JSON.parse(JSON.stringify(d)); }
+function matched(d, g) { var o = []; d.subs.forEach(function (s) { if (g.uses.indexOf(s.id) >= 0) s.nodes.forEach(function (x) { if (!g.words.length || g.words.some(function (w) { return x.indexOf(w) >= 0; })) o.push(x); }); }); return o; }
+function thread(a, b) { var c = Math.max(40, Math.abs(b[0] - a[0]) * .5); return 'M' + a[0].toFixed(1) + ' ' + a[1].toFixed(1) + 'C' + (a[0] + c).toFixed(1) + ' ' + a[1].toFixed(1) + ' ' + (b[0] - c).toFixed(1) + ' ' + b[1].toFixed(1) + ' ' + b[0].toFixed(1) + ' ' + b[1].toFixed(1); }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props); var self = this;
+    this.state = { doc: (props && props.start) === 'blank' ? blank() : sample(), past: [], box: [1440, 900], dy: 0, drag: null, pull: null, over: null, hot: null, open: null, fresh: false, step: null, pop: null, addTo: null, text: '', err: '', client: 'Surge', copied: false, tick: 0 };
+    this.n = 100; this.cur = {};
+    this.rootRef = function (el) { if (self.root) self.root.removeEventListener('wheel', self.onWheel); self.root = el; if (el) el.addEventListener('wheel', self.onWheel, { passive: false }); };
+    this.onWheel = function (e) { if (e.target.closest && e.target.closest('.pop,.all,.mine')) return; e.preventDefault(); var u = e.deltaMode === 1 ? 16 : 1; self.setState(function (s) { return { dy: self.clampY(s.dy - e.deltaY * u) }; }); };
+    this.nameRef = function (el) { if (el && self.named !== self.state.open) { self.named = self.state.open; if (self.state.fresh) el.focus({ preventScroll: true }); } };
+  }
+  componentDidMount() { var s = this; this.fit = function () { if (s.root) s.setState({ box: [s.root.offsetWidth, s.root.offsetHeight] }); }; window.addEventListener('resize', this.fit); this.fit(); }
+  componentWillUnmount() { window.removeEventListener('resize', this.fit); if (this.off) this.off(); clearTimeout(this.timer); cancelAnimationFrame(this.raf); clearTimeout(this.copyT); }
+  componentDidUpdate(prev) {
+    if (prev && prev.start !== this.props.start) { this.cur = {}; this.setState({ doc: this.props.start === 'blank' ? blank() : sample(), past: [], open: null }); }
+    if (this.state.open && this.state.open !== this.lookAt) { this.lookAt = this.state.open; this.reveal(); } if (!this.state.open && this.lookAt) { this.lookAt = null; this.setState({ step: null }); }
+    this.move();
+  }
+  /* three lists of equal cards, each from the top; one longer than the window slides under its heading */
+  view() {
+    var b = this.state.box, k = Math.max(.8, Math.min(1, b[1] / 970, (b[0] - 48) / (W * 3 + 180))), gap = Math.max(90, Math.min(260, ((b[0] - 110) / k - W * 3) / 2));
+    return { k: k, gap: gap, x: (b[0] - (W * 3 + gap * 2) * k) / 2, y: TOP, X: [0, W + gap, (W + gap) * 2] };
+  }
+  over(k) { return Math.max(0, (this.state.doc[k].length * STEP + 8) * this.view().k - (this.state.box[1] - TOP)); }
+  clampY(y) { var self = this; return Math.max(-Math.max.apply(null, LISTS.map(function (k) { return self.over(k); })), Math.min(0, y)); }
+  slid(id) { return Math.max(-this.over(kind(this.state.doc, id)), Math.min(0, this.state.dy)) / this.view().k; }
+  at(e) { var r = this.root.getBoundingClientRect(), s = r.width / (this.root.offsetWidth || 1) || 1, v = this.view(), x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s; return { x: x, y: y, wx: (x - v.x) / v.k, wy: (y - v.y) / v.k }; }
+
+  places(doc) { var m = {}, X = this.view().X; LISTS.forEach(function (k, c) { doc[k].forEach(function (x, i) { m[x.id] = [X[c], i * STEP]; }); }); return m; }
+  move() {
+    var self = this, t = this.places(this.state.doc), calm = window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches, key = this.view().gap.toFixed(1), jump = key !== this.was, busy = false, id; this.was = key;
+    for (id in t) { var c = this.cur[id]; if (!c) { this.cur[id] = { x: t[id][0], y: t[id][1], u: 0, v: 0 }; continue; } if (this.state.drag && this.state.drag.id === id) continue; if (Math.abs(c.x - t[id][0]) + Math.abs(c.y - t[id][1]) + (Math.abs(c.u) + Math.abs(c.v)) * .02 > .4 && !calm && !jump) busy = true; else { c.x = t[id][0]; c.y = t[id][1]; c.u = c.v = 0; } }
+    if (jump) { this.setState({ tick: this.state.tick + 1 }); return; } if (!busy || this.going) return; this.going = true; var last = Date.now();
+    var step = function () {
+      cancelAnimationFrame(self.raf); clearTimeout(self.timer); var now = Date.now(), dt = Math.min(.12, (now - last) / 1000), q = self.places(self.state.doc), i; last = now;
+      while (dt > 0) { var h = Math.min(dt, .008); dt -= h; for (i in q) { var c = self.cur[i]; if (!c || (self.state.drag && self.state.drag.id === i)) continue; c.u += ((q[i][0] - c.x) * 320 - c.u * 28) * h; c.v += ((q[i][1] - c.y) * 320 - c.v * 28) * h; c.x += c.u * h; c.y += c.v * h; } }
+      self.going = false; self.setState({ tick: self.state.tick + 1 });
+    };
+    this.raf = requestAnimationFrame(step); this.timer = setTimeout(step, 60);
+  }
+  spot(id) { if (this.state.drag && this.state.drag.id === id) return [this.state.drag.x, this.state.drag.y]; var c = this.cur[id]; c = c ? [c.x, c.y] : this.places(this.state.doc)[id]; return [c[0], c[1] + this.slid(id)]; }
+
+  commit(fn, extra) { var d = copy(this.state.doc); if (fn(d) === false) return; this.setState(Object.assign({ doc: d, past: this.state.past.concat([this.state.doc]).slice(-60) }, extra || {})); }
+  shut(extra) {
+    var id = this.state.open, d = this.state.doc, x = id && any(d, id), out = Object.assign({ open: null, fresh: false, pop: null, text: '', err: '' }, extra || {}); this.named = null;
+    if (x && !x.name.trim()) { d = copy(d); if (get(d.groups, id)) get(d.groups, id).name = '新的组'; else if (get(d.subs, id)) get(d.subs, id).name = { url: '订阅', file: '配置', mine: '我的节点' }[x.kind]; else d.rules = d.rules.filter(function (n) { return n.id !== id; }); out.doc = d; }
+    this.setState(out);
+  }
+  show(id) { var g = get(this.state.doc.groups, id); if (id === 'rest' || (g && end(g))) return this.shut(); if (this.state.open) this.shut({ open: id }); else this.setState({ open: id, pop: null, text: '', err: '' }); }
+  /* something new, joined to the card its thread was pulled from */
+  make(k, from) {
+    if (k === 'subs') { this.added = false; return this.shut({ pop: 'add', addTo: from || null, hot: null }); }
+    var self = this, id = k[0] + (++this.n); if (this.state.open) this.shut();
+    setTimeout(function () { self.commit(function (d) {
+      if (k === 'rules') d.rules.splice(d.rules.length - 1, 0, { id: id, name: '', to: null, fill: [] });
+      if (k === 'groups') { var u = {}; d.groups.forEach(function (g) { u[g.hue] = (u[g.hue] || 0) + 1; }); d.groups.push({ id: id, name: '', hue: HUES.slice().sort(function (a, b) { return (u[a] || 0) - (u[b] || 0); })[0], uses: from && get(d.subs, from) ? [] : d.subs.map(function (x) { return x.id; }), words: [], mode: 1 }); }
+      if (from) self.join(d, from, id);
+    }, { open: id, fresh: true, pop: null, text: '', err: '', hot: null }); }, 0);
+  }
+  /* a new source also goes to every group that so far takes from all of them */
+  source(x, open) {
+    var id = 's' + (++this.n), to = this.state.addTo, had = this.state.doc.subs.map(function (o) { return o.id; }); x.id = id;
+    this.commit(function (d) { d.subs.push(x); d.groups.forEach(function (g) { if (!end(g) && (g.id === to || had.every(function (o) { return g.uses.indexOf(o) >= 0; }))) g.uses.push(id); }); }, { open: open ? id : null, fresh: !!open, pop: null, addTo: null, text: '', err: '', hot: null });
+  }
+  read(file, done) { var self = this; if (!file) return; file.text().then(function (t) { var l = names(t); if (l.length) done(l, file.name); else self.setState({ err: file.name + ' 里没有节点' }); }, function () { self.setState({ err: '读不了 ' + file.name }); }); }
+  can(d, a, b) { var g = get(d.groups, a) || get(d.groups, b), o = g && (g.id === a ? b : a); return !!g && !get(d.groups, o) && !(get(d.subs, o) && end(g)); }
+  join(d, a, b) { if (!this.can(d, a, b)) return false; var g = get(d.groups, a) || get(d.groups, b), o = g.id === a ? b : a, r = get(d.rules, o); if (!r) { if (g.uses.indexOf(o) >= 0) return false; g.uses.push(o); return true; } if (r.to === g.id) return false; r.to = g.id; return true; }
+  hit(p, from) { var d = this.state.doc, self = this, m = this.places(d), o = null; if (p.y < TOP - 6) return null; LISTS.forEach(function (k) { d[k].forEach(function (x) { var q = m[x.id], y = q[1] + self.slid(x.id); if (x.id !== from && p.wx > q[0] - 22 && p.wx < q[0] + W + 22 && p.wy > y - 4 && p.wy < y + H + 4 && self.can(d, from, x.id)) o = x.id; }); }); return o; }
+
+  track(e, onMove, onEnd, edge) {
+    var self = this, x = e.clientX, y = e.clientY, far = false, last = null; if (this.off) this.off();
+    var roll = edge && setInterval(function () { if (!far || !last) return; var r = self.root.getBoundingClientRect(), q = r.height / self.state.box[1] || 1, t = (last.clientY - r.top) / q, v = t < TOP + 34 ? 9 : t > self.state.box[1] - 46 ? -9 : 0, dy = self.clampY(self.state.dy + v); if (v && dy !== self.state.dy) self.setState({ dy: dy }, function () { if (self.off) onMove(last); }); }, 16);
+    var move = function (m) { if (!far && Math.abs(m.clientX - x) + Math.abs(m.clientY - y) < 5) return; far = true; last = m; self.held = true; m.preventDefault(); onMove(m); };
+    var done = function (m) { self.off(); setTimeout(function () { self.held = false; }, 0); onEnd(m, far, m.type === 'pointerup'); };
+    this.off = function () { clearInterval(roll); window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', done); window.removeEventListener('pointercancel', done); self.off = null; };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', done); window.addEventListener('pointercancel', done);
+  }
+  /* up and down changes the order of its own list; onto a group joins it */
+  cardDown(id, e) {
+    if (e.button || (this.state.open === id && e.target.closest && e.target.closest('input,button,label,.all,.mine'))) return; e.stopPropagation();
+    var self = this, d0 = this.state.doc, k = kind(d0, id), a = this.at(e), from = this.spot(id), past = this.state.past, m0 = this.places(d0), opened = this.state.open;
+    this.track(e, function (m) {
+      if (opened === id) return; var b = self.at(m), x = from[0] + b.wx - a.wx, y = from[1] + b.wy - a.wy, o = k === 'groups' ? null : self.hit(b, id), d = d0, near = Math.abs(x - m0[id][0]) < W * .55;
+      if (!o && near && id !== 'rest') {
+        d = copy(d0); var l = d[k], it = get(l, id), i = Math.max(0, Math.min(l.length - (k === 'rules' ? 2 : 1), Math.round((y - self.slid(id)) / STEP))); l.splice(l.indexOf(it), 1); l.splice(i, 0, it);
+      }
+      self.setState({ doc: d, drag: { id: id, x: x, y: y }, over: o, hot: null, open: null, pop: null });
+    }, function (m, far, ok) {
+      if (!far) return self.state.open === id ? null : self.show(id); if (opened === id) return;
+      var g = self.state.drag, o = self.state.over, d = ok ? copy(self.state.doc) : d0, did = ok && JSON.stringify(d) !== JSON.stringify(d0); if (g) self.cur[id] = { x: g.x, y: g.y - self.slid(id), u: 0, v: 0 }; if (ok && o) did = self.join(d, id, o);
+      self.setState({ doc: d, drag: null, over: null, past: did ? past.concat([d0]).slice(-60) : past });
+    }, opened !== id);
+  }
+  pullDown(id, side, e) {
+    if (e.button) return; e.stopPropagation(); var self = this, d = this.state.doc, k = kind(d, id), other = k !== 'groups' ? 'groups' : side === 'l' ? 'subs' : 'rules'; if (this.state.open) this.shut();
+    var aim = function (p) { var o = self.hit(p, id); return o && kind(self.state.doc, o) === other ? o : null; };
+    this.track(e, function (m) { var p = self.at(m); self.setState({ pull: { id: id, side: side, x: p.wx, y: p.wy }, over: aim(p), hot: null }); }, function (m, far, ok) {
+      var p = self.at(m), o = aim(p); self.setState({ pull: null, over: null }); if (!far || !ok) return;
+      if (o) self.commit(function (q) { return self.join(q, id, o); }); else { var m2 = self.places(self.state.doc)[id]; if (p.wx < m2[0] - 40 || p.wx > m2[0] + W + 40) self.make(other, id); }
+    }, true);
+  }
+  bgDown(e) { if (e.button) return; var self = this, y0 = this.state.dy, y = e.clientY; this.root.focus({ preventScroll: true }); this.shut(); this.track(e, function (m) { self.setState({ dy: self.clampY(y0 + m.clientY - y) }); }, function () {}); }
+  reveal() {
+    var el = this.root && this.root.querySelector('.card.open .face'), id = this.state.open; if (!el) return; var v = this.view(), q = this.places(this.state.doc)[id], k = kind(this.state.doc, id), h = el.offsetHeight + 14, room = (this.state.box[1] - TOP) / v.k, R = (this.state.box[0] - 18 - v.x) / v.k, dy = this.state.dy;
+    if (this.over(k)) { dy = this.clampY(Math.min(Math.max(dy, -q[1] * v.k), (room - q[1] - H - 14) * v.k)); this.setState({ dy: dy }); } var off = Math.max(-this.over(k), Math.min(0, dy)) / v.k;
+    this.setState({ step: [Math.min(q[0], R - OPEN) - q[0], Math.max(0, Math.min(q[1] + off, room - h)) - q[1] - off] });
+  }
+
+  renderVals() {
+    var self = this, s = this.state, doc = s.doc, p = s.pull, dr = s.drag, v = this.view(), edit = function (fn) { self.commit(function (d) { var x = any(d, s.open); return x ? fn(x) : false; }); };
+    var enter = function (fn) { return function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing)) { var t = self.state.text.trim(); if (t) fn(t); else self.shut(); } }; };
+    var got = {}; doc.groups.forEach(function (g) { got[g.id] = matched(doc, g); }); var dry = function (g) { return !end(g) && !got[g.id].length; };
+    /* what is pointed at, and all it is joined to */
+    var path = null, at = s.open || s.hot; if (at && any(doc, at) && !dr && !p) { path = {}; path[at] = true; var kd = kind(doc, at); doc.groups.forEach(function (g) { if (g.id !== at && (kd !== 'subs' || g.uses.indexOf(at) < 0) && (kd !== 'rules' || get(doc.rules, at).to !== g.id)) return; path[g.id] = true; if (kd !== 'subs') g.uses.forEach(function (u) { path[u] = true; }); if (kd !== 'rules') doc.rules.forEach(function (r) { if (r.to === g.id) path[r.id] = true; }); }); }
+    var look = function (id, k) { return (s.open === id ? 'open' : '') + (s.over === id ? ' over' : '') + (dr && dr.id === id ? ' up' : '') + (path && !path[id] ? ' off' : ''); };
+    var threads = [], wire = function (g, a, b, x, cut, key) { var on = path && path[g.id] && path[x]; threads.push({ hue: g.hue, d: thread(a, b), cls: (get(doc.subs, x) ? 'src ' : '') + (path ? (on ? 'on' : 'off') : ''), cuts: !!cut && !dr && !p, mid: 'translate(' + (a[0] + b[0]) / 2 + ' ' + (a[1] + b[1]) / 2 + ')', cut: cut }); };
+    doc.groups.forEach(function (g) {
+      var q = self.spot(g.id), l = [q[0], q[1] + H / 2], r = [q[0] + W, q[1] + H / 2];
+      doc.subs.forEach(function (x) { if (g.uses.indexOf(x.id) < 0 && !(dr && dr.id === x.id && s.over === g.id)) return; var n = self.spot(x.id); wire(g, [n[0] + W, n[1] + H / 2], l, x.id, function () { self.commit(function (d) { var y = get(d.groups, g.id); y.uses = y.uses.filter(function (u) { return u !== x.id; }); }); }); });
+      doc.rules.forEach(function (x) { var to = dr && dr.id === x.id && s.over ? s.over : x.to; if (to !== g.id || (p && p.id === x.id)) return; var n = self.spot(x.id); wire(g, r, [n[0], n[1] + H / 2], x.id, x.id === 'rest' ? null : function () { self.commit(function (d) { get(d.rules, x.id).to = null; }); }); });
+    });
+    var pd = ''; if (p) { var side = function (id, right) { var q = self.spot(id); return [q[0] + (right ? W : 0), q[1] + H / 2]; }, far = s.over ? side(s.over, p.side === 'l') : [p.x, p.y]; pd = p.side === 'r' ? thread(side(p.id, true), far) : thread(far, side(p.id, false)); }
+    var base = function (x) { var q = self.spot(x.id), open = s.open === x.id; return { id: x.id, name: x.name, x: q[0] + (open && s.step ? s.step[0] : 0), y: q[1] + (open && s.step ? s.step[1] : 0), w: open ? OPEN : W, open: open, shut: !open, cls: look(x.id), down: function (e) { self.cardDown(x.id, e); }, enter: function () { if (!self.held) self.setState({ hot: x.id }); } }; };
+    var bad = doc.groups.filter(function (g) { return dry(g) && doc.rules.some(function (r) { return r.to === g.id; }); });
+    var copyIt = function () {
+      var b = new TextEncoder().encode(JSON.stringify({ groups: doc.groups, rules: doc.rules, subs: doc.subs.map(function (x) { return { id: x.id, name: x.name, kind: x.kind, url: x.url }; }) })), q = ''; b.forEach(function (c) { q += String.fromCharCode(c); });
+      var url = SERVER + 'config?client=' + s.client.toLowerCase() + '&p=' + btoa(q).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), ok = function () { self.setState({ copied: true }); clearTimeout(self.copyT); self.copyT = setTimeout(function () { self.setState({ copied: false }); }, 1600); }, t = document.createElement('textarea'), done = false;
+      t.value = url; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { done = document.execCommand('copy'); } catch (e) {} t.remove(); if (done) ok(); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () {});
+    };
+    return {
+      rootRef: this.rootRef, nameRef: this.nameRef, theme: this.props.theme || 'light', cls: dr || p ? 'held' : '', tf: 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.k + ')', bgDown: function (e) { self.bgDown(e); }, leave: function () { if (self.state.hot) self.setState({ hot: null }); },
+      keys: function (e) { if (e.key === 'Escape') self.shut(); if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && e.target.tagName !== 'INPUT') { e.preventDefault(); self.undo(); } },
+      cols: [['subs', '订阅源'], ['groups', '策略组'], ['rules', '规则集']].map(function (k, i) { return { x: v.x + v.X[i] * v.k, name: k[1], label: '加一个' + k[1], add: function () { self.make(k[0]); } }; }), topH: TOP - 8, threads: threads, pulling: !!p, pullD: pd,
+      subs: doc.subs.map(function (x) { var b = base(x), n = x.nodes.length, used = doc.groups.some(function (g) { return g.uses.indexOf(x.id) >= 0; }); return Object.assign(b, { icon: ICON[x.kind], sub: n ? n + ' 个' : '', hollow: n ? '' : 'hollow', always: used ? '' : 'always', pullLabel: '把' + x.name + '接到策略组', pull: function (e) { self.pullDown(x.id, 'r', e); },
+        isUrl: x.kind === 'url', isFile: x.kind === 'file', isMine: x.kind === 'mine', url: x.url || '', two: x.kind !== 'mine' && n > 0, one: x.kind === 'mine' && n > 0, have: n + ' 个节点', list: b.open && x.kind !== 'mine' ? x.nodes : [],
+        own: b.open && x.kind === 'mine' ? x.nodes.map(function (o, i) { return { name: o, label: '拿掉 ' + o, go: function () { edit(function (y) { y.nodes.splice(i, 1); }); } }; }) : [],
+        swap: function (e) { var f = e.target.files[0]; e.target.value = ''; self.read(f, function (l, name) { self.commit(function (d) { var y = get(d.subs, x.id); y.nodes = l; y.name = name; }, { err: '' }); }); },
+        write: enter(function (t) { var l = names(t); if (!l.length) return self.setState({ err: '要一条节点，比如 ss://…' }); edit(function (y) { y.nodes = y.nodes.concat(l); }); self.setState({ text: '', err: '' }); }) }); }),
+      groups: doc.groups.map(function (g) { var b = base(g); return Object.assign(b, { hue: g.hue, hollow: dry(g) ? 'hollow' : '', sub: end(g) ? '' : g.words.join('、') || (g.uses.length ? '全部节点' : ''), lefts: !end(g), leftLabel: g.name + '从哪个订阅源拿节点', pullL: function (e) { self.pullDown(g.id, 'l', e); }, rightLabel: g.name + '接哪个规则集', pullR: function (e) { self.pullDown(g.id, 'r', e); },
+        any: g.words.length > 0, words: g.words.map(function (w, i) { return { name: w, label: '拿掉 ' + w, go: function () { edit(function (x) { x.words.splice(i, 1); }); } }; }), write: enter(function (t) { edit(function (x) { x.words = x.words.filter(function (w) { return w !== t; }).concat([t]); }); self.setState({ text: '' }); }), got: got[g.id].length > 0, have: got[g.id].length ? '现在有 ' + got[g.id].length + ' 个节点' : '还没有节点', list: b.open ? got[g.id] : [], dels: !doc.rules.some(function (r) { return r.id === 'rest' && r.to === g.id; }), modes: MODES.map(function (m, i) { var on = g.mode === i; return { name: m, on: on ? 'true' : 'false', cls: on ? 'on' : '', go: function () { edit(function (x) { x.mode = i; }); } }; }) }); }),
+      rules: doc.rules.map(function (r, i) { var b = base(r), f0 = r.fill[0] || ''; return Object.assign(b, { cls: b.cls + (r.id === 'rest' ? ' rest' : ''), no: i + 1, sub: r.id === 'rest' ? '' : f0.replace(/^https?:\/\/.*\//, ''), hollow: r.fill.length ? '' : 'hollow', any: r.fill.length > 0, always: r.to ? '' : 'always', pullLabel: '从' + r.name + '拉一条线', pull: function (e) { self.pullDown(r.id, 'l', e); },
+        fill: b.open ? r.fill.map(function (f, j) { return { name: f.replace(/^https?:\/\//, ''), label: '拿掉 ' + f, go: function () { edit(function (x) { x.fill.splice(j, 1); }); } }; }) : [],
+        write: enter(function (t) { if (!/^https?:\/\/[^\s/]+\.\S+$/i.test(t) && !/^([a-z0-9_-]+\.)+[a-z][a-z0-9-]+$/i.test(t)) return self.setState({ err: '要一个网站，比如 netflix.com' }); edit(function (x) { if (x.fill.indexOf(t) < 0) x.fill.push(t); }); self.setState({ text: '', err: '' }); }) }); }),
+      text: s.text, err: s.err, typing: function (e) { self.setState({ text: e.target.value, err: '' }); }, relink: function (e) { var d = copy(s.doc); get(d.subs, s.open).url = e.target.value; self.setState({ doc: d }); }, rename: function (e) { var d = copy(s.doc); any(d, s.open).name = e.target.value; self.setState({ doc: d }); }, nameKey: function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing)) self.shut(); },
+      remove: function () { var id = s.open; self.named = null; self.commit(function (d) { ['subs', 'groups', 'rules'].forEach(function (k) { d[k] = d[k].filter(function (x) { return x.id !== id; }); }); d.rules.forEach(function (r) { if (r.to === id) r.to = null; }); d.groups.forEach(function (g) { g.uses = g.uses.filter(function (u) { return u !== id; }); }); }, { open: null, text: '', err: '', hot: null }); },
+      undo: function () { self.undo(); }, noUndo: !s.past.length, openOut: function () { self.shut({ pop: s.pop === 'out' ? null : 'out', copied: false }); }, isAdd: s.pop === 'add', addX: Math.max(16, v.x - 6), addY: TOP - 8, addRef: function (el) { if (el && !self.added) { self.added = true; el.focus({ preventScroll: true }); } }, isOut: s.pop === 'out',
+      subKey: enter(function (t) { if (!/^https?:\/\/[^\s/]+/i.test(t)) return self.setState({ err: '要 http 开头的链接' }); self.source({ name: t.replace(/^https?:\/\//i, '').split(/[/?:]/)[0], kind: 'url', url: t, nodes: PACK[doc.subs.some(function (x) { return x.nodes.length === PACK[0].length; }) ? 1 : 0] }); }),
+      addFile: function (e) { var f = e.target.files[0]; e.target.value = ''; self.read(f, function (l, name) { self.source({ name: name, kind: 'file', nodes: l }); }); }, addMine: function () { self.source({ name: '我的节点', kind: 'mine', nodes: [] }, true); },
+      dragOver: function (e) { e.preventDefault(); }, dropFile: function (e) { e.preventDefault(); var f = e.dataTransfer && e.dataTransfer.files[0]; if (!f) return; if (s.open || s.pop !== 'add') { self.added = false; self.shut({ pop: 'add', addTo: null }); } self.read(f, function (l, name) { self.source({ name: name, kind: 'file', nodes: l }); }); },
+      clients: ['Surge', 'Shadowrocket', 'Mihomo'].map(function (n) { var on = s.client === n; return { name: n, on: on ? 'true' : 'false', cls: on ? 'on' : '', go: function () { self.setState({ client: n, copied: false }); } }; }), copy: copyIt, copyIcon: s.copied ? 'check' : 'copy', copyText: s.copied ? '已复制' : '复制链接',
+      hasBad: bad.length > 0, bad: bad.map(function (g) { return g.name; }).join('、') + ' 还没有节点，这几路会连不上'
+    };
+  }
+  undo() { var p = this.state.past; if (!p.length) return; this.named = null; this.setState({ doc: p[p.length - 1], past: p.slice(0, -1), open: null, text: '', err: '', drag: null, hot: null }); }
+}
+</script>
+</body>
+</html>

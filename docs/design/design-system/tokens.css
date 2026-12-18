@@ -1,0 +1,278 @@
+/* Convertor 设计系统 — generated from tokens.json */
+:root, [data-theme="light"] {
+  --ground: #f8f4f1; /* 页面底色。亮色是暖奶油，暗色是炭灰。 */
+  --panel: #fbf9f8; /* 栏 / 面板的底：三栏的每一块、弹窗页脚。 */
+  --surface: #ffffff; /* 卡片、菜单、弹窗、输入框的底。 */
+  --well: #efe8e4; /* 凹槽：分段控件和页签的托盘、统计格、维度条、中性小标的底。 */
+  --input: #ffffff; /* 输入框、下拉触发器、按钮默认态的底。 */
+  --thumb: #ffffff; /* 分段控件 / 页签里选中块的底。 */
+  --highlight: #efe8e4; /* 菜单项悬停 / 键盘聚焦的底；静默下拉展开时的底。 */
+  --code: #eee7dc; /* 代码块（链接、配置预览）的底：亮色是暖沙纸，暗色比 surface 更深。 */
+  --line: #d1c6bf; /* 描边与分隔线；所有 1–2px 底托的颜色。 */
+  --line-strong: #b5a399; /* 更深一档的描边：开关的滑钮边。 */
+  --line-focus: #ab988c; /* 输入框 / 下拉 / 复选框悬停和聚焦时的描边。 */
+  --dash: #b5a399; /* 虚线：条件区与预览区的分隔、"+ 添加"整行按钮、自动分组的虚线边。 */
+  --code-edge: #cabbab; /* 代码块的描边和 3px 底托。 */
+  --text: #181614; /* 正文。在 ground / panel / surface / well 上。 */
+  --text-2: #181614b2; /* 次要文字：说明、未选中的页签、静默下拉。在 ground / panel / surface / well 上（≥ 4.5:1）。 */
+  --text-3: #18161499; /* 弱文字：占位、计数、例子。只用于非正文（亮色 4.9:1，暗色 5.6:1 on surface）。 */
+  --ink: #181614; /* 粉彩上的墨色：按钮文字、选中复选框的勾、图标块里的图标基准。两种主题都深，因为粉彩两种主题都浅。 */
+  --ink-soft: #3b3734; /* 实心引用小标（标签 / 组 / 成员）上的字：比 ink 柔一档，在粉彩上约 6:1。 */
+  --on-tint: #181614; /* 浅染卡（tint 卡、选中的来源卡）上的字和图标。 */
+  --code-text: #181614; /* 代码块上的正文（链接、配置）。 */
+  --code-text-2: #1816148c; /* 代码块上的次要文字（注释、行号）。亮色下只有 3.8:1（源值保留），所以只放不承载信息的注释；要达标的次要文字用 text-2。 */
+  --hover: #1816140d; /* 无底色控件（图标按钮、文字链接、静默下拉）悬停时铺的底。 */
+  --row-hover: #18161408; /* 列表行悬停。 */
+  --scrim: #00000059; /* 弹窗背后的遮罩。 */
+  --violet: #d1c3fe; /* 主动作、选中、聚焦环；标签色板之一——粉彩填色（按钮底、实心小标底、图标块底）。两种主题同值。 */
+  --violet-edge: #927dd0; /* violet 填色的描边和底托；也是它的聚焦环色（violet-edge 是全局聚焦环）。 */
+  --violet-ink: #745cb4; /* violet 的文字色：描边款小标、状态小标、下拉的告警态、链接。在 surface / panel 上。 */
+  --peach: #ffc19b; /* 次主动作（复制、生成）；标签色板之一——粉彩填色（按钮底、实心小标底、图标块底）。两种主题同值。 */
+  --peach-edge: #ba7a53; /* peach 填色的描边和底托；也是它的聚焦环色（violet-edge 是全局聚焦环）。 */
+  --peach-ink: #975a35; /* peach 的文字色：描边款小标、状态小标、下拉的告警态、链接。在 surface / panel 上。 */
+  --green: #a1e0a9; /* 分组、正常状态；只给"组"这一类对象——粉彩填色（按钮底、实心小标底、图标块底）。两种主题同值。 */
+  --green-edge: #319751; /* green 填色的描边和底托；也是它的聚焦环色（violet-edge 是全局聚焦环）。 */
+  --green-ink: #137738; /* green 的文字色：描边款小标、状态小标、下拉的告警态、链接。在 surface / panel 上。 */
+  --amber: #fad779; /* 提醒、计数为 0；标签色板之一——粉彩填色（按钮底、实心小标底、图标块底）。两种主题同值。 */
+  --amber-edge: #b67700; /* amber 填色的描边和底托；也是它的聚焦环色（violet-edge 是全局聚焦环）。 */
+  --amber-ink: #945a00; /* amber 的文字色：描边款小标、状态小标、下拉的告警态、链接。在 surface / panel 上。 */
+  --blue: #a2cfff; /* 来源、选中的来源卡；标签色板之一——粉彩填色（按钮底、实心小标底、图标块底）。两种主题同值。 */
+  --blue-edge: #3070c7; /* blue 填色的描边和底托；也是它的聚焦环色（violet-edge 是全局聚焦环）。 */
+  --blue-ink: #2a6ac0; /* blue 的文字色：描边款小标、状态小标、下拉的告警态、链接。在 surface / panel 上。 */
+  --red: #ffaeb7; /* 阻断、删除、撞名——粉彩填色（按钮底、实心小标底、图标块底）。两种主题同值。 */
+  --red-edge: #bb515e; /* red 填色的描边和底托；也是它的聚焦环色（violet-edge 是全局聚焦环）。 */
+  --red-ink: #ad4251; /* red 的文字色：描边款小标、状态小标、下拉的告警态、链接。在 surface / panel 上。 */
+  --teal: #95e1e0; /* 自建 / 私有对象；标签色板之一——粉彩填色（按钮底、实心小标底、图标块底）。两种主题同值。 */
+  --teal-edge: #228a8f; /* teal 填色的描边和底托；也是它的聚焦环色（violet-edge 是全局聚焦环）。 */
+  --teal-ink: #007277; /* teal 的文字色：描边款小标、状态小标、下拉的告警态、链接。在 surface / panel 上。 */
+  --gray: #efe8e4; /* 中性粉彩：灰色协议小标、无色相的图标块。 */
+  --gray-edge: #b5a399; /* gray 的描边。 */
+  --blue-tint: #a2cfff; /* 选中的来源卡的底（亮色就是 blue 本身，暗色是 blue 混进 surface）。 */
+  --green-tint: #a1e0a9; /* 绿色浅染卡的底。 */
+  --peach-tint: #ffc19b; /* 桃色浅染卡的底。 */
+  --tint-chip: #ffffff; /* 浅染卡里图标块的底。 */
+  --tint-tile: #ffffff85; /* 浅染卡里统计格的底。 */
+  --tint-tile-hover: #ffffffc7; /* 浅染卡里统计格悬停。 */
+  --tint-ink-amber: #7e4600; /* 浅染卡里的警告数字。 */
+  --green-soft: #a1e0a966; /* 绿色的淡底：正常状态小标。 */
+  --violet-soft: #d1c3fe66; /* 紫色的淡底。 */
+  --red-soft: #ffaeb752; /* 红色的淡底：阻断小标、撞名。 */
+  --amber-soft: #fad77957; /* 琥珀的淡底：提醒小标。 */
+  --focus: var(--violet-edge); /* 键盘聚焦环（2px 实线，外扩 2px）；输入聚焦的 3px 光环用 violet 的 60%。 */
+  --lip-1: 0 1px 0 0 #d1c6bf; /* 输入框、下拉、复选框、开关、分段选中块。 */
+  --lip-2: 0 2px 0 0 #d1c6bf; /* 卡片、面板、按钮默认态（彩色按钮用自己的 edge 色）。 */
+  --lip-3: 0 3px 0 0 #d1c6bf; /* 按钮悬停抬起、菜单、代码块（用 code-edge）。 */
+  --lip-4: 0 4px 0 0 #d1c6bf; /* 弹窗。 */
+  --pop: 0 14px 34px -10px #00000038; /* 菜单和弹窗的柔影，叠在底托之上。 */
+  --focus-ring: 0 0 0 3px #d1c3fe99; /* 输入框 / 下拉 / 名称字段聚焦时的光环，叠在 lip-1 之上。 */
+}
+[data-theme="dark"] {
+  --ground: #222324;
+  --panel: #27282a;
+  --surface: #2f3032;
+  --well: #222324;
+  --input: #353638;
+  --thumb: #505153;
+  --highlight: #444547;
+  --code: #191a1c;
+  --line: #191a1c;
+  --line-strong: #151619;
+  --line-focus: #595a5c;
+  --dash: #ffffff3d;
+  --code-edge: #111114;
+  --text: #ffffff;
+  --text-2: #ffffffb8;
+  --text-3: #ffffff8c;
+  --ink: #181614;
+  --ink-soft: #3b3734;
+  --on-tint: #ffffff;
+  --code-text: #e3e4e7;
+  --code-text-2: #88898c;
+  --hover: #15161952;
+  --row-hover: #1516192e;
+  --scrim: #00000080;
+  --violet: #d1c3fe;
+  --violet-edge: #927dd0;
+  --violet-ink: #b2a0e8;
+  --peach: #ffc19b;
+  --peach-edge: #ba7a53;
+  --peach-ink: #d99871;
+  --green: #a1e0a9;
+  --green-edge: #319751;
+  --green-ink: #76c382;
+  --amber: #fad779;
+  --amber-edge: #b67700;
+  --amber-ink: #e4b750;
+  --blue: #a2cfff;
+  --blue-edge: #3070c7;
+  --blue-ink: #77abec;
+  --red: #ffaeb7;
+  --red-edge: #bb515e;
+  --red-ink: #ea8c95;
+  --teal: #95e1e0;
+  --teal-edge: #228a8f;
+  --teal-ink: #70c1c1;
+  --gray: #505153;
+  --gray-edge: #191a1c;
+  --blue-tint: #444d58;
+  --green-tint: #414b45;
+  --peach-tint: #4e4643;
+  --tint-chip: #353638;
+  --tint-tile: #0000003d;
+  --tint-tile-hover: #0000005c;
+  --tint-ink-amber: #e4b750;
+  --green-soft: #a1e0a921;
+  --violet-soft: #d1c3fe26;
+  --red-soft: #ffaeb721;
+  --amber-soft: #fad7791f;
+  --focus: var(--violet-edge);
+  --lip-1: 0 1px 0 0 #191a1c;
+  --lip-2: 0 2px 0 0 #191a1c;
+  --lip-3: 0 3px 0 0 #191a1c;
+  --lip-4: 0 4px 0 0 #191a1c;
+  --pop: 0 18px 40px -10px #00000099;
+  --focus-ring: 0 0 0 3px #d1c3fe99;
+}
+:root {
+  --space-2: 2px; /* 分段控件内边距、页签间距。 */
+  --space-4: 4px; /* 菜单内边距、维度条之间、芯片与文字之间。 */
+  --space-6: 6px; /* 控件之间的默认间距（gap）、按钮图标与文字。 */
+  --space-8: 8px; /* 卡片头部内边距、条件行间距。 */
+  --space-10: 10px; /* 输入框左右内边距。 */
+  --space-12: 12px; /* 按钮左右内边距、卡片主体、三栏之间。 */
+  --space-14: 14px; /* 代码块内边距、弹窗页脚。 */
+  --space-16: 16px; /* 弹窗主体上下。 */
+  --space-18: 18px; /* 弹窗主体左右、顶栏左侧。 */
+  --space-24: 24px; /* 弹窗与视口的距离、空状态上下。 */
+  --radius-xs: 4px; /* 菜单项。 */
+  --radius-sm: 6px; /* 小标、芯片、图标块、计数、文字链接。 */
+  --radius-md: 8px; /* 按钮、输入框、下拉、图标按钮、菜单、维度条。 */
+  --radius-lg: 12px; /* 卡片、"+ 添加"整行。 */
+  --radius-xl: 16px; /* 栏面板、弹窗。 */
+  --radius-pill: 999px; /* 开关。 */
+  --control: 28px; /* 按钮、输入框、下拉、图标按钮、名称字段的高度；图标按钮和图标 only 按钮的宽度。 */
+  --control-sm: 26px; /* 小号按钮 / 输入 / 下拉 / 页签。 */
+  --row: 30px; /* 列表行、维度条、"+ 添加"整行。 */
+  --icon: 15px; /* 图标的默认边长。 */
+  --icon-sm: 12px; /* 小图标：小标里、文字链接前、下拉的箭头。 */
+  --tile: 24px; /* 图标块、芯片的高度。 */
+  --badge: 18px; /* 小标的高度。 */
+  --checkbox: 16px; /* 复选框边长。 */
+  --fs-body: 13px; /* 正文、输入框、下拉、菜单项、页签、标准按钮。 */
+  --fs-label: 12px; /* 说明文字、小号控件、分段项、小号按钮、文字链接、芯片。 */
+  --fs-badge: 11.5px; /* 18px 小标里的字。 */
+  --fs-code: 12px; /* 等宽文本：链接、配置、计数、等宽下拉与菜单。 */
+  --fs-code-xs: 9.5px; /* 描边款协议小标（大写等宽）。 */
+  --fs-title: 14px; /* 卡片标题、大号计数。 */
+  --fs-heading: 16px; /* 弹窗标题、画板标题。 */
+  --icon-dim: 0.7; /* 静止时的图标（图标按钮、下拉箭头、分段里的图标）。 */
+  --icon-faint: 0.6; /* 更弱的图标：折叠箭头、名称字段的铅笔。 */
+  --disabled: 0.4; /* 禁用的按钮 / 图标按钮。 */
+  --font-sans: "Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei UI", monospace;
+  --font-display: "Gasoek One", "Geist", -apple-system, BlinkMacSystemFont, sans-serif;
+  --text-body: 400 13px/1.45 var(--font-sans); /* 正文、输入框、下拉、菜单项。 */
+  --text-body-medium: 500 13px/1.45 var(--font-sans); /* 页签、未选中的分段。 */
+  --text-body-strong: 600 13px/1 var(--font-sans); /* 按钮文字、名称字段、选中的页签。 */
+  --text-title: 600 14px/1.3 var(--font-sans); /* 卡片标题、来源名。 */
+  --text-heading: 600 16px/1.3 var(--font-sans); /* 弹窗标题、画板标题。 */
+  --text-label: 500 12px/1.45 var(--font-sans); /* 说明文字、小号控件、表单标签、提示。 */
+  --text-label-strong: 600 12px/1 var(--font-sans); /* 小号按钮、分段选中项、状态小标。 */
+  --text-badge: 600 11.5px/1 var(--font-sans); /* 18px 小标里的字。 */
+  --text-overline: 700 11.5px/1 var(--font-sans); /* 列表区块的标题（大写 / 字距拉开）。 */
+  --text-code: 400 12px/1.55 var(--font-mono); /* 链接、配置预览、地址。 */
+  --text-code-medium: 500 12px/1 var(--font-mono); /* 计数、规则类型下拉、菜单的等宽提示。 */
+  --text-code-xs: 600 9.5px/1 var(--font-mono); /* 描边款协议小标（大写）。 */
+  --text-wordmark: 400 18px/1 var(--font-display); /* 顶栏的产品名，大写。 */
+}
+.body {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.body-medium {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.45;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.body-strong {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.title {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.heading {
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.label {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1.45;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.label-strong {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.badge {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.overline {
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  line-height: 1;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+.code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.code-medium {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.code-xs {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+.wordmark {
+  font-family: var(--font-display);
+  font-size: 18px;
+  line-height: 1;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+}

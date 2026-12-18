@@ -1,0 +1,19 @@
+<!-- @dsCard group="输入" height=158 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Dropdown — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function row(cap, kids) { return h('div', { className: 'cv-preview__row' }, kids.concat([h('span', { className: 'cv-preview__cap' }, cap)])); }
+function App() {
+  return h(F, null,
+    row('标准 · 小号 · 等宽（规则类型）· 展开态', [h(C.Dropdown, { 'aria-label': '字段', label: '名称', style: { width: 120 } }), h(C.Dropdown, { 'aria-label': '字段', size: 'sm', label: '包含', style: { width: 88 } }), h(C.Dropdown, { 'aria-label': '类型', size: 'sm', mono: true, label: 'DOMAIN-SUFFIX', style: { width: 150 } }), h(C.Dropdown, { 'aria-label': '字段', size: 'sm', label: '包含', open: true, style: { width: 88 } })]),
+    row('quiet（标题栏里）· caret="plus"· 目标有问题：warn / error', [h(C.Dropdown, { 'aria-label': '范围', size: 'sm', quiet: true, label: '全部来源' }), h(C.Dropdown, { 'aria-label': '添加', size: 'sm', quiet: true, caret: 'plus', label: '成员' }), h(C.Dropdown, { 'aria-label': '目标', size: 'sm', state: 'warn', label: '流媒体', style: { width: 130 } }), h(C.Dropdown, { 'aria-label': '目标', size: 'sm', state: 'error', label: '已删除的组', style: { width: 130 } })]));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

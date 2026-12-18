@@ -1,0 +1,18 @@
+<!-- @dsCard group="展示" height=152 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Count — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function App() {
+  var nop = function () {};
+  return h(F, null, h(C.Count, { n: 3, onClick: nop, tip: '命中 3 个' }), h(C.Count, { n: 0, hue: 'amber', onClick: nop, tip: '一个都没命中' }), h(C.Count, { n: 12 }), h('span', { style: { width: 12 } }), h(C.Count, { n: 6, large: true, onClick: nop }), h(C.Count, { n: 0, large: true, hue: 'amber' }), h(C.Count, { n: 0, large: true }), h('span', { className: 'cv-preview__cap' }, '只是数字，等宽、表格数字；给 hue 就按色相加粗（这里 0 给了 amber）；可点的悬停铺底；large 用在标题里'),
+    h('span', { style: { width: '100%' } }), h(C.Count, { n: 3, locate: true, onClick: nop, tip: '在结果里看这 3 个' }), h(C.Count, { n: 12, locate: true, onClick: nop }), h(C.Count, { n: 0, locate: true, hue: 'amber', onClick: nop, tip: '一个都没命中' }), h('span', { className: 'cv-preview__cap' }, 'locate：数字前带准星、有边有底——点它去看它数的东西；悬停取主色，给 hue（0）整颗着色'));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

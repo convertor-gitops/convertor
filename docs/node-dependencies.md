@@ -2,6 +2,8 @@
 
 ## 调用边界
 
+下文的调用示例针对 `convertor::core` 加载流程。前端编辑订阅入口和规则引用时使用 [Plan 契约](plan.md)。
+
 主文件 parse/render 只读写声明。只有调用方主动加载依赖时才联网；Evaluator 始终同步、不联网、不读文件。
 
 ```rust,ignore

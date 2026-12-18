@@ -1,0 +1,20 @@
+<!-- @dsCard group="展示" height=152 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Chip — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function row(cap, kids) { return h('div', { className: 'cv-preview__row' }, kids.concat([h('span', { className: 'cv-preview__cap' }, cap)])); }
+function App() {
+  var nop = function () {};
+  return h(F, null,
+    row('成员预览：plain 节点 · solid 组 · dashed 自动组 · mono 内置值 · more 折叠', [h(C.Chip, { onClick: nop }, '香港 01'), h(C.Chip, { onClick: nop }, '加拿大 - 家宽'), h(C.Chip, { variant: 'solid', hue: 'green', onClick: nop }, '流媒体'), h(C.Chip, { variant: 'dashed', hue: 'green', onClick: nop }, '香港'), h(C.Chip, { variant: 'mono' }, 'DIRECT'), h(C.Chip, { variant: 'more', onClick: nop }, '+8')]),
+    row('可移除（编辑区里的引用）', [h(C.Chip, { variant: 'solid', hue: 'green', onRemove: nop, removeLabel: '移除成员' }, '流媒体'), h(C.Chip, { variant: 'dashed', hue: 'green', onRemove: nop }, '自动分组'), h(C.Chip, { variant: 'mono', onRemove: nop }, 'DIRECT')]));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

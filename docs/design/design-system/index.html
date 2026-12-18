@@ -1,0 +1,112 @@
+<!doctype html>
+<!--
+  本地预览页：不是设计系统导出的一部分，重新导出时保留它。
+  每个组件的 preview.html 只是片段，设计系统应用渲染时才注入令牌、组件样式、React 和 bundle.js；
+  这里按同样顺序注入（tokens.css → bundle.css → React 18 → bundle.js），放进 iframe 里跑。
+  React 取自 ../design/_runtime/（设计稿导出自带），缺了就走 jsDelivr。需要通过 HTTP 打开。
+-->
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Convertor 设计系统</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="components/bundle.css">
+<style>
+  body { margin: 0; background: var(--ground); color: var(--text); }
+  .bar { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--panel); border-bottom: 1px solid var(--line); }
+  .bar h1 { margin: 0; font-size: 14px; font-weight: 600; }
+  .bar nav { display: flex; align-items: center; gap: 14px; margin-left: auto; font-size: 12px; }
+  .bar a { color: var(--text-2); }
+  main { max-width: 1040px; margin: 0 auto; padding: 8px 20px 48px; }
+  h2 { margin: 28px 0 10px; font-size: 11px; font-weight: 600; letter-spacing: .08em; color: var(--text-3); }
+  .card { margin: 0 0 12px; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+  .card header { display: flex; align-items: baseline; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--line); }
+  .card header b { font-size: 13px; }
+  .card header p { flex: 1; margin: 0; font-size: 12px; color: var(--text-2); }
+  .card header a { font-size: 12px; color: var(--text-2); white-space: nowrap; }
+  .card iframe { display: block; width: 100%; border: 0; background: var(--ground); }
+  .note { padding: 16px 0; font-size: 12px; color: var(--red-ink); }
+</style>
+</head>
+<body class="cv-root">
+<div class="bar">
+  <h1>Convertor 设计系统</h1>
+  <nav>
+    <a href="README.md">规范 README</a>
+    <a href="api/tokens.md">令牌表</a>
+    <a href="components/index.d.ts">index.d.ts</a>
+    <span id="theme"></span>
+  </nav>
+</div>
+<main id="main"></main>
+<script>
+(async function () {
+  var main = document.getElementById('main');
+  if (location.protocol === 'file:') {
+    main.innerHTML = '<p class="note">需要通过 HTTP 打开：在 docs/design 下运行 python3 -m http.server 8765，再访问 http://127.0.0.1:8765/design-system/</p>';
+    return;
+  }
+
+  var react = ['../design/_runtime/react.js', '../design/_runtime/react-dom.js'];
+  try { if (!(await fetch(react[0], { method: 'HEAD' })).ok) throw 0; }
+  catch (e) { react = ['https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js', 'https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js']; }
+
+  var base = new URL('./', location.href).href;
+  var fonts = document.querySelector('link[href*="fonts.googleapis"]').outerHTML;
+  var manifest = await (await fetch('manifest.json')).json();
+  var cards = [{ name: 'Cover', group: '', summary: '封面' }].concat(manifest.components);
+
+  async function load(c) {
+    var text = await (await fetch('components/' + c.name + '/preview.html')).text();
+    var m = /@dsCard[^>]*?height=(\d+)/.exec(text);
+    var doc = new DOMParser().parseFromString(text, 'text/html');
+    var headExtra = Array.prototype.filter.call(doc.head.children, function (el) { return el.tagName === 'STYLE' || el.tagName === 'LINK'; })
+      .map(function (el) { return el.outerHTML; }).join('');
+    return { height: m ? +m[1] : 240, head: headExtra, body: doc.body.outerHTML };
+  }
+
+  function srcdoc(p, theme) {
+    return '<!doctype html><html lang="zh-CN" data-theme="' + theme + '"><head><meta charset="utf-8"><base href="' + base + '">' + fonts +
+      '<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="components/bundle.css">' +
+      '<script src="' + react[0] + '"><\/script><script src="' + react[1] + '"><\/script><script src="components/bundle.js"><\/script>' +
+      p.head + '</head>' + p.body + '</html>';
+  }
+
+  var frames = [], group = null;
+  for (var c of cards) {
+    if (c.group !== group) {
+      group = c.group;
+      if (group) { var h = document.createElement('h2'); h.textContent = group; main.appendChild(h); }
+    }
+    var card = document.createElement('section');
+    card.className = 'card';
+    card.id = c.name;
+    var head = document.createElement('header');
+    head.innerHTML = '<b></b><p></p>' + (c.name === 'Cover' ? '' : '<a href="components/' + c.name + '/README.md">README</a>');
+    head.querySelector('b').textContent = c.name;
+    head.querySelector('p').textContent = c.summary || '';
+    var frame = document.createElement('iframe');
+    frame.title = c.name;
+    card.append(head, frame);
+    main.appendChild(card);
+    var p = await load(c);
+    frame.style.height = p.height + 'px';
+    frames.push({ el: frame, p: p });
+  }
+
+  var theme = 'light';
+  var toggle = document.getElementById('theme');
+  function render() {
+    document.documentElement.dataset.theme = theme;
+    frames.forEach(function (f) { f.el.srcdoc = srcdoc(f.p, theme); });
+    toggle.textContent = '';
+    toggle.appendChild(Object.assign(document.createElement('a'), { href: '#', textContent: theme === 'light' ? '切到暗色' : '切到亮色' }))
+      .onclick = function (e) { e.preventDefault(); theme = theme === 'light' ? 'dark' : 'light'; render(); };
+  }
+  render();
+})();
+</script>
+</body>
+</html>

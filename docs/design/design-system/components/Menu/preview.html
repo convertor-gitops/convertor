@@ -1,0 +1,24 @@
+<!-- @dsCard group="输入" height=300 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Menu — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function App() {
+  var sel = React.useState('contains');
+  var ops = [['contains', '包含', '名称里有「香港」'], ['notContains', '不包含', '名称里没有「香港」'], ['equals', '等于', '名称正好是「香港」'], ['startsWith', '开头是', '名称以「香港」开头']];
+  var modes = [['select', '手动选择', 'select'], ['urltest', '自动测速', 'url-test'], ['fallback', '故障转移', 'fallback'], ['loadbalance', '负载均衡', 'load-balance']];
+  return h(F, null,
+    h('div', { className: 'cv-preview__row', style: { alignItems: 'flex-start' } },
+      h(C.Menu, { 'aria-label': '匹配方式', style: { minWidth: 240 }, items: ops.map(function (o) { return { value: o[0], label: o[1], note: o[2], selected: sel[0] === o[0], onSelect: function (v) { sel[1](v); } }; }) }),
+      h(C.Menu, { 'aria-label': '模式', style: { minWidth: 168 }, items: modes.map(function (o, i) { return { value: o[0], label: o[1], hint: o[2], selected: i === 1 }; }) }),
+      h(C.Menu, { 'aria-label': '类型', mono: true, style: { minWidth: 150 }, items: ['DOMAIN', 'DOMAIN-SUFFIX', 'GEOIP', 'IP-CIDR'].map(function (t, i) { return { value: t, label: t, selected: i === 1 }; }) })),
+    h('span', { className: 'cv-preview__cap' }, '当前项加粗打勾；右侧可带 note（一句例子）或 hint（等宽关键字）；mono 整单等宽。方向键移动、Enter 选、Esc 关'));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

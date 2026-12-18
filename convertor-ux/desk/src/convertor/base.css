@@ -1,0 +1,104 @@
+body{margin:0}
+/* On the left what is already there; on the bench what is still being thought up; below, the finished routes, the upper one tried first. */
+.c{position:relative;height:100vh;min-height:560px;overflow:hidden;background:var(--ground);color:var(--text);font:500 15.5px/1.35 var(--font-sans);-webkit-font-smoothing:antialiased;outline:none;user-select:none;-webkit-user-select:none}
+.c[data-theme="light"]{color-scheme:light}.c[data-theme="dark"]{color-scheme:dark;--line-focus:#8b8c90;--well:#3e3f42}
+.c *{box-sizing:border-box}
+:where(.c) button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:where(.c) input{font:inherit;color:inherit;background:none;border:0;padding:0;outline:none;min-width:0;user-select:text;-webkit-user-select:text}
+.c .sc-host{display:contents}
+.c button:focus-visible{outline:3px solid var(--violet-edge);outline-offset:2px}
+.page{position:absolute;inset:0;padding:66px 26px 0;display:grid;grid-template-columns:216px minmax(0,1fr);gap:0 30px}
+.cap{height:36px;flex:none;display:flex;align-items:center;font-size:15px;font-weight:600;color:var(--text-2)}
+.scroll{overflow:auto;scrollbar-width:thin;scrollbar-color:var(--line-focus) transparent;min-height:0}
+/* already there */
+.shelf{display:flex;flex-direction:column;gap:8px;padding:2px 6px 24px 2px;margin-left:-2px}
+.ready{flex:none;border-radius:13px;border:2px solid var(--line-strong);background:var(--surface);box-shadow:0 2px 0 0 var(--line-strong);cursor:grab;touch-action:pan-y;outline:none;overflow:hidden}
+.c[data-theme="dark"] .ready,.c[data-theme="dark"] .rs{border-color:var(--line);box-shadow:var(--lip-2)}
+.ready .row{height:44px;display:flex;align-items:center;gap:10px;padding:0 14px;font-size:18px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.ready .sub{margin-left:auto;font-size:14.5px;font-weight:500;letter-spacing:0;color:var(--text-2)}
+.ready.tint{background:var(--h);border-color:var(--he);box-shadow:0 2px 0 0 var(--he);color:var(--ink)}
+.ready.tint.cv-hue-gray{background:var(--highlight);border-color:var(--line-focus);box-shadow:0 2px 0 0 var(--line-focus);color:var(--text)}
+.ready .in-it{max-height:130px;padding:0 14px 10px;font-size:14px;line-height:25px;font-weight:400}
+.ready .in-it span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* what a click would do now */
+.hint{display:none;margin-left:auto;flex:none;height:28px;padding:0 11px;border-radius:99px;align-items:center;font-size:14px;font-weight:600;letter-spacing:0;background:var(--text);color:var(--ground);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.can:hover > .row .hint,.can:hover > .hd .hint,.can.over > .row .hint,.can.over > .hd .hint{display:flex}
+.can:hover > .row .sub,.can:hover > .hd .kd,.can.over > .row .sub,.can.over > .hd .kd{display:none}
+.can{cursor:pointer}.can:hover,.can.over{outline:3px solid var(--text);outline-offset:2px}
+.on-hand{outline:3px solid var(--text)!important;outline-offset:2px}
+.gone{opacity:.3}
+/* one place to start from */
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.ask{position:relative;flex:none;z-index:6}
+.ask > input{width:100%;height:60px;border-radius:18px;border:2px solid var(--text);background:var(--surface);padding:0 22px;font-size:23px;font-weight:600;letter-spacing:-.02em}
+.ask > input::placeholder{color:var(--text-2);opacity:.75;font-weight:500}
+.found{position:absolute;left:0;right:0;top:66px;border-radius:18px;background:var(--surface);border:2px solid var(--text);box-shadow:var(--pop);padding:7px;display:flex;flex-direction:column;gap:2px}
+.c .opt{display:flex;align-items:center;gap:12px;height:48px;padding:0 14px;border-radius:12px;font-size:18px;font-weight:600;text-align:left;letter-spacing:-.01em}
+.c .opt.at{background:var(--hover)}
+.opt .sub{font-size:16px;font-weight:500;color:var(--text-2);letter-spacing:0}
+.opt .mk{width:22px;height:22px;border-radius:7px;flex:none;border:2px solid var(--line-strong);background:var(--surface)}
+.opt .mk.g{background:var(--h);border-color:var(--he)}.opt .mk.new{border-style:dashed;border-color:var(--line-focus);background:none}
+/* still being thought up */
+.bench{flex:none;max-height:52vh;display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;padding:18px 6px 10px;margin:0 -6px}
+.card{width:312px;border-radius:17px;border:2px solid var(--line-strong);background:var(--surface);box-shadow:0 3px 0 0 var(--line-strong);padding:0 15px;cursor:grab;touch-action:none;outline:none;display:flex;flex-direction:column}
+.c[data-theme="dark"] .card{border-color:var(--line);box-shadow:var(--lip-2)}
+.card.g{background:var(--h);border-color:var(--he)!important;box-shadow:0 3px 0 0 var(--he)!important;color:var(--ink)}
+.card.hollow{border-style:dashed}
+.card.r.hollow{border-color:var(--line-focus)!important;box-shadow:none!important}
+.hd{display:flex;align-items:center;gap:10px;height:52px;flex:none;font-size:21px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.hd .nm{overflow:hidden;text-overflow:ellipsis}.hd input{flex:1;width:0}
+.kd{margin-left:auto;flex:none;font-size:14px;font-weight:500;letter-spacing:0;opacity:.66}
+.bd{display:flex;flex-direction:column;gap:10px;padding-bottom:14px}
+.mem{display:flex;flex-direction:column;gap:6px}
+.m{display:flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border-radius:11px;background:#ffffff8f;font-size:16.5px;font-weight:600;white-space:nowrap}
+.m .nm{overflow:hidden;text-overflow:ellipsis;margin-right:auto}
+.seg{display:flex;border-radius:99px;background:#0000001a;padding:2px;flex:none}
+.c .seg button{height:26px;padding:0 10px;border-radius:99px;font-size:13.5px;font-weight:600;opacity:.7}
+.c .seg button.on{background:var(--ink);color:#fff;opacity:1}
+.c .x{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;opacity:.6;flex:none}.c .x:hover{opacity:1;background:#00000014}
+.c .write{height:38px;border-radius:11px;padding:0 12px;width:100%;background:var(--well);font-size:15px;font-weight:400}
+.write::placeholder,.memo::placeholder{color:currentColor;opacity:.6}
+.card.g .write{background:#ffffff8f}
+/* a note is a slip of paper */
+.c .memo,.slip{background:var(--amber-fill,#ffd86b);color:#2b2000;border-radius:4px;font-size:15px;font-weight:500}
+.c .memo{height:38px;padding:0 12px;width:100%}.c .memo:placeholder-shown:not(:focus){background:none;color:inherit;padding:0;height:24px}
+.slip{display:inline-block;padding:5px 11px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;align-self:flex-start}
+.ln{display:flex;align-items:center;gap:8px;min-height:30px;font-weight:400;font-size:15px}.ln span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.c .chip{position:relative;height:32px;padding:0 12px;border-radius:99px;font-size:14.5px;background:#ffffff8f;display:inline-flex;align-items:center;gap:6px;cursor:pointer}
+.c .chip.on{background:var(--ink);color:#fff}
+.pop .chip{background:var(--well)}.c .pop .chip.on{background:var(--text);color:var(--ground)}
+.chip input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ft{display:flex;gap:16px}.c .ft button{font-size:14px;opacity:.72}.c .ft button:hover{opacity:1;text-decoration:underline;text-underline-offset:3px}
+/* finished */
+.routes{flex:1;display:flex;flex-direction:column;gap:9px;padding:10px 6px 26px;margin:0 -6px}
+.line{flex:none;border-radius:17px;background:var(--surface);border:2px solid var(--line);position:relative}
+.line.fresh{animation:land 1.1s ease-out}
+@keyframes land{0%{background:var(--h)}60%{background:var(--h)}}
+.way{display:grid;grid-template-columns:34px minmax(0,1fr) 34px minmax(0,1.15fr);align-items:center;min-height:56px;padding:7px 12px 7px 4px}
+.grip{align-self:stretch;display:grid;place-items:center;font-size:15px;color:var(--text-2);cursor:grab;touch-action:none;font-variant-numeric:tabular-nums}
+.last .grip{cursor:default}
+.arrow{display:grid;place-items:center;color:var(--text-2)}
+.tk{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0}
+.rs,.to{max-width:100%;border-radius:12px;border:2px solid var(--line-strong);background:var(--surface);cursor:pointer;outline:none;touch-action:none}
+.rs .row,.to .row{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;font-size:17px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.rs.hollow{border-style:dashed;border-color:var(--line-focus)!important}
+.rs .slip{align-self:center;padding:2px 8px;font-size:13.5px;letter-spacing:0;margin-right:-5px;max-width:170px}
+.rest{background:var(--text);border-color:var(--text)!important;color:var(--ground)}
+.to{background:var(--h);border-color:var(--he);color:var(--ink)}
+.to.cv-hue-gray{background:var(--highlight);border-color:var(--line-focus);color:var(--text)}
+.to.plain{background:var(--surface);border-color:var(--line-strong);color:var(--text)}
+.to .hint,.rs .hint{height:24px;margin-left:4px;margin-right:-5px;font-size:13px;padding:0 9px}
+.with{font-size:15px;color:var(--text-2);white-space:nowrap}
+.unfold{padding:4px 14px 14px 38px}.unfold .card{width:min(420px,100%);cursor:default}
+.ghost{position:absolute;left:0;top:0;z-index:20;pointer-events:none;rotate:-1.5deg;height:46px;padding:0 18px;border-radius:14px;border:2px solid var(--text);background:var(--surface);box-shadow:0 16px 28px -10px #0006;display:flex;align-items:center;font-size:19px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+.held,.held *{cursor:grabbing!important}
+.c input:focus-visible{outline:none}.c .write:focus,.c .memo:focus{box-shadow:inset 0 0 0 2px currentColor}
+.head{position:absolute;left:26px;right:22px;top:16px;display:flex;align-items:center;gap:8px;pointer-events:none;z-index:12;font-size:14px}
+.head > *{pointer-events:auto}
+.wm{font:400 20px/1 var(--font-display);letter-spacing:-.01em;text-transform:uppercase;margin-right:auto}
+.pop{position:absolute;right:22px;top:58px;width:340px;z-index:13;border-radius:18px;background:var(--surface);border:1.5px solid var(--line);box-shadow:var(--lip-3),var(--pop);padding:16px;display:flex;flex-direction:column;gap:12px;font-size:15px}
+.c .add{right:auto;left:0;top:40px;width:300px}
+.err{font-size:14px;color:var(--red-ink);font-weight:400}.err:empty{display:none}
+.soft{color:var(--text-2);font-weight:400}
+@media (prefers-reduced-motion:reduce){.c *{transition-duration:0s!important}}

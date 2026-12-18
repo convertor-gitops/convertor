@@ -1,9 +1,31 @@
 <component name="ProjectDictionaryState">
   <dictionary name="project">
     <words>
+      <w>aead</w>
+      <w>anytls</w>
       <w>buildx</w>
+      <w>certchain</w>
       <w>geox</w>
+      <w>juicity</w>
+      <w>mKCP</w>
+      <w>mekya</w>
+      <w>mieru</w>
+      <w>mihomo</w>
+      <w>mkcp</w>
+      <w>mldsa</w>
+      <w>mlkem</w>
       <w>mmdb</w>
+      <w>openconnect</w>
+      <w>restls</w>
+      <w>shadowquic</w>
+      <w>shadowrocket</w>
+      <w>shadowsocks</w>
+      <w>smux</w>
+      <w>trojan</w>
+      <w>trusttunnel</w>
+      <w>tuic</w>
+      <w>vless</w>
+      <w>vmess</w>
     </words>
   </dictionary>
 </component>

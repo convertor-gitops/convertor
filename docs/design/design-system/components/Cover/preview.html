@@ -1,0 +1,53 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Convertor 设计系统 — cover</title>
+<style>
+  body{margin:0;background:var(--ground);width:960px;height:288px;position:relative;overflow:hidden;font-family:var(--font-sans)}
+  svg{position:absolute;inset:0;display:block}
+  .violet{fill:var(--violet)} .violet-e{fill:var(--violet-edge)}
+  .peach{fill:var(--peach)} .peach-e{fill:var(--peach-edge)}
+  .green{fill:var(--green)} .green-e{fill:var(--green-edge)}
+  .teal{fill:var(--teal)} .teal-e{fill:var(--teal-edge)}
+  .ink{fill:var(--text)} .ink-e{fill:var(--line-strong)}
+  .tile{fill:var(--thumb);stroke:var(--line);stroke-width:1} .tile-e{fill:var(--line)}
+  .name{position:absolute;left:40px;bottom:66px;max-width:440px;font-family:var(--font-display);font-size:64px;line-height:.95;color:var(--text);letter-spacing:-.01em;margin:0}
+  .name small{display:block;font-family:var(--font-sans);font-weight:700;font-size:56px;letter-spacing:-.02em}
+  .tag{position:absolute;left:42px;bottom:40px;max-width:440px;margin:0;font-size:13px;line-height:1.4;color:var(--text-2)}
+</style>
+</head>
+<body>
+<!--
+  blocks: violet 192×120, peach 168×96, green 120×96, teal 72×72, text(ink) 96×72 — sides are space-24 multiples, corners radius-lg (12), each on its own 4px lip in its *-edge token (lip-4)
+  arrangement: a staggered stack right of x=480 — one tall violet slab with satellites, the ink block anchoring the bottom-left of the stack
+  pattern: "geometric, modular, dense UI → tiles cut by the radius tokens, some merged two-wide" — the system's chips and tiles are 24px squares on radius-sm (6); a row of ten in thumb/line, two merged, on their own 2px lip (lip-2); chosen because the lip under every block IS the system: nothing here casts a soft shadow
+  scales: space-24 (block sides), space-8 (gaps 8/16), radius-lg 12 (blocks), radius-sm 6 (tiles), lips 4px blocks / 2px tiles
+-->
+<svg width="960" height="288" viewBox="0 0 960 288" aria-hidden="true">
+  <!-- violet slab -->
+  <rect class="violet-e" x="520" y="40" width="192" height="120" rx="12"/><rect class="violet" x="520" y="36" width="192" height="120" rx="12"/>
+  <!-- peach -->
+  <rect class="peach-e" x="736" y="28" width="168" height="96" rx="12"/><rect class="peach" x="736" y="24" width="168" height="96" rx="12"/>
+  <!-- green -->
+  <rect class="green-e" x="736" y="148" width="120" height="96" rx="12"/><rect class="green" x="736" y="144" width="120" height="96" rx="12"/>
+  <!-- teal -->
+  <rect class="teal-e" x="872" y="148" width="72" height="72" rx="12"/><rect class="teal" x="872" y="144" width="72" height="72" rx="12"/>
+  <!-- ink -->
+  <rect class="ink-e" x="520" y="184" width="96" height="72" rx="12"/><rect class="ink" x="520" y="180" width="96" height="72" rx="12"/>
+  <!-- tiles: ten 24px squares on radius-sm, the 3rd–4th merged two-wide, each on a 2px lip -->
+  <g>
+    <rect class="tile-e" x="632" y="254" width="24" height="24" rx="6"/><rect class="tile" x="632" y="252" width="24" height="24" rx="6"/>
+    <rect class="tile-e" x="664" y="254" width="24" height="24" rx="6"/><rect class="tile" x="664" y="252" width="24" height="24" rx="6"/>
+    <rect class="tile-e" x="696" y="254" width="56" height="24" rx="6"/><rect class="tile" x="696" y="252" width="56" height="24" rx="6"/>
+    <rect class="tile-e" x="760" y="254" width="24" height="24" rx="6"/><rect class="tile" x="760" y="252" width="24" height="24" rx="6"/>
+    <rect class="tile-e" x="792" y="254" width="24" height="24" rx="6"/><rect class="tile" x="792" y="252" width="24" height="24" rx="6"/>
+    <rect class="tile-e" x="824" y="254" width="24" height="24" rx="6"/><rect class="tile" x="824" y="252" width="24" height="24" rx="6"/>
+    <rect class="tile-e" x="856" y="254" width="24" height="24" rx="6"/><rect class="tile" x="856" y="252" width="24" height="24" rx="6"/>
+    <rect class="tile-e" x="888" y="254" width="56" height="24" rx="6"/><rect class="tile" x="888" y="252" width="56" height="24" rx="6"/>
+  </g>
+</svg>
+<h1 class="name">Convertor<small>设计系统</small></h1>
+<p class="tag">粉彩、描边、底托：能按的有托，不能按的没有。</p>
+</body>
+</html>
+

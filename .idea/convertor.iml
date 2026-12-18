@@ -26,6 +26,9 @@
       <sourceFolder url="file://$MODULE_DIR$/crates/fetcher/src" isTestSource="false" />
       <sourceFolder url="file://$MODULE_DIR$/crates/fetcher/tests" isTestSource="true" />
       <sourceFolder url="file://$MODULE_DIR$/crates/convertor/examples" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/convertor-model/examples" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/convertor-model/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/crates/convertor-model/tests" isTestSource="true" />
       <excludeFolder url="file://$MODULE_DIR$/target" />
       <excludeFolder url="file://$MODULE_DIR$/test-assets/cache" />
       <excludeFolder url="file://$MODULE_DIR$/test-assets/logs" />

@@ -1,0 +1,146 @@
+{
+  "manifestVersion": 3,
+  "name": "Convertor 设计系统",
+  "namespace": "Convertor",
+  "files": [
+    "components/Button/README.md",
+    "components/Card/README.md",
+    "components/Checkbox/README.md",
+    "components/Chip/README.md",
+    "components/Count/README.md",
+    "components/Dropdown/README.md",
+    "components/GroupMenu/README.md",
+    "components/Icon/README.md",
+    "components/IconButton/README.md",
+    "components/IconTile/README.md",
+    "components/InlineEdit/README.md",
+    "components/Input/README.md",
+    "components/Label/README.md",
+    "components/Menu/README.md",
+    "components/QrCode/README.md",
+    "components/Segmented/README.md",
+    "components/SideNav/README.md",
+    "components/Switch/README.md",
+    "components/Tabs/README.md",
+    "components/Tip/README.md",
+    "components/bundle.css",
+    "components/bundle.js",
+    "components/index.d.ts",
+    "tokens.css"
+  ],
+  "libraries": [
+    {
+      "name": "react",
+      "version": "18",
+      "global": "React"
+    },
+    {
+      "name": "react-dom",
+      "version": "18",
+      "global": "ReactDOM"
+    }
+  ],
+  "components": [
+    {
+      "name": "Button",
+      "group": "动作",
+      "summary": "按钮：实心粉彩 + 同色描边 + 2px 底托，悬停上浮 1px、按下回落。调性只按色相命名（violet / peach / green / red），哪种业务用哪种颜色由使用方决定；一个视图里主动作（violet）最多一个。"
+    },
+    {
+      "name": "IconButton",
+      "group": "动作",
+      "summary": "图标按钮：无底色的正方形点击区，悬停铺 hover 底；图标静止时按 icon-dim 透明度，悬停到 1。"
+    },
+    {
+      "name": "Input",
+      "group": "输入",
+      "summary": "输入框：line 描边 + 1px 底托，悬停描边变 line-focus，聚焦出 focus-ring。和下拉触发器、复选框是同一家族，边、底托、悬停色一致。"
+    },
+    {
+      "name": "InlineEdit",
+      "group": "输入",
+      "summary": "名称字段：静止时看起来是一行粗体文字，悬停出描边和铅笔，聚焦后是输入框。放在卡片标题栏里，后面的控件不会因为名字长短而移动。"
+    },
+    {
+      "name": "Checkbox",
+      "group": "输入",
+      "summary": "复选框：16px，描边、底托、悬停色与输入框同一家族；选中为 violet 底、ink 色对勾（图标集的 check，圆头圆角）。"
+    },
+    {
+      "name": "Switch",
+      "group": "输入",
+      "summary": "开关：34 × 20 的药丸，关是 well 底、灰滑钮，开是 violet 底、白滑钮。切换即时生效。"
+    },
+    {
+      "name": "Dropdown",
+      "group": "输入",
+      "summary": "下拉触发器：显示当前值和一个箭头，点开 Menu。描边 + 1px 底托，展开时描边变 line-focus、出聚焦环、箭头翻转。只是触发器——菜单本体（Menu）由使用方渲染和定位。"
+    },
+    {
+      "name": "Menu",
+      "group": "输入",
+      "summary": "菜单：一个列表框，白底描边 + 3px 底托 + 柔影，项圆角 4，当前项加粗打勾，悬停 / 键盘聚焦铺 highlight 底。方向键移动焦点，Enter / 空格选择，Escape 调用 onClose。"
+    },
+    {
+      "name": "GroupMenu",
+      "group": "输入",
+      "summary": "分组菜单：Menu 的那个列表框，里面的项按组排。组的顶上有两种：head——一个能选的项，代表整组（「全部订阅」），组里的项挂在它下面、缩进一级；或者 label——一行只起名字作用的小标题（overline 的样子）。组与组之间一道细线。multiple 时是一组复选：每项前面一个 16px 的框，点一下勾 /…"
+    },
+    {
+      "name": "Segmented",
+      "group": "导航",
+      "summary": "分段控件：2–4 个等宽的段落在一个 well 色的凹槽里，选中的那一段是一块会滑动的白色滑块（220ms）。"
+    },
+    {
+      "name": "Tabs",
+      "group": "导航",
+      "summary": "页签是一个组合体：页签栏和它切换的页面一起给，联动、动效、点击反馈、统一高度都由它处理。items 是页签栏的项，children 是同样数量、同样顺序的页面。所有页面都先渲染好——页面本来就在屏外排好，不是切到时才挂上。换页的样子由 motion 定：fade（默认）是交叉淡化，两页同时一出一入，420ms，不缩放…"
+    },
+    {
+      "name": "Label",
+      "group": "展示",
+      "summary": "小标：18px 高、圆角 6、没有底托的行内标记，三档：solid 实心：粉彩柔化 + 同色边 + ink-soft 字，可点；outline 描边：淡底、色相边、色相字、等宽大写；status 状态：淡底 + 色相字，比实心低一级、比按钮低两级；neutral 中性灰；text 无框。"
+    },
+    {
+      "name": "Chip",
+      "group": "展示",
+      "summary": "芯片：24px 高的成员项，一排横铺自动换行。plain 是白底描边，solid 是色相粉彩，dashed 是虚线边的粉彩，mono 是等宽灰底，more 是无框的\"+N\"折叠按钮。"
+    },
+    {
+      "name": "Count",
+      "group": "展示",
+      "summary": "计数：一个等宽的数字，不套底色。给 hue 时按色相加粗着色（使用方决定什么时候给，比如 0）；给 onClick 后变成可点的按钮，悬停铺底。"
+    },
+    {
+      "name": "IconTile",
+      "group": "展示",
+      "summary": "图标块：标题前 24px 的小方块，一个色相配一个图标。不可点击，没有悬停态。"
+    },
+    {
+      "name": "Icon",
+      "group": "展示",
+      "summary": "图标：Lucide 风格的描边图标，24 栅格、1.75 描边、圆头圆角，默认 15px（size=\"sm\" 12px，或给像素数）。颜色跟随 currentColor；要变淡用透明度 icon-dim / icon-faint，不要换成半透明的描边色。"
+    },
+    {
+      "name": "Card",
+      "group": "展示",
+      "summary": "容器：line 描边、圆角 12（panel 为 16）、surface 底、2px 底托。卡片、表格、浮层的底座。"
+    },
+    {
+      "name": "Tip",
+      "group": "展示",
+      "summary": "提示：悬停时在锚点下方出现的一行说明，贴着文字、不折行、轻投影。Button / IconButton / Label / Count 通过 tip 属性自带它；其它元素用这个包一层。"
+    },
+    {
+      "name": "QrCode",
+      "group": "展示",
+      "summary": "二维码：一段文字画成 QR 码（ISO/IEC 18004，字节模式，1–40 版自动选），内联 SVG，黑模块白底，四格静区。永远黑白，不随主题：扫码器要的是对比度。"
+    },
+    {
+      "name": "SideNav",
+      "group": "导航",
+      "summary": "侧栏导航：一列去处（给它一个有限高度，只有列表滚动，标题和底部不动）。三种模式——宽（图标 + 文字，顶上有标题）、窄（只有图标，文字在悬停提示里）、隐藏（宽 0）——宽度在模式之间动画过渡（240ms），图标那一列始终不动，文字淡出淡入。顶部一行放图标、标题和右端的折叠按钮（宽 ↔ 窄）；收起时折叠按钮顺着边缘滑进…"
+    }
+  ],
+  "assetGroups": []
+}

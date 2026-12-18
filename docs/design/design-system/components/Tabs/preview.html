@@ -1,0 +1,35 @@
+<!-- @dsCard group="导航" height=436 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Tabs — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function row(cap, kids) { return h('div', { className: 'cv-preview__row' }, kids.concat([h('span', { className: 'cv-preview__cap' }, cap)])); }
+var PAGES = [
+  { title: '标签', lines: ['家宽 · 名字含「家宽」 · 1 个节点', '流媒体 · 香港 或 美国 07 / 08 · 4 个节点', '自建 · 我的节点里名字不含「公司」 · 2 个节点'] },
+  { title: '策略组', lines: ['总入口 · 手动选择 · 自动分组 + 家宽 + 流媒体 + 自建 + DIRECT', '家宽 · 自动测速 · 有标签「家宽」', '流媒体 · 手动选择 · 有标签「流媒体」且不含「备用」', '自建 · 手动选择 · 有标签「自建」'] },
+  { title: '规则', lines: ['DOMAIN-SUFFIX netflix.com → 流媒体', 'DOMAIN-KEYWORD youtube → 流媒体', 'DOMAIN-SUFFIX openai.com → 自建', 'PROCESS-NAME qBittorrent → 家宽', 'GEOIP CN → DIRECT no-resolve', 'FINAL → 总入口'] }
+];
+function page(pg) {
+  return h(C.Card, { style: { padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 4, height: '100%', boxSizing: 'border-box' } },
+    h('div', { style: { fontWeight: 600, fontSize: 'var(--fs-title)', letterSpacing: '-.015em' } }, pg.title),
+    pg.lines.map(function (l, i) { return h('div', { key: i, style: { fontSize: 'var(--fs-label)', color: 'var(--text-2)', fontFamily: 'var(--font-mono)' } }, l); }));
+}
+var MOTIONS = [{ value: 'fade', label: '淡入淡出' }, { value: 'slide', label: '横滑' }, { value: 'axis', label: '共享轴' }, { value: 'roll', label: '翻滚' }, { value: 'none', label: '无' }];
+function App() {
+  var a = React.useState('tags'), b = React.useState('nodes'), mo = React.useState('fade');
+  return h(F, null,
+    h('div', { className: 'cv-preview__row', style: { flexDirection: 'column', alignItems: 'stretch', gap: 8 } },
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' } },
+        h(C.Tabs, { value: a[0], onChange: a[1], motion: mo[0], items: [{ value: 'tags', label: '标签', count: 3, hue: 'violet' }, { value: 'groups', label: '策略组', count: 4, hue: 'green' }, { value: 'rules', label: '规则', count: 6, hue: 'peach' }], style: { flex: '1 1 100%' } }, PAGES.map(function (pg, i) { return h('div', { key: i, style: { height: '100%' } }, page(pg)); }))),
+      h('div', { style: { display: 'flex', alignItems: 'center', gap: 8 } }, h('span', { style: { fontSize: 'var(--fs-label)', color: 'var(--text-2)', fontWeight: 500 } }, '切换动效'), h(C.Segmented, { value: mo[0], onChange: mo[1], items: MOTIONS, 'aria-label': '切换动效' })),
+      h('span', { className: 'cv-preview__cap' }, '页签栏 + 页面一起给：三页都已排好，点页签换页，选中块同时滑过去（220ms）；三页同高（取最高的）。motion 选换页的样子：淡入淡出（默认）是交叉淡化，两页同时一出一入，420ms，不缩放；横滑是分页器（整条轨道滑一个视口宽，400ms）；共享轴是 MD3 的 shared axis X（旧页淡出并向一侧退 32px，新页从另一侧淡入，300ms）；翻滚是把 n 页围成一个竖着的 n 面棱柱，每步绕竖轴转 360/n 度、走近的一边，后一页从右边转进来（三页 120°，两页就是一张卡翻面）；无就是直接切。计数始终是小标，选中后亮成页签的色相')),
+    row('只给页签栏（内容由使用方自己摆） · 带计数无色相 · 不带计数', [h(C.Tabs, { value: 'excl', items: [{ value: 'excl', label: '排除', count: 3 }, { value: 'nodes', label: '节点', count: 10 }, { value: 'rules', label: '规则', count: 7 }] }), h(C.Tabs, { value: b[0], onChange: b[1], items: [{ value: 'nodes', label: '节点' }, { value: 'groups', label: '策略组' }, { value: 'cfg', label: '配置' }] })]));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

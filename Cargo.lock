@@ -682,6 +682,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "convertor-model"
+version = "2.6.42"
+dependencies = [
+ "regex",
+ "serde",
+ "serde_json",
+ "url",
+ "uuid",
+ "yaml-rust2",
+]
+
+[[package]]
 name = "core-foundation"
 version = "0.9.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"

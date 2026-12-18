@@ -1,0 +1,58 @@
+{
+  "proxies": [
+    {"item": {"name":"入口","protocol":{"kind":"socks5","endpoint":{"server":"192.0.2.10","port":1080}}}},
+    {"provider": {
+      "sources": [
+        {"type":"file","path":"shared.dconf"},
+        {"type":"http","url":"https://example.com/proxies","payload":[{"named":"入口"}]},
+        {"type":"inline","payload":[
+          {"name":"东京","protocol":{"kind":"http","endpoint":{"server":"192.0.2.11","port":8080}}},
+          {"named":"入口"}
+        ]}
+      ],
+      "comment":"按原位置引入节点"
+    }}
+  ],
+  "proxy_providers": [
+    {
+      "name":"airport-a",
+      "sources":[
+        {
+          "type":"http", "url":"https://example.com/sub", "path":"./cache/a.yaml",
+          "interval":3600, "proxy":{"builtin":"DIRECT"}, "size-limit":1048576,
+          "header":{"User-Agent":["Example"],"X-Region":["HK","JP"]},
+          "payload":[{"named":"入口"}]
+        },
+        {"type":"inline","payload":[{"named":"东京"}]}
+      ],
+      "health-check":{"enable":true,"url":"https://example.com/check","interval":300,"timeout":3000,"lazy":false,"expected-status":204},
+      "filter":"HK|JP","exclude-filter":"test","exclude-type":"ss|http",
+      "override":{"additional-prefix":"A-","proxy-name":[{"pattern":"Tokyo","target":"东京"}],"udp":false,"dialer-proxy":{"named":"入口"}}
+    }
+  ],
+  "proxy_groups": [
+    {"provider":{"sources":[
+      {"type":"file","path":"shared.dconf"},
+      {"type":"inline","payload":[{"name":"地区","strategy":"select","members":[{"named":"东京"},{"builtin":"DIRECT"}]}]}
+    ]}},
+    {"item":{"name":"常用","strategy":"select","members":[{"named":"地区"},{"named":"入口"}],"use":["airport-a"]}}
+  ],
+  "policy_providers": [
+    {"name":"备用组","sources":[{"type":"http","url":"https://example.com/groups","payload":[{"named":"地区"}]}]}
+  ],
+  "rules": [
+    {"item":{"condition":{"domain":"local.example"},"target":{"builtin":"DIRECT"}}},
+    {"provider":{"sources":[
+      {"type":"file","path":"shared.dconf"},
+      {"type":"inline","payload":[{"condition":{"domain_suffix":"video.example"},"target":{"named":"常用"}}]}
+    ]}},
+    {"item":{"condition":{"rule_set":"private"},"target":{"builtin":"DIRECT"}}},
+    {"item":{"condition":"match_all","target":{"named":"常用"}}}
+  ],
+  "rule_providers": [
+    {"name":"private","behavior":"classical","format":"yaml","sources":[
+      {"type":"file","path":"private.yaml","payload":[]},
+      {"type":"inline","payload":[{"item":{"condition":{"ip_cidr":"192.0.2.0/24"},"options":["no-resolve"]}}]}
+    ]}
+  ]
+}

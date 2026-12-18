@@ -1,0 +1,601 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--ground:#f8f4f1;--panel:#fbf9f8;--surface:#ffffff;--well:#efe8e4;--input:#ffffff;--thumb:#ffffff;--highlight:#efe8e4;--code:#eee7dc;--line:#d1c6bf;--line-strong:#b5a399;--line-focus:#ab988c;--dash:#b5a399;--code-edge:#cabbab;--text:#181614;--text-2:#181614b2;--text-3:#18161499;--ink:#181614;--ink-soft:#3b3734;--on-tint:#181614;--code-text:#181614;--code-text-2:#1816148c;--hover:#1816140d;--row-hover:#18161408;--scrim:#00000059;--violet:#d1c3fe;--violet-edge:#927dd0;--violet-ink:#745cb4;--peach:#ffc19b;--peach-edge:#ba7a53;--peach-ink:#975a35;--green:#a1e0a9;--green-edge:#319751;--green-ink:#137738;--amber:#fad779;--amber-edge:#b67700;--amber-ink:#945a00;--blue:#a2cfff;--blue-edge:#3070c7;--blue-ink:#2a6ac0;--red:#ffaeb7;--red-edge:#bb515e;--red-ink:#ad4251;--teal:#95e1e0;--teal-edge:#228a8f;--teal-ink:#007277;--gray:#efe8e4;--gray-edge:#b5a399;--blue-tint:#a2cfff;--green-tint:#a1e0a9;--peach-tint:#ffc19b;--tint-chip:#ffffff;--tint-tile:#ffffff85;--tint-tile-hover:#ffffffc7;--tint-ink-amber:#7e4600;--green-soft:#a1e0a966;--violet-soft:#d1c3fe66;--red-soft:#ffaeb752;--amber-soft:#fad77957;--focus:#927dd0;--lip-1:0 1px 0 0 #d1c6bf;--lip-2:0 2px 0 0 #d1c6bf;--lip-3:0 3px 0 0 #d1c6bf;--lip-4:0 4px 0 0 #d1c6bf;--pop:0 14px 34px -10px #00000038;--focus-ring:0 0 0 3px #d1c3fe99;--space-2:2px;--space-4:4px;--space-6:6px;--space-8:8px;--space-10:10px;--space-12:12px;--space-14:14px;--space-16:16px;--space-18:18px;--space-24:24px;--radius-xs:4px;--radius-sm:6px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-pill:999px;--control:28px;--control-sm:26px;--row:30px;--icon:15px;--icon-sm:12px;--tile:24px;--badge:18px;--checkbox:16px;--fs-body:13px;--fs-label:12px;--fs-badge:11.5px;--fs-code:12px;--fs-code-xs:9.5px;--fs-title:14px;--fs-heading:16px;--icon-dim:0.7;--icon-faint:0.6;--disabled:0.4;--font-sans:"Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;--font-mono:"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei UI", monospace;--font-display:"Gasoek One", "Geist", -apple-system, BlinkMacSystemFont, sans-serif;--text-body:400 13px/1.45 var(--font-sans);--text-body-medium:500 13px/1.45 var(--font-sans);--text-body-strong:600 13px/1 var(--font-sans);--text-title:600 14px/1.3 var(--font-sans);--text-heading:600 16px/1.3 var(--font-sans);--text-label:500 12px/1.45 var(--font-sans);--text-label-strong:600 12px/1 var(--font-sans);--text-badge:600 11.5px/1 var(--font-sans);--text-overline:700 11.5px/1 var(--font-sans);--text-code:400 12px/1.55 var(--font-mono);--text-code-medium:500 12px/1 var(--font-mono);--text-code-xs:600 9.5px/1 var(--font-mono);--text-wordmark:400 18px/1 var(--font-display);}}</style>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>Convertor 蓝图</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/convertor/tokens.css">
+<link rel="stylesheet" href="ds/convertor/components/bundle.css">
+<script src="ds/convertor/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
+<style>
+body{margin:0}
+/* A blueprint: what is only expected is drafted in dashed line; what has something behind it is solid.
+   Colour belongs to the traffic: a policy group's hue runs through its rule-sets, its wires and its header. */
+.bp{--e:cubic-bezier(.3,.8,.3,1);position:relative;height:100vh;min-height:560px;overflow:hidden;background:var(--ground);color:var(--text);font:400 14px/1.4 var(--font-sans);-webkit-font-smoothing:antialiased;outline:none}
+.bp[data-theme="dark"]{color-scheme:dark;--ground:#13254a;--panel:#1a2f58;--surface:#1c3260;--well:#13254a;--input:#24406f;--thumb:#3f5e98;--highlight:#2d4a80;--code:#0d1b39;--line:#0c1a38;--line-strong:#0a1630;--line-focus:#5f7bb0;--dash:#ffffff55;--code-edge:#0a1630;--text-2:#ffffffc9;--text-3:#ffffffa6;--hover:#ffffff14;--row-hover:#ffffff0d;--gray:#c9d5ea;--gray-edge:#8397bb;--g1:#ffffff0c;--g2:#ffffff1c;--lip-1:0 1px 0 0 #0c1a38;--lip-2:0 2px 0 0 #0c1a38;--lip-3:0 3px 0 0 #0c1a38}
+.bp[data-theme="light"]{color-scheme:light;--ground:#dde8f7;--panel:#f4f8fd;--surface:#fff;--well:#e4edf9;--input:#fff;--thumb:#fff;--highlight:#d3e1f4;--code:#e2ebf8;--line:#b4c7e3;--line-strong:#8aa5cd;--line-focus:#7f9bc6;--dash:#5d7eb0;--code-edge:#a9bfdf;--text:#14233f;--text-2:#14233fc7;--text-3:#14233fa3;--hover:#14233f12;--row-hover:#14233f0a;--gray:#c3d2e8;--gray-edge:#6a83aa;--g1:#2a5aa817;--g2:#2a5aa830;--lip-1:0 1px 0 0 #b4c7e3;--lip-2:0 2px 0 0 #b4c7e3;--lip-3:0 3px 0 0 #b4c7e3}
+.bp *{box-sizing:border-box}
+:where(.bp) button{font:inherit;color:inherit}
+.bp .sc-host{display:contents}
+.grow{flex:1;min-width:0}
+.bp button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+
+.stage{position:absolute;inset:0;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;background-image:linear-gradient(var(--g2) 1px,transparent 1px),linear-gradient(90deg,var(--g2) 1px,transparent 1px),linear-gradient(var(--g1) 1px,transparent 1px),linear-gradient(90deg,var(--g1) 1px,transparent 1px)}
+.stage.moving,.stage.moving *{cursor:grabbing!important}
+.stage.wiring,.stage.wiring *{cursor:crosshair!important}
+.world{position:absolute;left:0;top:0;width:0;height:0;transform-origin:0 0}
+.wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}
+.w{fill:none;stroke:var(--h);stroke-width:2.5;stroke-linecap:round;transition:opacity .18s}
+.bp[data-theme="light"] .w{stroke:var(--he)}
+.w.soon{stroke-dasharray:2 8}
+.w.dim{opacity:.13}
+.w.lit{stroke-width:4}
+.w.run{stroke:#fff;stroke-width:4;stroke-dasharray:.1 26;animation:run .8s linear infinite}
+.bp[data-theme="light"] .w.run{stroke:var(--ink)}
+@keyframes run{to{stroke-dashoffset:-26.1}}
+.w.temp{stroke:var(--text);stroke-dasharray:7 7;stroke-width:3}
+.hit{fill:none;stroke:transparent;stroke-width:16;pointer-events:stroke;cursor:pointer}
+.cut{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:0;background:var(--red);color:var(--ink)!important;display:grid;place-items:center;cursor:pointer;z-index:5;box-shadow:0 2px 0 0 var(--red-edge)}
+
+/* ---- a node ---- */
+.n{position:absolute;border-radius:11px;border:2px dashed var(--h);background:color-mix(in oklab,var(--ground) 82%,transparent);cursor:grab;transition:opacity .18s,background-color .35s}
+.bp[data-theme="light"] .n{border-color:var(--he)}
+.n.full{border:1.5px solid var(--h);background:var(--surface);box-shadow:0 5px 14px -4px #0007}
+.bp[data-theme="light"] .n.full{box-shadow:0 5px 12px -5px #14233f66}
+.n.dim{opacity:.2}
+.n.sel{outline:3px solid var(--text);outline-offset:3px}
+.n.can{outline:2px dashed var(--text);outline-offset:4px}
+.n.over{outline:4px solid var(--text);outline-offset:3px}
+.nh{display:flex;align-items:center;gap:8px;height:35px;margin:-1.5px -1.5px 0;padding:0 14px;border-radius:11px 11px 0 0;transition:background-color .35s,color .35s}
+.n.full .nh{background:var(--h);color:var(--ink)}
+.n.one .nh{border-radius:11px}
+.n.k-rest .nh,.n.k-rest{border-radius:99px}
+.n.k-src.full .nh{background:transparent;color:var(--text);box-shadow:inset 0 -1.5px 0 var(--h)}
+.nt{border:0;background:transparent;padding:0;font-size:16px!important;font-weight:650!important;letter-spacing:-.01em;cursor:inherit;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;text-align:left;flex:1}
+.n.one .nt{font-size:15px!important;font-weight:600!important}
+.nc{font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.ni{width:100%;min-width:0;border:0;background:transparent;color:inherit;font:650 16px var(--font-sans);padding:0;outline:none;border-bottom:2px solid currentColor;user-select:text;-webkit-user-select:text}
+.nb{position:relative;padding:4px 0}
+.r{display:flex;align-items:center;justify-content:flex-end;height:26px;padding:0 17px 0 14px;white-space:nowrap;overflow:hidden;font-weight:500}
+.r.l{justify-content:flex-start;color:var(--text-2);font-weight:400;display:block;line-height:26px;text-overflow:ellipsis}
+.r.q{color:var(--text-2);font-weight:400}
+.md{position:absolute;left:14px;top:4px;line-height:26px;color:var(--text-2)}
+/* pins sit on the edge; the target is bigger than the dot */
+.pin{position:absolute;width:30px;height:26px;margin:-13px 0 0 -15px;border:0;padding:0;background:transparent;display:grid;place-items:center;cursor:crosshair!important;z-index:2;touch-action:none}
+.pin i{width:13px;height:13px;border-radius:50%;border:2.5px solid var(--pc,var(--h));background:var(--ground);transition:scale .12s var(--e)}
+.bp[data-theme="light"] .pin i{border-color:var(--he)}
+.pin.on i{background:var(--h)}
+.bp[data-theme="light"] .pin.on i{background:var(--he)}
+.pin:hover i{scale:1.5}
+
+/* ---- on the glass ---- */
+.top{position:absolute;left:22px;right:16px;top:12px;display:flex;align-items:center;gap:8px;pointer-events:none;z-index:8}
+.top > *{pointer-events:auto}
+.top > .grow{pointer-events:none}
+.wm{font-family:var(--font-display);font-size:20px;line-height:1;letter-spacing:-.01em;text-transform:uppercase;margin-right:8px}
+.dock{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);display:flex;gap:8px;padding:9px;border-radius:15px;background:var(--panel);box-shadow:var(--lip-3),var(--pop);z-index:7}
+.pc{height:38px;padding:0 15px;border:1.5px dashed var(--dash);background:transparent;border-radius:10px;font-weight:600!important;cursor:grab;touch-action:none;white-space:nowrap;transition:translate .12s var(--e),background-color .12s}
+.pc:hover{translate:0 -2px;background:var(--hover);border-color:var(--text)}
+.ghost{position:absolute;left:0;top:0;pointer-events:none;z-index:20}
+.ghost div{height:38px;padding:0 16px;border-radius:11px;display:flex;align-items:center;background:var(--text);color:var(--ground);font-weight:650;rotate:-3deg;box-shadow:0 12px 24px -8px #000a}
+.nav{position:absolute;left:16px;bottom:16px;z-index:7;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.map{display:block;width:176px;height:104px;border-radius:12px;background:var(--panel);box-shadow:var(--lip-3);cursor:pointer;touch-action:none}
+.map rect{fill:var(--h)}
+.bp[data-theme="light"] .map rect:not(.vp){fill:var(--he)}
+.map rect.vp{fill:var(--hover);stroke:var(--text);stroke-width:1.5;vector-effect:non-scaling-stroke}
+.tools{display:flex;align-items:center;gap:2px;padding:4px;border-radius:12px;background:var(--panel);box-shadow:var(--lip-3)}
+.tb{height:30px;min-width:30px;padding:0 8px;border:0;background:transparent;border-radius:8px;cursor:pointer;font-weight:500!important;font-variant-numeric:tabular-nums}
+.tb:hover{background:var(--hover)}
+
+.menu{position:absolute;z-index:15;width:248px;max-height:340px;display:flex;flex-direction:column;padding:8px;border-radius:14px;background:var(--panel);box-shadow:var(--lip-3),var(--pop)}
+.menu .cv-input{width:100%}
+.ml{overflow:auto;margin-top:6px;scrollbar-width:thin}
+.mi{display:flex;width:100%;align-items:center;gap:9px;min-height:34px;padding:4px 9px;border:0;border-radius:8px;background:transparent;cursor:pointer;text-align:left}
+.mi:hover,.mi.first{background:var(--hover)}
+.mi .sw{width:11px;height:11px;border-radius:4px;background:var(--h);flex:none}
+.mi.new .sw{background:transparent;border:1.5px dashed var(--text)}
+
+.side{position:absolute;right:16px;top:60px;width:322px;max-height:calc(100% - 76px);overflow:auto;border-radius:18px;background:var(--panel);box-shadow:var(--lip-3),var(--pop);z-index:9;padding:14px 18px 20px;display:flex;flex-direction:column;gap:18px;scrollbar-width:thin;scrollbar-color:var(--dash) transparent}
+.sh{display:flex;align-items:center;gap:6px;min-height:30px}
+.sh h2,.lbl{margin:0;font-size:14px;font-weight:600}
+.sec{display:flex;flex-direction:column;gap:9px}
+.big-in{margin-top:-6px}.big-in .cv-input{width:100%;height:40px;font-size:16px;font-weight:600}
+.form{display:flex;gap:8px}.form .cv-input{flex:1;min-width:0}
+.err{color:var(--red-ink);font-size:13px}.err:empty{display:none}
+.bp[data-theme="dark"] .err{color:var(--red)}
+.chips{display:flex;flex-wrap:wrap;gap:7px}.chips:empty{display:none}
+.opt{min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid var(--line-focus);background:transparent;cursor:pointer;font-weight:500!important;display:inline-flex;align-items:center;gap:6px}
+.opt:hover{background:var(--hover)}
+.opt.on{background:var(--text);border-color:var(--text);color:var(--ground)}
+.opt.tint.on{background:var(--h);border-color:var(--he);color:var(--ink)}
+.fill{display:flex;align-items:center;gap:8px;min-height:36px;border-bottom:1px solid var(--line-focus)}
+.fill .v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mono{font-family:var(--font-mono);font-size:12.5px}
+.wait{color:var(--text-2)}
+.nodes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.nodes span{line-height:27px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.orow{display:grid;grid-template-columns:22px 12px minmax(0,1fr) auto;gap:8px;align-items:center;min-height:40px}
+.orow .sw{width:11px;height:11px;border-radius:4px;background:var(--h)}
+.orow .dupe{display:block;font-size:12.5px;color:var(--amber-ink)}
+.bp[data-theme="dark"] .orow .dupe{color:var(--amber)}
+.orow .mv{display:flex}
+.link{font-family:var(--font-mono);font-size:12px;line-height:1.6;padding:12px 13px;border-radius:11px;background:var(--code);overflow-wrap:anywhere;max-height:128px;overflow:hidden}
+@media (max-width:1080px){.map{display:none}}
+@media (max-width:760px){.nav{bottom:80px}.side{left:12px;right:12px;width:auto;top:auto;bottom:12px;max-height:62%}.pc{padding:0 10px}}
+@media (prefers-reduced-motion:reduce){.bp *{animation:none!important;transition-duration:0s!important}}
+</style>
+</helmet>
+<div class="bp" data-theme="{{theme}}" ref="{{rootRef}}" tabIndex="-1" onKeyDown="{{keys}}">
+  <div class="stage {{stageCls}}" style="background-size: {{g5}} {{g5}}, {{g5}} {{g5}}, {{g1}} {{g1}}, {{g1}} {{g1}}; background-position: {{gp}}" onPointerDown="{{bgDown}}" onDoubleClick="{{bgDouble}}" onContextMenu="{{bgMenu}}">
+    <div class="world" style="transform: {{tf}}">
+      <svg class="wires" aria-hidden="true">
+        <sc-for list="{{wires}}" as="w" hint-placeholder-count="10"><g class="cv-hue-{{w.hue}}"><path class="w {{w.cls}}" d="{{w.d}}"></path><sc-if value="{{w.run}}" hint-placeholder-val="{{false}}"><path class="w run" d="{{w.d}}"></path></sc-if><path class="hit" d="{{w.d}}" onPointerDown="{{w.down}}"></path></g></sc-for>
+        <sc-if value="{{hasTemp}}" hint-placeholder-val="{{false}}"><path class="w temp" d="{{temp}}"></path></sc-if>
+      </svg>
+      <sc-for list="{{nodes}}" as="n" hint-placeholder-count="12">
+        <div class="n cv-hue-{{n.hue}} k-{{n.kind}} {{n.cls}}" data-n="{{n.id}}" style="left: {{n.x}}px; top: {{n.y}}px; width: {{n.w}}px; height: {{n.h}}px" onPointerDown="{{n.down}}" onPointerEnter="{{n.enter}}" onPointerLeave="{{leave}}" onDoubleClick="{{n.dbl}}">
+          <div class="nh"><sc-if value="{{n.editing}}" hint-placeholder-val="{{false}}"><input class="ni" aria-label="名字" value="{{draft}}" onChange="{{draftChange}}" onKeyDown="{{draftKey}}" onBlur="{{draftDone}}" onPointerDown="{{stop}}" ref="{{focusRef}}"></sc-if><sc-if value="{{n.still}}" hint-placeholder-val="{{true}}"><button type="button" class="nt" onClick="{{n.key}}">{{n.name}}</button><span class="nc">{{n.count}}</span></sc-if></div>
+          <sc-if value="{{n.isGroup}}" hint-placeholder-val="{{false}}"><div class="nb"><span class="md">{{n.mode}}</span><sc-for list="{{n.refs}}" as="r" hint-placeholder-count="2"><div class="r {{r.cls}}">{{r.name}}</div></sc-for></div></sc-if>
+          <sc-if value="{{n.isPool}}" hint-placeholder-val="{{false}}"><div class="nb"><div class="r l">{{n.want}}</div><div class="r q">{{n.srcText}}</div></div></sc-if>
+          <sc-if value="{{n.isSrc}}" hint-placeholder-val="{{false}}"><div class="nb"><div class="r l">{{n.want}}</div></div></sc-if>
+          <sc-for list="{{n.pins}}" as="p" hint-placeholder-count="2"><button type="button" class="pin {{p.cls}}" style="left: {{p.x}}px; top: {{p.y}}px" aria-label="{{p.label}}" onPointerDown="{{p.down}}" onClick="{{p.key}}"><i></i></button></sc-for>
+        </div>
+      </sc-for>
+      <sc-if value="{{hasCut}}" hint-placeholder-val="{{false}}"><button type="button" class="cut" aria-label="断开" style="left: {{cut.x}}px; top: {{cut.y}}px" onPointerDown="{{stop}}" onClick="{{cut.go}}"><x-import component-from-global-scope="Convertor.Icon" name="x" stroke="{{2.5}}"></x-import></button></sc-if>
+    </div>
+  </div>
+
+  <header class="top">
+    <span class="wm">Convertor</span>
+    <x-import component-from-global-scope="Convertor.Button" tone="ghost" icon="file" on-click="{{blank}}">新方案</x-import>
+    <div class="grow"></div>
+    <x-import component-from-global-scope="Convertor.IconButton" icon="undo" label="撤销" on-click="{{undo}}" disabled="{{noUndo}}"></x-import>
+    <x-import component-from-global-scope="Convertor.IconButton" icon="redo" label="重做" on-click="{{redo}}" disabled="{{noRedo}}"></x-import>
+    <x-import component-from-global-scope="Convertor.IconButton" icon="{{themeIcon}}" label="{{themeLabel}}" on-click="{{flipTheme}}"></x-import>
+    <x-import component-from-global-scope="Convertor.Button" on-click="{{openOrder}}">先后顺序</x-import>
+    <x-import component-from-global-scope="Convertor.Button" tone="violet" on-click="{{openExport}}">导出</x-import>
+  </header>
+
+  <div class="nav">
+    <svg class="map" viewBox="{{map.box}}" aria-hidden="true" onPointerDown="{{map.down}}"><sc-for list="{{map.nodes}}" as="m" hint-placeholder-count="12"><rect class="cv-hue-{{m.hue}}" x="{{m.x}}" y="{{m.y}}" width="{{m.w}}" height="{{m.h}}" rx="8"></rect></sc-for><rect class="vp" x="{{map.vx}}" y="{{map.vy}}" width="{{map.vw}}" height="{{map.vh}}" rx="12"></rect></svg>
+    <div class="tools"><button type="button" class="tb" onClick="{{tidy}}">整理</button><button type="button" class="tb" onClick="{{fitAll}}">看全</button><x-import component-from-global-scope="Convertor.IconButton" icon="plus" label="放大" on-click="{{zoomIn}}"></x-import><button type="button" class="tb" aria-label="缩小" onClick="{{zoomOut}}">−</button><span class="tb" style="cursor: default; line-height: 30px">{{zoomText}}</span></div>
+  </div>
+
+  <div class="dock"><sc-for list="{{pieces}}" as="p" hint-placeholder-count="4"><button type="button" class="pc" onPointerDown="{{p.down}}" onClick="{{p.key}}">{{p.name}}</button></sc-for></div>
+
+  <sc-if value="{{hasMenu}}" hint-placeholder-val="{{false}}"><div class="menu" style="left: {{menu.x}}px; top: {{menu.y}}px" onPointerDown="{{stop}}" onWheel="{{stop}}">
+    <x-import component-from-global-scope="Convertor.Input" dc-props="{{menu.input}}" aria-label="名字" placeholder="名字"></x-import>
+    <div class="ml"><sc-for list="{{menu.items}}" as="m" hint-placeholder-count="4"><button type="button" class="mi cv-hue-{{m.hue}} {{m.cls}}" onClick="{{m.go}}"><span class="sw"></span><span class="grow">{{m.name}}</span></button></sc-for></div>
+  </div></sc-if>
+
+  <sc-if value="{{hasSide}}" hint-placeholder-val="{{false}}"><aside class="side">
+    <div class="sh"><h2>{{side.title}}</h2><div class="grow"></div><sc-if value="{{side.canRemove}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="Convertor.IconButton" icon="trash" hue="red" label="删除" on-click="{{side.remove}}"></x-import></sc-if><x-import component-from-global-scope="Convertor.IconButton" icon="x" label="关闭" on-click="{{closeSide}}"></x-import></div>
+    <sc-if value="{{side.hasName}}" hint-placeholder-val="{{true}}"><div class="big-in"><x-import component-from-global-scope="Convertor.Input" dc-props="{{side.name}}" aria-label="名字"></x-import></div></sc-if>
+    <sc-if value="{{side.hasTo}}" hint-placeholder-val="{{false}}"><section class="sec"><span class="lbl">走哪个策略组</span><div class="chips"><sc-for list="{{side.to}}" as="o" hint-placeholder-count="6"><button type="button" class="opt tint cv-hue-{{o.hue}} {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.name}}</button></sc-for></div></section></sc-if>
+    <sc-if value="{{side.isSet}}" hint-placeholder-val="{{false}}"><section class="sec"><span class="lbl">里面放什么</span>
+      <div><sc-for list="{{side.fill}}" as="f" hint-placeholder-count="2"><div class="fill"><span class="v {{f.mono}}">{{f.v}}</span><span class="wait">{{f.n}}</span><x-import component-from-global-scope="Convertor.IconButton" icon="x" label="{{f.rmLabel}}" on-click="{{f.remove}}"></x-import></div></sc-for></div>
+      <div class="form"><x-import component-from-global-scope="Convertor.Input" dc-props="{{side.add}}" aria-label="域名或规则集地址" placeholder="域名，或规则集地址"></x-import><x-import component-from-global-scope="Convertor.Button" on-click="{{side.addGo}}">放进去</x-import></div>
+      <div class="err" role="status">{{err}}</div>
+      <div class="chips"><sc-for list="{{side.up}}" as="u" hint-placeholder-count="2"><button type="button" class="opt" onClick="{{u.pick}}"><x-import component-from-global-scope="Convertor.Icon" name="plus" size="sm"></x-import>{{u.name}}</button></sc-for></div></section></sc-if>
+    <sc-if value="{{side.isGroup}}" hint-placeholder-val="{{false}}"><section class="sec"><span class="lbl">怎么选节点</span><div class="chips"><sc-for list="{{side.modes}}" as="o" hint-placeholder-count="4"><button type="button" class="opt {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.name}}</button></sc-for></div></section><section class="sec"><span class="lbl">从哪里选</span><div class="chips"><sc-for list="{{side.refs}}" as="o" hint-placeholder-count="6"><button type="button" class="opt {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.name}}</button></sc-for></div></section></sc-if>
+    <sc-if value="{{side.isPool}}" hint-placeholder-val="{{false}}">
+      <section class="sec"><span class="lbl">地区</span><div class="chips"><sc-for list="{{side.regions}}" as="o" hint-placeholder-count="5"><button type="button" class="opt {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.name}}</button></sc-for></div></section>
+      <section class="sec"><span class="lbl">名字里</span><div class="chips"><sc-for list="{{side.words}}" as="w" hint-placeholder-count="1"><button type="button" class="opt on" aria-label="{{w.rmLabel}}" onClick="{{w.remove}}">{{w.name}}<x-import component-from-global-scope="Convertor.Icon" name="x" size="sm"></x-import></button></sc-for></div>
+        <div class="form"><x-import component-from-global-scope="Convertor.Input" dc-props="{{side.word}}" aria-label="名字里的字" placeholder="比如 家宽"></x-import><x-import component-from-global-scope="Convertor.Button" on-click="{{side.addHas}}">要有</x-import><x-import component-from-global-scope="Convertor.Button" on-click="{{side.addNot}}">不要</x-import></div></section>
+      <section class="sec"><span class="lbl">来源</span><div class="chips"><sc-for list="{{side.srcs}}" as="o" hint-placeholder-count="3"><button type="button" class="opt {{o.cls}}" aria-pressed="{{o.on}}" onClick="{{o.pick}}">{{o.name}}</button></sc-for></div></section></sc-if>
+    <sc-if value="{{side.isSrc}}" hint-placeholder-val="{{false}}"><section class="sec"><span class="lbl">订阅链接</span><div class="form"><x-import component-from-global-scope="Convertor.Input" dc-props="{{side.url}}" aria-label="订阅链接" placeholder="https://"></x-import><x-import component-from-global-scope="Convertor.Button" on-click="{{side.urlGo}}">贴上</x-import></div><div class="err" role="status">{{err}}</div></section></sc-if>
+    <sc-if value="{{side.hasNodes}}" hint-placeholder-val="{{false}}"><section class="sec"><span class="lbl">{{side.nTitle}}</span><div class="nodes"><sc-for list="{{side.nodes}}" as="x" hint-placeholder-count="6"><span>{{x}}</span></sc-for></div></section></sc-if>
+    <sc-if value="{{side.isOrder}}" hint-placeholder-val="{{false}}"><div><sc-for list="{{side.order}}" as="o" hint-placeholder-count="10"><div class="orow cv-hue-{{o.hue}}"><span class="wait">{{o.i}}</span><span class="sw"></span><span>{{o.name}} <span class="wait">{{o.to}}</span><sc-if value="{{o.hasDupe}}" hint-placeholder-val="{{false}}"><span class="dupe">{{o.dupe}}</span></sc-if></span><span class="mv"><x-import component-from-global-scope="Convertor.IconButton" icon="up" label="{{o.upLabel}}" on-click="{{o.up}}" disabled="{{o.first}}"></x-import><x-import component-from-global-scope="Convertor.IconButton" icon="down" label="{{o.downLabel}}" on-click="{{o.dn}}" disabled="{{o.last}}"></x-import></span></div></sc-for></div></sc-if>
+    <sc-if value="{{side.isExport}}" hint-placeholder-val="{{false}}">
+      <x-import component-from-global-scope="Convertor.Segmented" dc-props="{{side.seg}}"></x-import><div class="link">{{side.link}}</div>
+      <x-import component-from-global-scope="Convertor.Button" tone="violet" icon="{{side.copyIcon}}" on-click="{{side.copy}}">{{side.copyText}}</x-import>
+      <sc-if value="{{side.hasBad}}" hint-placeholder-val="{{false}}"><section class="sec"><span class="lbl">这几路现在会连不上</span><div class="chips"><sc-for list="{{side.bad}}" as="b" hint-placeholder-count="1"><button type="button" class="opt" onClick="{{b.go}}">{{b.name}}</button></sc-for></div></section></sc-if>
+      <sc-if value="{{side.hasHollow}}" hint-placeholder-val="{{false}}"><section class="sec"><span class="lbl">还空着的规则集</span><div class="chips"><sc-for list="{{side.hollow}}" as="b" hint-placeholder-count="3"><button type="button" class="opt" onClick="{{b.go}}">{{b.name}}</button></sc-for></div></section></sc-if>
+    </sc-if>
+  </aside></sc-if>
+  <sc-if value="{{hasGhost}}" hint-placeholder-val="{{false}}"><div class="ghost" style="transform: {{ghostTf}}"><div>{{ghostName}}</div></div></sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["dark","light"],"default":"dark","section":"外观"},"start":{"editor":"enum","options":["sample","nothing","blank"],"default":"sample","section":"开场"},"$preview":{"width":1440,"height":900}}'>
+/* ---- the plan is a flat list of items; what joins them is written on the item the traffic leaves ----
+   set    {name, to, fill}          rest   {to}: whatever no rule-set took
+   exit   {name, hue, from, mode}   direct, reject: where a path may also end
+   pool   {name, want: {all, region, has, not, src}}
+   src    {name, url, pack}
+   the order of the sets is their precedence; x and y only place the drawing and stay out of the link */
+var KIND = { set: '规则集', rest: '其余流量', exit: '策略组', direct: '直连', reject: '拒绝', pool: '节点组', src: '来源' };
+var HUES = ['violet', 'blue', 'peach', 'teal', 'amber', 'green'];
+var MODES = ['手动选', '自动选最快', '坏了再换', '轮流用'];
+var REGIONS = ['香港', '日本', '新加坡', '美国', '台湾', '韩国'];
+var CLIENTS = [{ value: 'surge', label: 'Surge' }, { value: 'shadowrocket', label: 'Shadowrocket' }, { value: 'mihomo', label: 'Mihomo' }];
+var SERVER = 'https://convertor.example.test/';
+var HEAD = 36, ROW = 26;
+function run(region, from, to, tail) { var out = []; for (var i = from; i <= to; i++) out.push({ region: region, name: region + ' ' + (i < 10 ? '0' : '') + i + (tail || '') }); return out; }
+/* what a pasted subscription would hand back */
+var PACKS = [
+  { nodes: [].concat(run('香港', 1, 11), run('香港', 12, 14, ' x3'), run('日本', 1, 8), run('新加坡', 1, 6), run('美国', 1, 9), run('美国', 10, 11, ' 家宽')), up: [['流媒体', 128], ['Telegram', 14], ['国内直连', 412], ['广告', 963]] },
+  { nodes: [].concat(run('香港', 31, 37), run('日本', 31, 34), run('新加坡', 31, 33), run('美国', 31, 35)), up: [['流媒体', 86], ['游戏', 51]] },
+  { nodes: [{ region: '', name: '家里 NAS' }, { region: '日本', name: '东京 VPS' }, { region: '新加坡', name: '新加坡 VPS' }, { region: '', name: '公司跳板' }], up: [] }
+];
+function want(o) { return Object.assign({ all: false, region: [], has: [], not: [], src: [] }, o || {}); }
+function blankDoc() {
+  return tidy([{ id: 'rest', kind: 'rest', name: '其余所有流量', to: 'final' }, { id: 'final', kind: 'exit', name: '默认', hue: 'green', from: ['all'], mode: 0 }, { id: 'direct', kind: 'direct', name: '直连', hue: 'gray' }, { id: 'reject', kind: 'reject', name: '拒绝', hue: 'red' },
+    { id: 'all', kind: 'pool', name: '全部节点', want: want({ all: true }) }, { id: 'p0', kind: 'src', name: '订阅', url: '', pack: null }]);
+}
+function sampleDoc(filled) {
+  var d = function (v) { return { t: 'domain', v: v }; }, u = function (v, n) { return { t: 'url', v: SERVER + 'sets/' + v, n: n }; };
+  var set = function (id, name, to, fill) { return { id: id, kind: 'set', name: name, to: to, fill: fill || [] }; };
+  var ex = function (id, name, hue, from, mode) { return { id: id, kind: 'exit', name: name, hue: hue, from: from, mode: mode }; };
+  var pool = function (id, name, w) { return { id: id, kind: 'pool', name: name, want: want(w) }; };
+  var src = function (id, name, pack) { return { id: id, kind: 'src', name: name, url: filled ? SERVER + 'sub/' + id : '', pack: filled ? pack : null }; };
+  return tidy([
+    set('s1', '国际流媒体', 'g1', [d('netflix.com'), d('disneyplus.com'), d('primevideo.com'), d('youtube.com')]), set('s2', '动漫', 'g1'), set('s3', '音乐', 'g1', [d('spotify.com')]),
+    set('s4', 'AI 对话', 'g2', [d('openai.com'), d('claude.ai')]), set('s5', 'AI 编程', 'g2', [d('cursor.com')]),
+    set('s6', '即时通讯', 'g3', [d('telegram.org'), d('signal.org')]), set('s7', '社交媒体', 'g3', [d('x.com'), d('reddit.com')]),
+    set('s8', '游戏平台', 'g4', [u('gaming.list', 340)]), set('s9', '代码托管', 'g5', [d('github.com'), d('gitlab.com')]), set('s10', '学术', 'g5'), set('s11', '软件包镜像', 'g5', [d('npmjs.org'), d('crates.io')]),
+    set('s12', '广告', 'reject', [u('ads.list', 5210)]), set('s13', '跟踪统计', 'reject', [u('tracking.list', 1804)]),
+    set('s14', '游戏下载', 'direct', [u('game-download.list', 96)]), set('s15', '苹果服务', 'direct', [d('apple.com'), d('icloud.com')]), set('s16', '微软服务', 'direct', [d('microsoft.com'), d('github.com')]),
+    set('s17', '国内网站', 'direct', [u('china.list', 8120)]), set('s18', '局域网', 'direct', [d('home.arpa')]), set('s19', 'BT 下载', 'direct'), set('s20', '海外银行', null),
+    { id: 'rest', kind: 'rest', name: '其余所有流量', to: 'final' },
+    ex('g1', '影音', 'violet', ['hk', 'sg'], 1), ex('g2', 'AI', 'blue', ['us', 'home'], 2), ex('g3', '社交', 'teal', ['sg', 'jp'], 1), ex('g4', '游戏', 'peach', ['jp', 'mine'], 0), ex('g5', '开发', 'amber', ['hk', 'jp'], 1), ex('final', '默认', 'green', ['hk', 'jp', 'sg', 'us', 'mine'], 0),
+    { id: 'direct', kind: 'direct', name: '直连', hue: 'gray' }, { id: 'reject', kind: 'reject', name: '拒绝', hue: 'red' },
+    pool('hk', '香港', { region: ['香港'], not: ['x3'] }), pool('jp', '日本', { region: ['日本'] }), pool('sg', '新加坡', { region: ['新加坡'] }), pool('us', '美国', { region: ['美国'], not: ['家宽'] }), pool('home', '家宽', { has: ['家宽'] }), pool('mine', '自建', { src: ['p2'] }),
+    src('p0', 'DemoLine', 0), src('p1', '备用订阅', 1), src('p2', '我的节点', 2)
+  ]);
+}
+function copyOf(x) { return JSON.parse(JSON.stringify(x)); }
+function find(doc, id) { for (var i = 0; i < doc.length; i++) if (doc[i].id === id) return doc[i]; return null; }
+function isEnd(n) { return n.kind === 'direct' || n.kind === 'reject'; }
+function isFrom(n) { return n.kind === 'set' || n.kind === 'rest'; }
+function says(w) { return !!(w.all || w.region.length || w.has.length || w.not.length || w.src.length); }
+/* the nodes behind an item, now */
+function members(doc, id, seen) {
+  var n = find(doc, id); seen = seen || {}; if (!n || seen[id]) return []; seen[id] = true;
+  if (n.kind === 'src') return n.pack == null ? [] : PACKS[n.pack].nodes.map(function (x) { return { key: n.id + '/' + x.name, name: x.name, region: x.region }; });
+  var out = [], got = {}, add = function (x) { if (!got[x.key]) { got[x.key] = true; out.push(x); } };
+  if (n.kind === 'exit') n.from.forEach(function (f) { members(doc, f, Object.assign({}, seen)).forEach(add); });
+  if (n.kind === 'pool' && says(n.want)) doc.forEach(function (s) {
+    var w = n.want; if (s.kind !== 'src' || (w.src.length && w.src.indexOf(s.id) < 0)) return;
+    members(doc, s.id).forEach(function (x) { if ((!w.region.length || w.region.indexOf(x.region) >= 0) && (!w.has.length || w.has.some(function (t) { return x.name.indexOf(t) >= 0; })) && !w.not.some(function (t) { return x.name.indexOf(t) >= 0; })) add(x); });
+  });
+  return out;
+}
+function nexts(n) { return isFrom(n) ? (n.to ? [n.to] : []) : n.kind === 'exit' ? n.from : n.kind === 'pool' ? n.want.src : []; }
+function reaches(doc, a, b) { var n = find(doc, a); return a === b || !!n && nexts(n).some(function (x) { return reaches(doc, x, b); }); }
+/* may traffic leave a for b */
+function can(doc, a, b) {
+  a = find(doc, a); b = find(doc, b); if (!a || !b || a === b) return false;
+  if (isFrom(a)) return b.kind === 'exit' || isEnd(b);
+  if (a.kind === 'exit') return (b.kind === 'pool' || b.kind === 'exit' || isEnd(b)) && !reaches(doc, b.id, a.id);
+  return a.kind === 'pool' && b.kind === 'src';
+}
+/* slot: the end being moved, when a wire already there is picked up */
+function join(doc, a, b, slot) {
+  if (!can(doc, a, b)) return false; var n = find(doc, a);
+  if (isFrom(n)) { if (n.to === b) return false; n.to = b; return true; }
+  var l = n.kind === 'exit' ? n.from : n.want.src, at = slot ? l.indexOf(slot) : -1;
+  if (l.indexOf(b) >= 0) { if (at < 0 || slot === b) return false; l.splice(at, 1); return true; }
+  if (at >= 0) l[at] = b; else l.push(b); return true;
+}
+function part(doc, a, b) { var n = find(doc, a); if (n.kind === 'rest') return false; if (n.kind === 'set') { n.to = null; return true; } var l = n.kind === 'exit' ? n.from : n.want.src, i = l.indexOf(b); if (i < 0) return false; l.splice(i, 1); return true; }
+/* ---- the drawing ---- */
+function size(n) {
+  if (isFrom(n)) return [172, HEAD]; if (isEnd(n)) return [132, HEAD];
+  if (n.kind === 'exit') return [236, HEAD + (n.from.length + 1) * ROW + 8];
+  return n.kind === 'pool' ? [216, HEAD + 2 * ROW + 8] : [196, HEAD + ROW + 8];
+}
+function pinIn(n) { return [n.x, n.y + HEAD / 2]; }
+function pinOut(n, slot) {
+  var w = size(n)[0]; if (isFrom(n)) return [n.x + w, n.y + HEAD / 2];
+  if (n.kind === 'pool') return [n.x + w, n.y + HEAD + 4 + ROW * 1.5];
+  var i = slot ? n.from.indexOf(slot) : -1; return [n.x + w, n.y + HEAD + 4 + ROW * ((i < 0 ? n.from.length : i) + .5)];
+}
+function curve(p, q) { var dx = q[0] - p[0], c = dx > 0 ? Math.max(36, Math.min(170, dx * .5)) : Math.min(220, 70 - dx * .5); return 'M' + p[0] + ' ' + p[1] + 'C' + (p[0] + c) + ' ' + p[1] + ' ' + (q[0] - c) + ' ' + q[1] + ' ' + q[0] + ' ' + q[1]; }
+/* each group with its rule-sets beside it; paths that end at once keep to the left, the ones that need nodes run right */
+function tidy(doc) {
+  var setsOf = function (id) { return doc.filter(function (n) { return isFrom(n) && n.to === id; }); };
+  var stack = function (list, x, y) { list.forEach(function (n) { n.x = x; n.y = y; y += size(n)[1] + 7; }); return y - 7; };
+  var exits = doc.filter(function (n) { return n.kind === 'exit'; }), ends = doc.filter(isEnd), loose = doc.filter(function (n) { return isFrom(n) && !n.to; });
+  var depth = {}; var deep = function (id, d) { if ((depth[id] || 0) > d || d > 12) return; depth[id] = d; find(doc, id).from.forEach(function (f) { if (find(doc, f).kind === 'exit') deep(f, d + 1); }); };
+  exits.forEach(function (g) { deep(g.id, 0); });
+  var most = 0, y = 0;
+  exits.forEach(function (g) { var d = depth[g.id] || 0; most = Math.max(most, d); g.x = 820 + d * 340; });
+  exits.forEach(function (g) {
+    var s = setsOf(g.id), h = size(g)[1], sh = s.reduce(function (a, n) { return a + size(n)[1] + 7; }, -7), block = Math.max(h, sh);
+    g.y = y + (block - h) / 2; stack(s, g.x - 290, y + Math.max(0, (block - sh) / 2)); y += block + 20;
+  });
+  var tall = Math.max(0, y - 20), put = function (list, x, gap) { var h = list.reduce(function (a, n) { return a + size(n)[1] + gap; }, -gap); var t = (tall - h) / 2; list.forEach(function (n) { n.x = x; n.y = t; t += size(n)[1] + gap; }); };
+  var pools = doc.filter(function (n) { return n.kind === 'pool'; }), mid = function (p) { var u = exits.filter(function (g) { return g.from.indexOf(p.id) >= 0; }); return u.length ? u.reduce(function (a, g) { return a + g.y; }, 0) / u.length : 1e6; };
+  var rank = {}; pools.forEach(function (p) { rank[p.id] = mid(p); }); pools.sort(function (a, b) { return rank[a.id] - rank[b.id]; });
+  var px = 820 + most * 340 + 236 + 160; put(pools, px, 22); put(doc.filter(function (n) { return n.kind === 'src'; }), px + 216 + 110, 30);
+  var lh = 0, blocks = ends.map(function (e) { var s = setsOf(e.id), h = Math.max(HEAD, s.length * 43 - 7); lh += h + 34; return [e, s, h]; }); lh += loose.length ? loose.length * 43 : -34;
+  var ly = Math.max(0, (tall - lh) / 2 - 40);
+  blocks.forEach(function (b) { stack(b[1], 0, ly); b[0].x = 262; b[0].y = ly + (b[2] - HEAD) / 2; ly += b[2] + 34; });
+  stack(loose, 0, ly);
+  doc.forEach(function (n) { n.x = Math.round(n.x); n.y = Math.round(n.y); });
+  return doc;
+}
+function bounds(doc) { var b = [1e9, 1e9, -1e9, -1e9]; doc.forEach(function (n) { var s = size(n); b = [Math.min(b[0], n.x), Math.min(b[1], n.y), Math.max(b[2], n.x + s[0]), Math.max(b[3], n.y + s[1])]; }); return b; }
+function pad(a) { var t = a.join('、'); return (/^[A-Za-z0-9]/.test(t) ? ' ' : '') + t; }
+function wantText(w) { var t = []; if (w.region.length) t.push(w.region.join('、')); if (w.has.length) t.push('名字有' + pad(w.has)); if (w.not.length) t.push('不要' + pad(w.not)); return t.join('，') || (says(w) ? '全部节点' : '要什么节点'); }
+function payload(doc) { var b = new TextEncoder().encode(JSON.stringify(doc.map(function (n) { var c = Object.assign({}, n); delete c.x; delete c.y; delete c.pack; return c; }))), s = ''; for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+function domainHit(a, b) { return a === b || a.slice(-b.length - 1) === '.' + b || b.slice(-a.length - 1) === '.' + a; }
+
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    var start = (props && props.start) || 'sample', self = this;
+    this.state = { doc: start === 'blank' ? blankDoc() : sampleDoc(start !== 'nothing'), past: [], future: [], theme: (props && props.theme) || 'dark', view: { x: 30, y: 70, k: .8 }, mid: null, box: [1440, 900],
+      sel: null, selW: null, hot: null, panel: null, edit: null, draft: '', wire: null, menu: null, piece: null, act: '', text: '', err: '', word: '', nameDraft: null, client: 'surge', copied: false };
+    this.n = 100;
+    this.rootRef = function (el) { if (self.root && self.onWheel) self.root.removeEventListener('wheel', self.onWheel); self.root = el; if (el) { self.onWheel = function (e) { self.wheel(e); }; el.addEventListener('wheel', self.onWheel, { passive: false }); } };
+    this.focusRef = function (el) { if (el && self.focusFor !== self.state.edit) { self.focusFor = self.state.edit; el.focus({ preventScroll: true }); el.select(); } };
+  }
+  componentDidMount() { var s = this; this.onSize = function () { s.measure(); if (!s.touched) s.fit(false); }; window.addEventListener('resize', this.onSize); this.onSize(); }
+  componentWillUnmount() { window.removeEventListener('resize', this.onSize); if (this.off) this.off(); clearTimeout(this.copyT); clearTimeout(this.glideT); cancelAnimationFrame(this.raf); }
+  componentDidUpdate(prev) { if (prev && prev.theme !== this.props.theme && this.props.theme) this.setState({ theme: this.props.theme }); if (this.state.menu && !this.menuOn) { this.menuOn = true; var i = this.root && this.root.querySelector('.menu input'); if (i) i.focus({ preventScroll: true }); } if (!this.state.menu) this.menuOn = false; }
+  measure() { if (this.root) this.setState({ box: [this.root.offsetWidth, this.root.offsetHeight] }); }
+  /* a point of the window, in the root and in the drawing */
+  at(e) { var r = this.root.getBoundingClientRect(), s = r.width / (this.root.offsetWidth || 1) || 1, v = this.state.view, x = (e.clientX - r.left) / s, y = (e.clientY - r.top) / s; return { x: x, y: y, wx: (x - v.x) / v.k, wy: (y - v.y) / v.k }; }
+
+  /* ---- looking ---- */
+  fitView(doc, least) {
+    var b = bounds(doc), w = this.root ? this.root.offsetWidth : 1440, h = this.root ? this.root.offsetHeight : 900, k = Math.max(least || .3, Math.min(1.1, (w - 56) / (b[2] - b[0]), (h - 64 - 84) / (b[3] - b[1])));
+    return { k: k, x: Math.max(24, (w - (b[2] - b[0]) * k) / 2) - b[0] * k, y: 64 + Math.max(0, (h - 148 - (b[3] - b[1]) * k) / 2) - b[1] * k };
+  }
+  fit(move) { var v = this.fitView(this.state.doc, move ? 0 : .72); if (move) this.glide(null, v); else this.setState({ view: v }); }
+  zoom(f, x, y) { var v = this.state.view, k = Math.max(.25, Math.min(2, v.k * f)), b = this.state.box; if (x == null) { x = b[0] / 2; y = b[1] / 2; } this.touched = true; this.setState({ view: { k: k, x: x - (x - v.x) * k / v.k, y: y - (y - v.y) * k / v.k } }); }
+  wheel(e) {
+    if (e.target.closest && e.target.closest('.side,.menu')) return;
+    e.preventDefault(); this.touched = true; var p = this.at(e), u = e.deltaMode === 1 ? 16 : 1;
+    if (e.ctrlKey || e.metaKey) return this.zoom(Math.exp(-e.deltaY * u * .01), p.x, p.y);
+    var self = this; this.setState(function (s) { return { view: { k: s.view.k, x: s.view.x - (e.shiftKey && !e.deltaX ? e.deltaY : e.deltaX) * u, y: s.view.y - (e.shiftKey && !e.deltaX ? 0 : e.deltaY) * u } }; });
+  }
+  /* pieces and view travel to where they are going */
+  glide(from, view) {
+    var self = this, v0 = this.state.view, t0 = null, D = 380, done = function () { cancelAnimationFrame(self.raf); clearTimeout(self.glideT); self.setState(view ? { mid: null, view: view } : { mid: null }); };
+    cancelAnimationFrame(this.raf); clearTimeout(this.glideT);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches) return done();
+    if (from) this.setState({ mid: { from: from, t: 0 } });
+    var step = function (t) { if (t0 == null) t0 = t; var p = Math.min(1, (t - t0) / D), q = 1 - Math.pow(1 - p, 3); if (p >= 1) return done();
+      self.setState(Object.assign(from ? { mid: { from: from, t: q } } : {}, view ? { view: { k: v0.k + (view.k - v0.k) * q, x: v0.x + (view.x - v0.x) * q, y: v0.y + (view.y - v0.y) * q } } : {})); self.raf = requestAnimationFrame(step); };
+    this.raf = requestAnimationFrame(step); this.glideT = setTimeout(done, D + 220);
+  }
+  places(doc) { var m = {}; doc.forEach(function (n) { m[n.id] = [n.x, n.y]; }); return m; }
+  pick(id) {
+    var n = find(this.state.doc, id), v = this.state.view, w = this.state.box[0]; if (!n) return;
+    this.setState({ sel: id, selW: null, menu: null, panel: n.kind === 'rest' || isEnd(n) ? null : 'item', text: n.kind === 'src' ? n.url : '', err: '', word: '', nameDraft: null });
+    var right = (n.x + size(n)[0]) * v.k + v.x, left = n.x * v.k + v.x, top = n.y * v.k + v.y, h = this.state.box[1], lim = w > 760 && n.kind !== 'rest' && !isEnd(n) ? w - 362 : w - 20;
+    var dx = right > lim ? lim - right : left < 20 ? 20 - left : 0, dy = top < 60 ? 70 - top : top > h - 150 ? h - 190 - top : 0;
+    if (dx || dy) { this.touched = true; this.glide(null, { k: v.k, x: v.x + dx, y: v.y + dy }); }
+  }
+
+  /* ---- changing the plan ---- */
+  commit(fn, extra) {
+    var doc = copyOf(this.state.doc); if (this.state.edit) this.settle(doc, true); if (fn(doc) === false) return false;
+    this.setState(Object.assign({ edit: null, draft: '', doc: doc, past: this.state.past.concat([this.state.doc]).slice(-60), future: [] }, extra || {})); return true;
+  }
+  step(back) {
+    var s = this.state, from = back ? s.past : s.future; if (!from.length) return; var doc = from[from.length - 1], was = this.places(s.doc);
+    this.setState({ doc: doc, past: back ? s.past.slice(0, -1) : s.past.concat([s.doc]), future: back ? s.future.concat([s.doc]) : s.future.slice(0, -1), edit: null, sel: null, selW: null, hot: null, menu: null, wire: null, panel: null }); this.glide(was);
+  }
+  change(id, fn) { return this.commit(function (d) { var n = find(d, id); return n ? fn(n, d) : false; }); }
+  remove(id) {
+    var n = find(this.state.doc, id); if (!n || n.kind === 'rest' || isEnd(n)) return;
+    var doc = this.state.doc, rest = doc.filter(function (x) { return x.kind === 'rest'; })[0];
+    this.commit(function (d) {
+      if (rest.to === id) find(d, 'rest').to = 'direct';
+      for (var i = d.length - 1; i >= 0; i--) if (d[i].id === id) d.splice(i, 1);
+      d.forEach(function (x) { if (x.to === id) x.to = null; if (x.from) x.from = x.from.filter(function (f) { return f !== id; }); if (x.want && x.want.src.indexOf(id) >= 0) { x.want.src = x.want.src.filter(function (f) { return f !== id; }); if (!x.want.src.length) x.want.all = false; } });
+    }, { sel: null, panel: null, hot: null });
+  }
+  create(kind, name, x, y, link) {
+    var id, self = this; do { id = kind[0] + (++this.n); } while (find(this.state.doc, id));
+    this.commit(function (d) {
+      var n = { id: id, kind: kind, name: name || '', x: Math.round(x), y: Math.round(y) };
+      if (kind === 'set') { n.to = null; n.fill = []; } if (kind === 'pool') n.want = want(); if (kind === 'src') { n.url = ''; n.pack = null; }
+      if (kind === 'exit') { var u = {}; d.forEach(function (g) { if (g.hue) u[g.hue] = (u[g.hue] || 0) + 1; }); n.hue = HUES.slice().sort(function (a, b) { return (u[a] || 0) - (u[b] || 0); })[0]; n.from = []; n.mode = 1; }
+      if (kind === 'set') d.unshift(n); else d.push(n);
+      if (link) { if (link.dir === 'out') join(d, link.from, id, link.slot); else join(d, id, link.from); }
+    }, { edit: name ? null : id, draft: '', sel: null, panel: null, menu: null, wire: null });
+  }
+  settle(doc, keep) {
+    var id = this.state.edit, v = keep ? this.state.draft.trim() : '', n = find(doc, id); this.focusFor = null; if (!n) return;
+    n.name = v || n.name || KIND[n.kind] + ' ' + doc.filter(function (x) { return x.kind === n.kind; }).length;
+  }
+  finishName(keep) { if (!this.state.edit) return; var doc = copyOf(this.state.doc); this.settle(doc, keep); this.setState({ doc: doc, edit: null, draft: '' }); }
+
+  /* ---- the pointer ---- */
+  track(e, onMove, onEnd) {
+    var self = this, x = e.clientX, y = e.clientY, far = false; if (this.off) this.off();
+    var move = function (m) { if (!far && Math.abs(m.clientX - x) + Math.abs(m.clientY - y) < 5) return; if (!far) { far = true; self.held = true; } m.preventDefault(); onMove(m); };
+    var end = function (m) { self.off(); setTimeout(function () { self.held = false; }, 0); onEnd(m, far && m.type === 'pointerup', far); };
+    this.off = function () { window.removeEventListener('pointermove', move); window.removeEventListener('pointerup', end); window.removeEventListener('pointercancel', end); self.off = null; };
+    window.addEventListener('pointermove', move); window.addEventListener('pointerup', end); window.addEventListener('pointercancel', end);
+  }
+  clear() { this.setState({ sel: null, selW: null, menu: null, wire: null, panel: null }); }
+  focusRoot() { if (this.root && !this.state.edit) this.root.focus({ preventScroll: true }); }
+  bgDown(e) {
+    if (e.button === 2) return; if (this.state.wire && this.state.wire.armed) return this.landWire(e);
+    var self = this, v = this.state.view, x = e.clientX, y = e.clientY, s = this.root.getBoundingClientRect().width / this.root.offsetWidth; this.focusRoot();
+    this.track(e, function (m) { self.touched = true; self.setState({ act: 'moving', view: { k: v.k, x: v.x + (m.clientX - x) / s, y: v.y + (m.clientY - y) / s } }); }, function (m, ok, far) { self.setState({ act: '' }); if (!far) self.clear(); else if (self.state.menu) self.setState({ menu: null, wire: null }); });
+  }
+  nodeDown(id, e) {
+    if (e.button) return; e.stopPropagation(); if (this.state.wire && this.state.wire.armed) return this.landWire(e); this.focusRoot();
+    var self = this, doc0 = this.state.doc, n = find(doc0, id), a = this.at(e), past = this.state.past, moving = {};
+    moving[id] = true; if (n.kind === 'exit' || isEnd(n)) doc0.forEach(function (x) { if (isFrom(x) && x.to === id) moving[x.id] = true; });
+    this.track(e, function (m) { var b = self.at(m), dx = Math.round(b.wx - a.wx), dy = Math.round(b.wy - a.wy); self.setState({ act: 'moving', menu: null, wire: null, doc: doc0.map(function (x) { return moving[x.id] ? Object.assign({}, x, { x: x.x + dx, y: x.y + dy }) : x; }), past: past.concat([doc0]).slice(-60), future: [] }); },
+      function (m, ok, far) { self.setState({ act: '' }); if (!far) self.pick(id); });
+  }
+  pinDown(id, dir, slot, e) {
+    if (e.button) return; e.stopPropagation(); if (this.state.wire && this.state.wire.armed) return this.landWire(e); this.focusRoot();
+    var self = this, go = function (m, armed) { var p = self.at(m), w = { from: id, dir: dir, slot: slot, x: p.wx, y: p.wy, armed: armed }; w.over = self.under(p, w); self.setState({ wire: w, act: 'wiring', sel: null, selW: null, panel: null, menu: null }); };
+    this.track(e, function (m) { go(m, false); }, function (m, ok, far) {
+      if (ok) return self.landWire(m); if (far) return self.setState({ wire: null, act: '' });
+      go(m, true); self.held = true; self.follow = function (x) { if (self.state.wire && self.state.wire.armed) go(x, true); else { window.removeEventListener('pointermove', self.follow); self.follow = null; } }; window.addEventListener('pointermove', self.follow);
+    });
+  }
+  under(p, w) { var doc = this.state.doc; for (var i = doc.length - 1; i >= 0; i--) { var n = doc[i], s = size(n); if (p.wx > n.x - 22 && p.wx < n.x + s[0] + 14 && p.wy > n.y - 4 && p.wy < n.y + s[1] + 4 && (w.dir === 'out' ? can(doc, w.from, n.id) : can(doc, n.id, w.from))) return n.id; } return null; }
+  landWire(e) {
+    e.stopPropagation && e.stopPropagation();
+    var w = this.state.wire, p = this.at(e), o = this.under(p, w), doc = this.state.doc;
+    if (o) { this.setState({ wire: null, act: '' }); this.commit(function (d) { return w.dir === 'out' ? join(d, w.from, o, w.slot) : join(d, o, w.from); }); return; }
+    var hit = doc.some(function (n) { var s = size(n); return p.wx > n.x && p.wx < n.x + s[0] && p.wy > n.y && p.wy < n.y + s[1]; });
+    if (hit) return this.setState({ wire: null, act: '' });
+    this.setState({ act: '', wire: Object.assign({}, w, { x: p.wx, y: p.wy, armed: false, over: null, parked: true }) }); this.openMenu(p, w);
+  }
+  openMenu(p, link) { this.menuOn = false; this.setState({ menu: { x: Math.max(8, Math.min(p.x, this.state.box[0] - 260)), y: p.y + 10, wx: p.wx, wy: p.wy, link: link, q: '' }, sel: null, selW: null, panel: null }); }
+  pieceDown(kind, e) {
+    if (e.button) return; var self = this;
+    this.track(e, function (m) { self.setState({ piece: { kind: kind, p: self.at(m) } }); }, function (m, ok) { self.setState({ piece: null }); if (!ok) return; var t = document.elementFromPoint(m.clientX, m.clientY); if (t && t.closest('.dock')) return; var p = self.at(m); self.create(kind, '', p.wx - 60, p.wy - 18); });
+  }
+  center(kind) { var v = this.state.view, b = this.state.box, x = (b[0] / 2 - v.x) / v.k - 90, y = (b[1] - 190 - v.y) / v.k, doc = this.state.doc, t = 0; while (t++ < 30 && doc.some(function (n) { return Math.abs(n.x - x) < 190 && Math.abs(n.y - y) < 44; })) y += 46 ; this.create(kind, '', x, y); }
+  keys(e) {
+    if (e.key === 'Escape') { if (this.state.edit) return; return this.setState({ wire: null, act: '', menu: null, selW: null, sel: null, panel: null }); }
+    if (/INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if ((e.key === 'Delete' || e.key === 'Backspace') && (this.state.sel || this.state.selW)) { e.preventDefault(); if (this.state.selW) { var w = this.state.selW.split('>'); this.setState({ selW: null }); this.commit(function (d) { return part(d, w[0], w[1]); }); } else this.remove(this.state.sel); }
+    if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); this.step(!e.shiftKey); }
+  }
+
+  renderVals() {
+    var self = this, s = this.state, doc = s.doc, v = s.view;
+    var shown = s.mid ? doc.map(function (n) { var f = s.mid.from[n.id]; return f ? Object.assign({}, n, { x: f[0] + (n.x - f[0]) * s.mid.t, y: f[1] + (n.y - f[1]) * s.mid.t }) : n; }) : doc;
+    var map = {}, mem = {}; shown.forEach(function (n) { map[n.id] = n; }); doc.forEach(function (n) { mem[n.id] = isFrom(n) || isEnd(n) ? 0 : members(doc, n.id).length; });
+    var alive = function (id) { var n = map[id]; return !!n && (isEnd(n) || mem[id] > 0); }, hueOf = function (n) { return isFrom(n) ? (n.to ? map[n.to].hue : 'gray') : n.hue || 'gray'; };
+
+    /* the path through what is picked */
+    var path = null, w0 = s.wire;
+    if (s.sel && map[s.sel]) { path = {}; var down = function (id) { if (path['d' + id]) return; path['d' + id] = path[id] = true; nexts(map[id]).forEach(down); }; var up = function (id) { if (path['u' + id]) return; path['u' + id] = path[id] = true; doc.forEach(function (n) { if (nexts(n).indexOf(id) >= 0) up(n.id); }); }; down(s.sel); up(s.sel); }
+
+    var wires = [];
+    shown.forEach(function (a) { nexts(a).forEach(function (bid) {
+      var b = map[bid], k = a.id + '>' + bid; if (!b || (w0 && w0.dir === 'out' && w0.from === a.id && (w0.slot === bid || isFrom(a)))) return;
+      var p = pinOut(a, bid), q = pinIn(b), on = path ? path[a.id] && path[bid] && ((path['d' + a.id] && path['d' + bid]) || (path['u' + a.id] && path['u' + bid])) : false, hot = s.hot === a.id || s.hot === bid || s.selW === k;
+      wires.push({ k: k, hue: hueOf(a), d: curve(p, q), mx: (p[0] + q[0]) / 2, my: (p[1] + q[1]) / 2, cls: (alive(bid) ? '' : 'soon') + (path && !on ? ' dim' : '') + (on || hot ? ' lit' : ''), run: (on || s.selW === k) && alive(bid), down: function (e) { if (e.button) return; e.stopPropagation(); if (self.state.wire && self.state.wire.armed) return self.landWire(e); self.focusRoot(); self.setState({ selW: k, sel: null, panel: null, menu: null }); } });
+    }); });
+    var temp = '';
+    if (w0 && map[w0.from]) { var me = map[w0.from], ov = w0.over && map[w0.over]; temp = w0.dir === 'out' ? curve(pinOut(me, w0.slot), ov ? pinIn(ov) : [w0.x, w0.y]) : curve(ov ? pinOut(ov) : [w0.x, w0.y], pinIn(me)); }
+    var cutW = s.selW && wires.filter(function (w) { return w.k === s.selW; })[0], cutOk = cutW && cutW.k.indexOf('rest>') !== 0;
+
+    var nodes = shown.map(function (n) {
+      var sz = size(n), full = n.kind === 'rest' || isEnd(n) || (n.kind === 'set' ? n.fill.length > 0 : mem[n.id] > 0), pins = [];
+      var pin = function (x, y, dir, slot, on, label) { pins.push({ x: x - 1.5, y: y - 1.5, cls: on ? 'on' : '', label: n.name + ' ' + label, down: function (e) { self.pinDown(n.id, dir, slot, e); }, key: function (e) { if (e.detail) return; var l = { from: n.id, dir: dir, slot: slot }, r = e.currentTarget.getBoundingClientRect(), p = self.at({ clientX: r.left + 15, clientY: r.top + 13 }); self.setState({ wire: Object.assign({ x: p.wx + (dir === 'out' ? 50 : -50), y: p.wy + 30, parked: true }, l) }); self.openMenu(p, l); } }); };
+      var used = doc.some(function (x) { return nexts(x).indexOf(n.id) >= 0; });
+      if (!isFrom(n)) pin(0, HEAD / 2, 'in', null, used, '接进来');
+      if (isFrom(n)) pin(sz[0], HEAD / 2, 'out', n.to, !!n.to, '接到');
+      if (n.kind === 'pool') pin(sz[0], HEAD + 4 + ROW * 1.5, 'out', null, n.want.src.length > 0, '接到来源');
+      if (n.kind === 'exit') { n.from.forEach(function (f, i) { pin(sz[0], HEAD + 4 + ROW * (i + .5), 'out', f, true, '接到 ' + map[f].name); }); pin(sz[0], HEAD + 4 + ROW * (n.from.length + .5), 'out', null, false, '再接一个'); }
+      var ok = w0 && !w0.parked && (w0.dir === 'out' ? can(doc, w0.from, n.id) : can(doc, n.id, w0.from));
+      return { id: n.id, kind: n.kind, hue: hueOf(n), x: n.x, y: n.y, w: sz[0], h: sz[1], name: n.name, editing: s.edit === n.id, still: s.edit !== n.id,
+        cls: (full ? 'full' : '') + (isFrom(n) || isEnd(n) ? ' one' : '') + (s.sel === n.id ? ' sel' : '') + (path && !path[n.id] ? ' dim' : '') + (w0 && !w0.parked ? (w0.over === n.id ? ' over' : ok ? ' can' : n.id !== w0.from ? ' dim' : '') : ''),
+        count: isFrom(n) || isEnd(n) ? '' : String(mem[n.id]), isGroup: n.kind === 'exit', isPool: n.kind === 'pool', isSrc: n.kind === 'src',
+        mode: n.kind === 'exit' && n.from.length ? MODES[n.mode] : '', refs: n.kind === 'exit' ? n.from.map(function (f) { return { name: map[f].name, cls: '' }; }).concat([{ name: n.from.length ? '' : '要什么节点', cls: 'q' }]) : [],
+        want: n.kind === 'pool' ? wantText(n.want) : n.kind === 'src' ? (n.url ? n.url.replace(/^https?:\/\//, '').split(/[/?]/)[0] : '还没贴链接') : '', srcText: n.kind === 'pool' ? (n.want.src.length ? '来源' : '全部来源') : '',
+        pins: pins, down: function (e) { self.nodeDown(n.id, e); }, enter: function () { if (!self.held && !self.state.wire) self.setState({ hot: n.id }); }, key: function (e) { if (!e.detail) self.pick(n.id); }, dbl: function (e) { e.stopPropagation(); if (n.kind !== 'rest' && !isEnd(n)) self.setState({ edit: n.id, draft: n.name, panel: null }); } };
+    });
+
+    /* the little menu: everything the loose end could go to, and what could be made for it */
+    var menu = { input: {}, items: [] };
+    if (s.menu) {
+      var m = s.menu, l = m.link, q = m.q.trim(), items = [], from = l && find(doc, l.from);
+      var shut = { menu: null, wire: null };
+      if (l) doc.forEach(function (n) { if ((l.dir === 'out' ? can(doc, l.from, n.id) && nexts(from).indexOf(n.id) < 0 : can(doc, n.id, l.from) && nexts(n).indexOf(l.from) < 0) && (!q || n.name.toLowerCase().indexOf(q.toLowerCase()) >= 0)) items.push({ name: n.name, hue: hueOf(n), cls: '', go: function () { self.setState(shut); self.commit(function (d) { return l.dir === 'out' ? join(d, l.from, n.id, l.slot) : join(d, n.id, l.from); }); } }); });
+      var kinds = !l ? ['set', 'exit', 'pool', 'src'] : l.dir === 'out' ? (isFrom(from) ? ['exit'] : from.kind === 'exit' ? ['pool', 'exit'] : ['src']) : from.kind === 'exit' || isEnd(from) ? ['set', 'exit'] : from.kind === 'pool' ? ['exit'] : ['pool'];
+      var made = kinds.map(function (k) { return { name: '新' + KIND[k] + (q ? '「' + q + '」' : ''), hue: 'gray', cls: 'new', go: function () { var wd = size({ kind: k, from: [] })[0]; self.create(k, q, l && l.dir === 'in' ? m.wx - wd : m.wx, m.wy - HEAD / 2, l); } }; });
+      items = q && items.length ? items.concat(made) : made.concat(items);
+      if (l && l.slot && from.kind !== 'rest') items.push({ name: '断开', hue: 'red', cls: '', go: function () { self.setState(shut); self.commit(function (d) { return part(d, l.from, l.slot); }); } });
+      if (items[0]) items[0].cls += ' first';
+      menu = { x: m.x, y: Math.max(8, Math.min(m.y, s.box[1] - 16 - Math.min(340, 58 + items.length * 34))), items: items, input: { value: m.q, onChange: function (e) { self.setState({ menu: Object.assign({}, m, { q: e.target.value }) }); }, onKeyDown: function (e) { if (e.nativeEvent && e.nativeEvent.isComposing) return; if (e.key === 'Enter' && items[0]) { e.preventDefault(); items[0].go(); } } } };
+    }
+
+    /* map */
+    var b = bounds(doc), vp = [-v.x / v.k, -v.y / v.k, s.box[0] / v.k, s.box[1] / v.k], m0 = [Math.min(b[0], vp[0]) - 40, Math.min(b[1], vp[1]) - 40], m1 = [Math.max(b[2], vp[0] + vp[2]) + 40, Math.max(b[3], vp[1] + vp[3]) + 40];
+    var mv = { box: [m0[0], m0[1], m1[0] - m0[0], m1[1] - m0[1]].map(Math.round).join(' '), vx: vp[0], vy: vp[1], vw: vp[2], vh: vp[3], nodes: shown.map(function (n) { var z = size(n); return { x: n.x, y: n.y, w: z[0], h: z[1], hue: hueOf(n) }; }),
+      down: function (e) { e.stopPropagation(); var r = e.currentTarget.getBoundingClientRect(), W = m1[0] - m0[0], H = m1[1] - m0[1], k = Math.min(r.width / W, r.height / H), go = function (x) { var wx = m0[0] + W / 2 + (x.clientX - r.left - r.width / 2) / k, wy = m0[1] + H / 2 + (x.clientY - r.top - r.height / 2) / k; self.touched = true; self.setState({ view: { k: v.k, x: s.box[0] / 2 - wx * v.k, y: s.box[1] / 2 - wy * v.k } }); }; go(e); self.track(e, go, function () {}); } };
+
+    var dk = s.piece;
+    return {
+      rootRef: this.rootRef, focusRef: this.focusRef, theme: s.theme, themeIcon: s.theme === 'dark' ? 'sun' : 'moon', themeLabel: s.theme === 'dark' ? '换成亮色' : '换成暗色', flipTheme: function () { self.setState({ theme: s.theme === 'dark' ? 'light' : 'dark' }); },
+      stageCls: s.act || (w0 && !w0.parked ? 'wiring' : ''), g1: 24 * v.k + 'px', g5: 120 * v.k + 'px', gp: v.x + 'px ' + v.y + 'px', tf: 'translate(' + v.x + 'px,' + v.y + 'px) scale(' + v.k + ')',
+      bgDown: function (e) { self.bgDown(e); }, bgDouble: function (e) { self.setState({ wire: null }); self.openMenu(self.at(e), null); }, bgMenu: function (e) { e.preventDefault(); self.setState({ wire: null, act: '' }); self.openMenu(self.at(e), null); }, keys: function (e) { self.keys(e); }, stop: function (e) { e.stopPropagation(); },
+      wires: wires, hasTemp: !!temp, temp: temp, nodes: nodes, leave: function () { if (self.state.hot) self.setState({ hot: null }); },
+      hasCut: !!cutOk, cut: cutOk ? { x: cutW.mx, y: cutW.my, go: function () { var w = cutW.k.split('>'); self.setState({ selW: null }); self.commit(function (d) { return part(d, w[0], w[1]); }); } } : {},
+      draft: s.draft, draftChange: function (e) { self.setState({ draft: e.target.value }); }, draftDone: function () { self.finishName(true); }, draftKey: function (e) { if (e.nativeEvent && e.nativeEvent.isComposing) return; if (e.key === 'Enter') e.target.blur(); else if (e.key === 'Escape') { e.stopPropagation(); self.finishName(false); } },
+      undo: function () { self.step(true); }, redo: function () { self.step(false); }, noUndo: !s.past.length, noRedo: !s.future.length,
+      blank: function () { var d = blankDoc(); self.commit(function (x) { x.length = 0; d.forEach(function (n) { x.push(n); }); }, { sel: null, selW: null, panel: null, menu: null, wire: null, hot: null }); self.glide(null, self.fitView(d)); },
+      tidy: function () { var was = self.places(s.doc), d = tidy(copyOf(s.doc)); self.commit(function (x) { tidy(x); }, { menu: null, wire: null }); self.touched = false; self.glide(was, self.fitView(d)); },
+      fitAll: function () { self.touched = false; self.fit(true); }, zoomIn: function () { self.zoom(1.2); }, zoomOut: function () { self.zoom(1 / 1.2); }, zoomText: Math.round(v.k * 100) + '%', map: mv,
+      pieces: ['set', 'exit', 'pool', 'src'].map(function (k) { return { name: KIND[k], down: function (e) { self.pieceDown(k, e); }, key: function () { if (!self.held) self.center(k); } }; }),
+      hasGhost: !!dk, ghostName: dk ? KIND[dk.kind] : '', ghostTf: dk ? 'translate(' + (dk.p.x - 50) + 'px,' + (dk.p.y - 19) + 'px)' : '',
+      hasMenu: !!s.menu, menu: menu, openOrder: function () { self.setState({ panel: 'order', sel: null, selW: null, menu: null, wire: null }); }, openExport: function () { self.setState({ panel: 'export', sel: null, selW: null, menu: null, wire: null, copied: false }); },
+      closeSide: function () { self.setState({ panel: null, sel: null }); }, hasSide: !!s.panel && (s.panel !== 'item' || !!map[s.sel]), side: this.side(doc, map, mem, hueOf), err: s.err
+    };
+  }
+
+  /* ---- what is open on the right ---- */
+  side(doc, map, mem, hueOf) {
+    var self = this, s = this.state, n = s.panel === 'item' && map[s.sel];
+    var opt = function (name, on, pick, hue) { return { name: name, on: on ? 'true' : 'false', cls: on ? 'on' : '', pick: pick, hue: hue || 'gray' }; };
+    var o = { title: '', name: {}, add: {}, word: {}, url: {}, seg: {}, to: [], fill: [], up: [], modes: [], refs: [], regions: [], words: [], srcs: [], nodes: [], order: [], bad: [], hollow: [] };
+    if (n) {
+      o.title = KIND[n.kind]; o.hasName = o.canRemove = true; o.name = this.nameField(n); o.remove = function () { self.remove(n.id); };
+      var got = isFrom(n) ? [] : members(doc, n.id); o.hasNodes = !isFrom(n); o.nTitle = got.length ? '现在有 ' + got.length + ' 个节点' : '还没有节点'; o.nodes = got.map(function (x) { return x.name; });
+    }
+    if (n && n.kind === 'set') {
+      var put = function (f) { self.change(n.id, function (x) { if (x.fill.some(function (y) { return y.v === f.v; })) return false; x.fill.push(f); }); };
+      var go = function () { var t = self.state.text.trim(); if (!t) return; if (/^https?:\/\/[^\s/]+\.[^\s]+$/i.test(t)) put({ t: 'url', v: t }); else if (/^([a-z0-9_-]+\.)+[a-z][a-z0-9-]+$/i.test(t)) put({ t: 'domain', v: t.toLowerCase() }); else return self.setState({ err: '填一个域名，或者 http 开头的地址' }); self.setState({ text: '', err: '' }); };
+      o.isSet = o.hasTo = true; o.addGo = go;
+      o.to = doc.filter(function (g) { return g.kind === 'exit' || isEnd(g); }).map(function (g) { var on = n.to === g.id; return opt(g.name, on, function () { self.change(n.id, function (x) { x.to = on ? null : g.id; }); }, g.hue); });
+      o.fill = n.fill.map(function (f, i) { return { v: f.v, mono: f.t === 'up' ? '' : 'mono', n: f.n ? f.n + ' 条' : '', rmLabel: '拿掉 ' + f.v, remove: function () { self.change(n.id, function (x) { x.fill.splice(i, 1); }); } }; });
+      o.add = { value: s.text, onChange: function (e) { self.setState({ text: e.target.value, err: '' }); }, onKeyDown: function (e) { if (e.key === 'Enter') go(); } };
+      doc.forEach(function (x) { if (x.kind === 'src' && x.pack != null) PACKS[x.pack].up.forEach(function (u) { var nm = x.name + ' 的' + (/^[A-Za-z]/.test(u[0]) ? ' ' : '') + u[0]; if (!n.fill.some(function (f) { return f.v === nm; })) o.up.push({ name: nm, pick: function () { put({ t: 'up', v: nm, n: u[1] }); } }); }); });
+    }
+    if (n && n.kind === 'exit') {
+      o.isGroup = true; o.canRemove = n.id !== map.rest.to || doc.some(function (x) { return x.kind === 'direct'; });
+      o.modes = MODES.map(function (m, i) { return opt(m, n.mode === i, function () { self.change(n.id, function (x) { x.mode = i; }); }); });
+      o.refs = doc.filter(function (g) { return n.from.indexOf(g.id) >= 0 || can(doc, n.id, g.id); }).map(function (g) { var on = n.from.indexOf(g.id) >= 0; return opt(g.name, on, function () { self.commit(function (d) { return on ? part(d, n.id, g.id) : join(d, n.id, g.id); }); }); });
+    }
+    if (n && n.kind === 'pool') {
+      var flip = function (key, val) { return function () { self.change(n.id, function (x) { var l = x.want[key], i = l.indexOf(val); if (i < 0) l.push(val); else l.splice(i, 1); if (key === 'region') x.want.all = false; }); }; };
+      var word = function (key) { return function () { var t = self.state.word.trim(); if (!t) return; self.setState({ word: '' }); self.change(n.id, function (x) { if (x.want[key].indexOf(t) >= 0) return false; x.want[key].push(t); }); }; };
+      o.isPool = true; o.regions = [opt('不限', says(n.want) && !n.want.region.length, function () { self.change(n.id, function (x) { x.want.all = !x.want.all || x.want.region.length > 0; x.want.region = []; }); })].concat(REGIONS.map(function (r) { return opt(r, n.want.region.indexOf(r) >= 0, flip('region', r)); }));
+      o.words = n.want.has.map(function (w) { return { name: '有 ' + w, rmLabel: '拿掉 ' + w, remove: flip('has', w) }; }).concat(n.want.not.map(function (w) { return { name: '不要 ' + w, rmLabel: '拿掉 ' + w, remove: flip('not', w) }; }));
+      o.word = { value: s.word, onChange: function (e) { self.setState({ word: e.target.value }); } }; o.addHas = word('has'); o.addNot = word('not');
+      o.srcs = [opt('全部', !n.want.src.length, function () { self.change(n.id, function (x) { if (!x.want.src.length) return false; x.want.src = []; }); })].concat(doc.filter(function (x) { return x.kind === 'src'; }).map(function (x) { return opt(x.name, n.want.src.indexOf(x.id) >= 0, flip('src', x.id)); }));
+    }
+    if (n && n.kind === 'src') {
+      var paste = function () { var t = self.state.text.trim(); if (!/^https?:\/\/[^\s/]+/i.test(t)) return self.setState({ err: '要 http 开头的链接' }); self.setState({ err: '' }); self.change(n.id, function (x, d) { if (x.url === t && x.pack != null) return false; x.url = t; if (x.pack == null) { var used = d.map(function (y) { return y.pack; }); x.pack = used.indexOf(0) < 0 ? 0 : 1; } }); };
+      o.isSrc = true; o.url = { value: s.text, mono: true, onChange: function (e) { self.setState({ text: e.target.value, err: '' }); }, onKeyDown: function (e) { if (e.key === 'Enter') paste(); } }; o.urlGo = paste;
+    }
+    if (s.panel === 'order') {
+      var sets = doc.filter(function (x) { return x.kind === 'set'; }), shift = function (i, by) { return function () { self.commit(function (d) { var l = d.filter(function (x) { return x.kind === 'set'; }), a = d.indexOf(l[i]), b = d.indexOf(l[i + by]); if (a < 0 || b < 0) return false; d[a] = l[i + by]; d[b] = l[i]; }); }; };
+      o.title = '先后顺序'; o.isOrder = true;
+      o.order = sets.map(function (x, i) { var hit = ''; x.fill.some(function (f) { return f.t === 'domain' && sets.some(function (y, j) { return j < i && y.to !== x.to && y.fill.some(function (z) { if (z.t === 'domain' && domainHit(z.v, f.v)) { hit = f.v + ' 先走了「' + y.name + '」'; return true; } return false; }); }); });
+        return { i: i + 1, name: x.name, to: x.to ? '→ ' + map[x.to].name : '未定', hue: hueOf(x), dupe: hit, hasDupe: !!hit, first: i === 0, last: i === sets.length - 1, upLabel: x.name + ' 提前', downLabel: x.name + ' 靠后', up: shift(i, -1), dn: shift(i, 1) }; });
+    }
+    if (s.panel === 'export') {
+      var url = SERVER + 'config?client=' + s.client + '&p=' + payload(doc), open = function (x) { return { name: x.name, go: function () { self.pick(x.id); } }; };
+      o.title = '导出'; o.isExport = true; o.link = url.length > 230 ? url.slice(0, 230) + '…' : url; o.seg = { items: CLIENTS, value: s.client, onChange: function (c) { self.setState({ client: c, copied: false }); }, 'aria-label': '客户端' };
+      o.copyIcon = s.copied ? 'check' : 'copy'; o.copyText = s.copied ? '已复制' : '复制链接';
+      o.copy = function () { var ok = function () { self.setState({ copied: true }); clearTimeout(self.copyT); self.copyT = setTimeout(function () { self.setState({ copied: false }); }, 1600); }, t = document.createElement('textarea'), done = false; t.value = url; t.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(t); t.select(); try { done = document.execCommand('copy'); } catch (e) {} t.remove(); if (done) ok(); else if (navigator.clipboard) navigator.clipboard.writeText(url).then(ok, function () {}); };
+      o.bad = doc.filter(function (g) { return g.kind === 'exit' && !mem[g.id] && !g.from.some(function (f) { return isEnd(map[f]); }) && doc.some(function (x) { return isFrom(x) && x.to === g.id; }); }).map(open); o.hollow = doc.filter(function (x) { return x.kind === 'set' && !x.fill.length; }).map(open); o.hasBad = o.bad.length > 0; o.hasHollow = o.hollow.length > 0;
+    }
+    return o;
+  }
+  nameField(x) {
+    var self = this, id = x.id, d = this.state.nameDraft, v = d && d.id === id ? d.v : x.name;
+    return { value: v, onChange: function (e) { self.setState({ nameDraft: { id: id, v: e.target.value } }); }, onKeyDown: function (e) { if (e.key === 'Enter' && !(e.nativeEvent && e.nativeEvent.isComposing)) e.target.blur(); },
+      onBlur: function () { var n = self.state.nameDraft; self.setState({ nameDraft: null }); if (n && n.id === id && n.v.trim() && n.v.trim() !== x.name) self.change(id, function (y) { y.name = n.v.trim(); }); } };
+  }
+}
+</script>
+</body>
+</html>

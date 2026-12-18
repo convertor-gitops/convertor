@@ -741,14 +741,14 @@ fn mapping_and_ruleset_expansion_preserve_order_and_options() {
 }
 
 #[test]
-fn documented_plan_is_valid_and_executable() {
-    let plan: Plan = serde_json::from_str(include_str!("../../../docs/plan-example.json")).unwrap();
+fn inline_plan_fixture_is_valid_and_executable() {
+    let plan: Plan = serde_json::from_str(include_str!("../test-assets/plan-v1.json")).unwrap();
     let sources = plan
         .sources
         .iter()
         .map(|source| {
             let SourceInput::Inline { content } = &source.input else {
-                panic!("example must run offline")
+                panic!("fixture must run offline")
             };
             EvaluationSource {
                 source_id: source.id,

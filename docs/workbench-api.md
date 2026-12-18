@@ -1,5 +1,7 @@
 # 编排工作台 API
 
+> 本文记录已接入 `convertor::core::plan` 的工作台接口。前端新编辑器的字段和示例见 [Plan 契约](plan.md)。现有接口尚未接入 `convertor-model`，不能直接用新示例发起请求。
+
 Convd 不保存用户状态。前端用 SourceProfile 固定当前编辑会话的输入，用 Plan URL 保存可跨设备恢复的编排定义。
 
 ## 操作顺序

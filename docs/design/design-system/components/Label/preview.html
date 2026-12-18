@@ -1,0 +1,22 @@
+<!-- @dsCard group="展示" height=250 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Label — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function row(cap, kids) { return h('div', { className: 'cv-preview__row' }, kids.concat([h('span', { className: 'cv-preview__cap' }, cap)])); }
+function App() {
+  var nop = function () {};
+  return h(F, null,
+    row('solid · 引用（可点）：粉彩柔化 + 同色边 + ink-soft 字；dashed 表示系统生成的', [h(C.Label, { hue: 'violet', onClick: nop }, '家宽'), h(C.Label, { hue: 'blue', onClick: nop }, '流媒体'), h(C.Label, { hue: 'teal', onClick: nop }, '自建'), h(C.Label, { hue: 'peach', onClick: nop }, '游戏'), h(C.Label, { hue: 'amber', onClick: nop }, '备用'), h(C.Label, { hue: 'green', onClick: nop }, '总入口'), h(C.Label, { hue: 'green', dashed: true, onClick: nop }, '香港'), h(C.Label, { hue: 'violet', soft: true }, 'soft 弱化款')]),
+    row('outline · 事实（协议）：描边款，等宽大写', [['SS', 'green'], ['TROJAN', 'peach'], ['VMESS', 'violet'], ['HYSTERIA2', 'teal'], ['SNELL', 'amber'], ['WIREGUARD', 'blue'], ['HTTP', 'gray']].map(function (x) { return h(C.Label, { key: x[0], tier: 'outline', hue: x[1] }, x[0]); })),
+    row('status · 状态：弱化款；tall 带图标的两种；text 是没框的进行中', [h(C.Label, { tier: 'status', hue: 'green', tall: true, icon: 'checkCircle' }, '一切正常'), h(C.Label, { tier: 'status', hue: 'red', tall: true, icon: 'ban' }, '拉取会失败'), h(C.Label, { tier: 'status', hue: 'amber' }, '未进组'), h(C.Label, { tier: 'status', hue: 'red' }, '撞名'), h(C.Label, { tier: 'status', hue: 'red', tip: '香港 01、美国 08' }, '撞名 2'), h(C.Label, { tier: 'text', icon: 'spin' }, '更新中')]),
+    row('neutral · 中性：skip / 内置值 / 可点的引用', [h(C.Label, { tier: 'neutral' }, '未输出'), h(C.Label, { tier: 'neutral', mono: true }, 'DIRECT'), h(C.Label, { tier: 'neutral', onClick: nop }, '排除 1'), h(C.Label, { tier: 'neutral', strike: true }, '新加坡 - 测试')]));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

@@ -1,0 +1,16 @@
+<!-- @dsCard group="展示" height=300 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>QrCode — preview</title></head>
+<body class="cv-root cv-preview">
+<div class="cv-root cv-preview"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function App() {
+  var v = React.useState('https://example.com/subscription?token=demo');
+  return h(F, null, h(C.QrCode, { value: v[0], size: 200, 'aria-label': '示例链接的二维码' }), h(C.QrCode, { value: v[0], size: 200, level: 'H', 'aria-label': '同一个链接，纠错 H' }), h('div', { style: { display: 'flex', flexDirection: 'column', gap: 8, minWidth: 220 } }, h(C.Input, { 'aria-label': '内容', value: v[0], onChange: function (e) { v[1](e.target.value); } }), h('span', { className: 'cv-preview__cap' }, '左 M（15%）、右 H（30%）：纠错越高模块越多。永远黑模块白底，不随主题；一段放不下时是个空框')));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "proxies": [
+    {"item":{"name":"入口", "protocol":{"kind":"socks5", "endpoint":{"server":"192.0.2.10", "port":1080}}}},
+    {"item":{"name":"香港 01", "relay":{"named":"入口"}, "protocol":{
+      "kind":"trojan", "endpoint":{"server":"2001:db8::1", "port":443}, "password":"example-only"
+    }}}
+  ],
+  "proxy_providers": [],
+  "proxy_groups": [
+    {"item":{"name":"媒体", "strategy":"url-test", "members":[{"named":"香港 01"}],
+     "options":{"url":"https://probe.example/check","interval":300}}},
+    {"item":{"name":"常用", "strategy":"select", "members":[{"named":"媒体"},{"named":"入口"},{"builtin":"DIRECT"}]}}
+  ],
+  "policy_providers": [],
+  "rule_providers": [],
+  "rules": [
+    {"item":{"condition":{"ip_cidr":"192.0.2.0/24"}, "target":{"builtin":"DIRECT"}, "options":["no-resolve"]}},
+    {"item":{"condition":{"domain_suffix":"video.example"}, "target":{"named":"媒体"}}},
+    {"item":{"condition":"match_all", "target":{"named":"常用"}}}
+  ]
+}

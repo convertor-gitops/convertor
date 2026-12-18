@@ -1,76 +1,104 @@
 {
-  "version": 1,
-  "client": "surge",
   "sources": [
     {
-      "id": 1,
-      "name": "source-a",
-      "input": {
-        "kind": "inline",
-        "content": "[General]\nloglevel=notify\n[Proxy]\n香港 01=trojan,hk.example.com,443,password=example\n美国 07=trojan,us.example.com,443,password=example\n[Proxy Group]\n[Rule]\nFINAL,DIRECT\n"
+      "id": 7,
+      "name": "机场 A",
+      "links": {
+        "surge": { "url": "https://sub.a.example/surge" },
+        "shadowrocket": { "url": "https://sub.a.example/sr" },
+        "mihomo": { "url": "https://sub.a.example/meta", "query": [["group", "1"], ["group", "2"]] }
       },
-      "annotations": [],
-      "node_filter": null
+      "prefix": "A-",
+      "exclude": { "op": "atom", "args": { "field": "name", "test": { "op": "contains", "value": "到期" } } }
     },
     {
       "id": 2,
-      "name": "source-b",
-      "input": {
-        "kind": "inline",
-        "content": "[General]\n[Proxy]\n美国 01=trojan,us.example.org,443,password=example\n加拿大 01=trojan,ca.example.org,443,password=example\n[Proxy Group]\n[Rule]\nFINAL,DIRECT\n"
+      "name": "机场 B",
+      "links": {
+        "surge": { "url": "https://sub.b.example/surge" },
+        "shadowrocket": { "url": "https://sub.b.example/sr" },
+        "mihomo": { "url": "https://sub.b.example/meta" }
       },
-      "annotations": [],
-      "node_filter": null
+      "prefix": "B-"
     }
   ],
-  "grouping_policies": [
+  "custom_proxies": [
+    { "name": "自建入口", "protocol": { "kind": "socks5", "endpoint": { "server": "192.0.2.10", "port": 1080 } } }
+  ],
+  "tags": [
     {
-      "id": 1,
-      "group_by": [
-        {
-          "kind": "region"
-        },
-        {
-          "kind": "source"
-        }
-      ],
-      "strategy": {
-        "kind": "select"
-      }
+      "id": 9,
+      "name": "家宽",
+      "selector": { "op": "atom", "args": { "field": "name", "test": { "op": "contains", "value": "家宽" } } }
+    }
+  ],
+  "automatic_groupings": [
+    {
+      "id": 11,
+      "scope": { "op": "not", "args": { "op": "atom", "args": { "node": { "field": "is_custom" } } } },
+      "levels": [
+        { "dimension": "region", "strategy": { "kind": "select" } },
+        { "dimension": "source", "strategy": { "kind": "url_test", "url": "https://probe.example/test", "interval": 300, "tolerance": 50 } }
+      ]
     }
   ],
   "groups": [
     {
-      "id": 1,
-      "name": "all",
-      "strategy": {
-        "kind": "select"
-      },
-      "member_selectors": [
-        {
-          "kind": "base_groups",
-          "value": {
-            "policy": 1,
-            "scope": "Roots",
-            "predicate": {
-              "op": "all",
-              "args": []
-            }
-          }
-        }
-      ],
-      "on_empty": "Error"
+      "id": 21,
+      "name": "A-美国",
+      "strategy": { "kind": "select" },
+      "members": [
+        { "select": { "proxies": { "op": "all", "args": [
+          { "op": "atom", "args": { "node": { "field": "source", "test": 7 } } },
+          { "op": "atom", "args": { "node": { "field": "region", "test": "US" } } }
+        ] } } }
+      ]
+    },
+    {
+      "id": 22,
+      "name": "B-美国",
+      "strategy": { "kind": "select" },
+      "members": [
+        { "select": { "proxies": { "op": "all", "args": [
+          { "op": "atom", "args": { "node": { "field": "source", "test": 2 } } },
+          { "op": "atom", "args": { "node": { "field": "region", "test": "US" } } }
+        ] } } }
+      ]
+    },
+    {
+      "id": 23,
+      "name": "常用",
+      "strategy": { "kind": "select" },
+      "members": [
+        { "policy": { "builtin": "DIRECT" } },
+        { "policy": { "named": "自建入口" } },
+        { "policy": { "named": "A-美国" } },
+        { "select": { "flatten": "B-美国" } },
+        { "select": { "proxies": { "op": "atom", "args": { "has_tag": 9 } } } },
+        { "select": { "top_level_groups": 11 } }
+      ]
     }
   ],
-  "rules": [],
-  "output": {
-    "roots": [
-      1
-    ],
-    "extra_nodes": [],
-    "fallback": {
-      "Group": 1
-    },
-    "settings_source": 1
+  "automatic_rule_sets": [
+    { "id": 30, "scope": "all", "grouping": "per_source", "exclude": ["subscription_host"] },
+    { "id": 31, "scope": { "only": [2, 7] }, "grouping": "merged", "exclude": ["subscription_host"] }
+  ],
+  "rules": {
+    "members": [
+      { "rule": { "condition": { "domain_suffix": "manual.example" }, "target": { "named": "常用" } } },
+      { "select": { "selector": { "rule": { "source": 7, "matcher": "subscription_host" } } } },
+      { "select": {
+        "selector": { "rule_set": { "one": { "from": 30, "key": { "source": 7, "policy": { "named": "美国" } } } } },
+        "override_target": { "named": "A-美国" }
+      } },
+      { "select": {
+        "selector": { "flatten": { "one": { "from": 30, "key": { "source": 2, "policy": { "named": "美国" } } } } },
+        "override_target": { "named": "B-美国" }
+      } },
+      { "select": {
+        "selector": { "rule_set": { "one": { "from": 31, "key": { "policy": { "builtin": "DIRECT" }, "options": ["no-resolve"] } } } }
+      } },
+      { "rule": { "condition": "match_all", "target": { "named": "常用" } } }
+    ]
   }
 }

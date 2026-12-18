@@ -1,0 +1,23 @@
+<!-- @dsCard group="动作" height=372 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Button — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function row(cap, kids) { return h('div', { className: 'cv-preview__row' }, kids.concat([h('span', { className: 'cv-preview__cap' }, cap)])); }
+function App() {
+  var logic = React.useState('and'), on = logic[0] === 'and';
+  return h(F, null,
+    row('调性：中性 / violet / peach / green / red / ghost', [h(C.Button, null, '取消'), h(C.Button, { tone: 'violet' }, '保存'), h(C.Button, { tone: 'peach', icon: 'copy', iconSize: 'sm' }, '复制链接'), h(C.Button, { tone: 'green' }, '建成组'), h(C.Button, { tone: 'red' }, '删除'), h(C.Button, { tone: 'ghost', icon: 'chevL' }, '返回')]),
+    row('小号 · 带图标 · 只有图标（必须有 aria-label 和 tip）· 禁用', [h(C.Button, { size: 'sm', tone: 'violet', icon: 'plus' }, '新建'), h(C.Button, { size: 'sm', tone: 'peach', icon: 'link' }, '生成链接'), h(C.Button, { size: 'sm' }, '取消'), h(C.Button, { size: 'sm', tone: 'peach', icon: 'copy', 'aria-label': '复制', tip: '复制' }), h(C.Button, { tone: 'violet', icon: 'plus', 'aria-label': '新建', tip: '新建' }), h(C.Button, { tone: 'violet', disabled: true }, '保存')]),
+    row('代码块上：桃色图标按钮，或描边款 code', [h('span', { className: 'cv-preview__code' }, h(C.Button, { size: 'sm', tone: 'peach', icon: 'copy', 'aria-label': '复制', tip: '复制' }), h(C.Button, { size: 'sm', tone: 'code', icon: 'copy', iconSize: 'sm' }, '复制'))]),
+    h('div', { className: 'cv-preview__row', style: { flexDirection: 'column', alignItems: 'stretch' } }, h(C.Button, { variant: 'row', icon: 'plus' }, '添加一项'), h('span', { className: 'cv-preview__cap' }, 'row：整行虚线的添加按钮')),
+    row('link：文字链接 · word：行内一个带框的小词，可切换（右边是静态的）', [h(C.Button, { variant: 'link', icon: 'plus' }, '条件'), h(C.Button, { variant: 'word', 'aria-label': '切换且或', onClick: function () { logic[1](on ? 'or' : 'and'); } }, on ? '且' : '或'), h(C.Button, { variant: 'word', static: true }, '且')]));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

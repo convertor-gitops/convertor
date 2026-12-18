@@ -1,0 +1,20 @@
+<!-- @dsCard group="导航" height=160 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>Segmented — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function row(cap, kids) { return h('div', { className: 'cv-preview__row' }, kids.concat([h('span', { className: 'cv-preview__cap' }, cap)])); }
+function App() {
+  var a = React.useState('light'), b = React.useState('surge'), c = React.useState('ws'), d = React.useState('light');
+  return h(F, null,
+    row('中性：两段 / 三段。选中块是一个滑块，220ms 滑过去', [h(C.Segmented, { 'aria-label': '主题', value: a[0], onChange: a[1], items: [{ value: 'light', label: '亮' }, { value: 'dark', label: '暗' }] }), h(C.Segmented, { 'aria-label': '传输', value: c[0], onChange: c[1], items: [{ value: 'tcp', label: 'TCP' }, { value: 'ws', label: 'WS' }, { value: 'grpc', label: 'gRPC' }] })]),
+    row('hue：滑块带同色描边和底托，像一颗按钮 · 只有图标时自动收紧', [h(C.Segmented, { 'aria-label': '客户端', hue: 'violet', value: b[0], onChange: b[1], items: [{ value: 'surge', label: 'Surge' }, { value: 'mihomo', label: 'Mihomo' }] }), h(C.Segmented, { 'aria-label': '模式', hue: 'green', value: 'auto', items: [{ value: 'manual', label: '手动' }, { value: 'auto', label: '测速' }] }), h(C.Segmented, { 'aria-label': '主题', hue: 'violet', value: d[0], onChange: d[1], items: [{ value: 'light', icon: 'sun', ariaLabel: '亮色' }, { value: 'dark', icon: 'moon', ariaLabel: '暗色' }] })]));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

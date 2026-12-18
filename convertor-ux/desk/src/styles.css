@@ -1,0 +1,1011 @@
+@font-face {
+  font-family: Geist;
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('./convertor/geist-latin.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Gasoek One';
+  font-weight: 400;
+  font-display: swap;
+  src: url('@fontsource/gasoek-one/files/gasoek-one-latin-400-normal.woff2') format('woff2');
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+.c {
+  height: 100dvh;
+  min-height: 0;
+}
+.c .page {
+  grid-template-rows: minmax(0, 1fr);
+}
+.c [role='button']:focus-visible,
+.grip:focus-visible,
+.choice:focus-within {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+.c .ask input:focus {
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+.ask input::placeholder {
+  transition: color 0.15s;
+}
+.c .found {
+  max-height: min(440px, 62vh);
+}
+.c .opt {
+  flex: none;
+}
+.c .opt .sub {
+  margin-left: auto;
+  white-space: nowrap;
+  flex: none;
+}
+.option-name,
+.nm,
+.back span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.c .opt svg,
+.c .back svg,
+.member-name svg {
+  flex: none;
+}
+.c .shelf {
+  padding: 6px 6px 24px 6px;
+  margin: -4px 0 0 -6px;
+}
+.c .start-source {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 2px dashed var(--line-strong);
+  border-radius: 12px;
+  min-height: 46px;
+}
+.c .ready,
+.c .card.compact,
+.c .rs,
+.c .to {
+  transition:
+    box-shadow 0.15s,
+    border-color 0.15s,
+    translate 0.15s;
+}
+.c .ready:not(.tint):hover,
+.c .card.compact.r:hover,
+.c .rs:not(.rest):hover {
+  border-color: var(--text);
+}
+.c .ready:hover,
+.c .card.compact:hover,
+.c .to:hover {
+  translate: 0 -1px;
+}
+.c .ready:active,
+.c .card.compact:active,
+.c .to:active {
+  translate: 0 1px;
+}
+.c .can .hint {
+  max-width: 60%;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.c .ready:not(.tint) .hint {
+  font-size: 13px;
+}
+.c .ready.tint:not(.cv-hue-gray) .sub {
+  color: var(--ink-soft);
+}
+.c .ready:not(.can) .sub {
+  flex: none;
+}
+.c .ready.expanded .in-it {
+  max-height: min(34vh, 240px);
+}
+.c .ghost {
+  max-width: 45vw;
+  overflow: hidden;
+}
+.c .line.insert:before {
+  position: absolute;
+  content: '';
+  top: -8px;
+  height: 3px;
+  left: 0;
+  right: 0;
+  border-radius: 4px;
+  background: var(--focus);
+}
+.c .grip:hover {
+  color: var(--text);
+  font-weight: 700;
+  background: var(--hover);
+  border-radius: 8px;
+}
+.c .bench {
+  max-height: 46dvh;
+}
+.c .bench:has(.draft-editor) {
+  max-height: min(64dvh, 660px);
+}
+.c .card {
+  max-width: 100%;
+}
+.c .card.compact {
+  width: min(285px, 100%);
+}
+.c .draft-editor {
+  width: min(360px, 100%);
+}
+.c .draft-editor:has(.selecting) {
+  width: min(462px, 100%);
+}
+.c .active-card {
+  cursor: default;
+  width: 100%;
+  touch-action: pan-y;
+}
+.c .active-card.g {
+  --text-2: #181614b8;
+  --hover: #0000000d;
+  color-scheme: light;
+}
+.c .active-card.g .soft,
+.c .active-card.g small {
+  color: var(--ink-soft);
+}
+.c .active-card .hd {
+  gap: 6px;
+  min-width: 0;
+}
+.c .edit-name {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+}
+.c .edit-name input {
+  width: 100%;
+  border-radius: 6px;
+  padding: 3px 4px;
+  margin-left: -4px;
+}
+.c .edit-name input:focus,
+.c .edit-name input:hover {
+  background: var(--hover);
+}
+.c .name-error {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 1;
+  background: var(--amber);
+  color: var(--ink);
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 13px;
+}
+.c .active-card.g .edit-name input:focus {
+  background: #ffffffa6;
+}
+.c .close-card {
+  margin-right: -5px;
+}
+.c .m {
+  padding-left: 10px;
+  gap: 4px;
+}
+.c .member-name {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+  height: 100%;
+  border-radius: 9px;
+  padding-left: 10px;
+  margin-left: -10px;
+}
+.c .m .member-name .nm {
+  font-size: 15px;
+}
+.c .member-name small {
+  flex: none;
+  font-weight: 500;
+}
+.c .m:hover {
+  background: #ffffffc4;
+}
+.c .choice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 500;
+  letter-spacing: 0;
+  min-width: 0;
+  white-space: nowrap;
+  padding: 5px 6px;
+  min-height: 30px;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.c .choice.flat {
+  flex: none;
+}
+.choice span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.choice svg {
+  flex: none;
+}
+.c .choice:hover {
+  background-color: var(--hover);
+}
+.c .choice select {
+  font: inherit;
+  opacity: 0;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+.c .actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+  font-size: 14px;
+}
+.c .actions button {
+  min-height: 26px;
+}
+.c .actions.advanced:empty {
+  display: none;
+}
+.c .more {
+  margin-left: auto;
+  color: var(--text-2);
+}
+.c .text-link,
+.c .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  padding: 3px 0;
+  min-height: 28px;
+  align-self: flex-start;
+}
+.c .text-link:hover,
+.c .actions button:hover,
+.c .back:hover,
+.c .explain:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.c .actions.advanced {
+  border-top: 1px solid var(--hover);
+  padding-top: 6px;
+}
+.c .actions.advanced button:last-child {
+  color: #7d202a;
+}
+.c[data-theme='dark'] .r .advanced button:last-child {
+  color: var(--red);
+}
+.rule-edit form,
+.pop form {
+  position: relative;
+}
+.rule-edit .ln:last-of-type {
+  margin-bottom: 6px;
+}
+.c form .write {
+  padding-right: 36px;
+}
+.c .send {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  background: var(--text);
+  color: var(--ground);
+  border-radius: 8px;
+}
+.c .rule-edit .err {
+  margin-top: 6px;
+}
+.c .pop {
+  max-width: calc(100% - 32px);
+  max-height: calc(100dvh - 80px);
+  overflow: auto;
+}
+.c .pop .chip {
+  align-self: flex-start;
+}
+.c .pop small,
+.c .fine-print {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--text-2);
+  line-height: 1.55;
+}
+.c .source-list {
+  max-height: 40vh;
+  min-height: 40px;
+}
+.c .snack {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  translate: -50% 0;
+  background: var(--text);
+  color: var(--ground);
+  border-radius: 10px;
+  font-size: 14px;
+  padding: 9px 14px;
+  white-space: nowrap;
+  box-shadow: var(--pop);
+  pointer-events: none;
+}
+
+/* A second step takes the place of its parent, so selecting and inspecting stay local. */
+.c .subview {
+  padding: 12px 0 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  font-size: 15px;
+}
+.c .subview .inner-title {
+  min-height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.c .inner-title .back {
+  font-size: 16px;
+  font-weight: 650;
+  align-self: center;
+  max-width: 70%;
+  margin-left: -4px;
+}
+.c .inner-title > span {
+  font-size: 14px;
+  color: var(--text-2);
+}
+.c .done {
+  border-radius: 9px;
+  padding: 0 14px;
+  min-height: 31px;
+  background: var(--ink);
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+}
+.c .done:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.c .selection-label {
+  font-size: 17px;
+  letter-spacing: -0.02em;
+  font-weight: 650;
+  margin: 1px 0 0;
+}
+.c .condition-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.c .condition-list.nested {
+  padding: 2px 0 0 9px;
+  border-left: 2px solid #18161455;
+}
+.c .logic {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.c .logic .choice {
+  background: #ffffff61;
+  min-height: 27px;
+  padding: 3px 8px;
+}
+.c .clause {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding: 5px;
+  background: #ffffff8f;
+  border-radius: 11px;
+}
+.c .clause .choice {
+  flex: none;
+  padding: 4px 6px;
+}
+.c .clause .choice.value {
+  flex: 1;
+  min-width: 80px;
+  background: white;
+}
+.c .clause .literal {
+  flex: 1;
+  width: 100px;
+  min-width: 68px;
+  font-size: 14px;
+  height: 31px;
+  background: white;
+  color: var(--ink);
+  padding: 0 9px;
+  border-radius: 7px;
+  border: 1px solid #18161422;
+}
+.c .clause .literal:focus {
+  box-shadow: 0 0 0 2px var(--violet-edge);
+}
+.c .condition-list .text-link {
+  padding-left: 4px;
+}
+.c .small-picker {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.c .small-picker button {
+  font-size: 14px;
+  border-radius: 9px;
+  background: #ffffff80;
+  padding: 6px 10px;
+}
+.c .small-picker button:hover,
+.c .logic .choice:hover {
+  background: #ffffffe0;
+}
+.c .small-picker button:last-child {
+  background: transparent;
+}
+.c .check-head,
+.c .pick-line,
+.c .explain {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  border-radius: 8px;
+  font-size: 14px;
+}
+.c .check-head {
+  width: 100%;
+  justify-content: space-between;
+  min-height: 30px;
+  font-weight: 600;
+}
+.c .preview-content {
+  padding-top: 5px;
+}
+.c .node-list {
+  max-height: min(230px, 36vh);
+}
+.c .node-list p,
+.c .pick-list p,
+.c .prompt {
+  margin: 0;
+  font-size: 14px;
+  line-height: 2;
+}
+.c .node {
+  padding: 6px 2px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.c .node small,
+.c .pick-line small {
+  font-size: 13px;
+  color: var(--text-2);
+  flex: none;
+  font-weight: 400;
+  max-width: 55%;
+  overflow-wrap: anywhere;
+}
+.c .explain {
+  margin-top: 5px;
+  min-height: 30px;
+  color: var(--text-2);
+}
+.c .pick-list {
+  max-height: clamp(135px, 33vh, 330px);
+}
+.c .pick-line {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 9px;
+  justify-content: space-between;
+  font-size: 15px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.c .pick-line:hover,
+.c .check-head:hover {
+  background: var(--hover);
+}
+.c .pick-line.filter {
+  justify-content: flex-start;
+  background: #ffffff93;
+}
+.c .pick-line.filter svg:last-child {
+  margin-left: auto;
+}
+.c .pick-line.filter:hover {
+  background: #ffffffdf;
+}
+.c .r .pick-line[aria-pressed='true'] {
+  background: var(--well);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .floating-editor,
+  .pop,
+  .subview,
+  .found,
+  .preview-content,
+  .small-picker {
+    animation: appear 0.15s ease-out;
+  }
+  @keyframes appear {
+    from {
+      transform: translateY(-3px);
+      opacity: 0.5;
+    }
+    to {
+      transform: none;
+      opacity: 1;
+    }
+  }
+}
+
+@media (max-width: 1180px) {
+  .c .page {
+    grid-template-columns: 184px minmax(0, 1fr);
+    gap: 0 22px;
+  }
+  .c .ready .row {
+    padding: 0 11px;
+  }
+}
+@media (max-width: 900px) {
+  .c .page {
+    padding: 62px 17px 0;
+    grid-template-columns: 142px minmax(0, 1fr);
+    gap: 0 12px;
+  }
+  .c .head {
+    left: 17px;
+    right: 17px;
+  }
+  .c .ready .row {
+    height: 39px;
+    gap: 6px;
+    font-size: 16px;
+    padding: 0 8px;
+  }
+  .c .ready .sub {
+    font-size: 13px;
+  }
+  .c .ready .hint {
+    max-width: 48%;
+    font-size: 12px;
+    padding: 0 6px;
+  }
+  .c .card.compact {
+    width: calc((100% - 12px) / 2);
+  }
+  .c .bench {
+    gap: 12px;
+  }
+  .c .card .hd {
+    font-size: 18px;
+  }
+  .c .ask > input {
+    height: 52px;
+    font-size: 19px;
+    padding: 0 15px;
+  }
+  .c .found {
+    top: 58px;
+  }
+  .c .way {
+    grid-template-columns: 28px minmax(0, 1.4fr) 27px minmax(0, 1fr);
+    padding-right: 8px;
+  }
+  .c .rs .row,
+  .c .to .row {
+    font-size: 15px;
+    padding: 0 9px;
+  }
+}
+@media (max-width: 680px) {
+  .c .page {
+    padding: 57px 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .c .head {
+    top: 12px;
+    left: 14px;
+    right: 14px;
+    gap: 6px;
+  }
+  .c .wm {
+    font-size: 17px;
+  }
+  .c .shelf {
+    display: flex;
+    flex-flow: row nowrap;
+    align-items: flex-start;
+    margin: 0 -14px;
+    padding: 4px 14px 8px;
+    flex: none;
+    gap: 8px;
+    max-height: 26vh;
+  }
+  .c .ready {
+    touch-action: pan-x;
+    min-width: 68px;
+  }
+  .c .ready .row {
+    height: 34px;
+    font-size: 14px;
+    justify-content: center;
+    padding: 0 10px;
+  }
+  .c .ready .sub {
+    font-size: 12px;
+  }
+  .c .ready.expanded .in-it {
+    max-height: calc(26vh - 56px);
+    padding: 0 10px 4px;
+  }
+  .c .ready.can:hover .hint {
+    display: none;
+  }
+  .c .main {
+    flex: 1;
+  }
+  .c .ask > input {
+    height: 46px;
+    font-size: 16px;
+    border-radius: 13px;
+  }
+  .c .found {
+    top: 51px;
+  }
+  .c .opt {
+    font-size: 16px;
+    height: 40px;
+  }
+  .c .opt .sub {
+    font-size: 13px;
+  }
+  .c .bench {
+    gap: 10px;
+    padding: 12px 6px 6px;
+    max-height: 33vh;
+  }
+  .c .bench:has(.draft-editor) {
+    max-height: 53vh;
+  }
+  .c .card {
+    padding: 0 11px;
+    border-radius: 14px;
+  }
+  .c .card.compact {
+    width: calc((100% - 10px) / 2);
+  }
+  .c .card.compact .hd {
+    height: 42px;
+    gap: 5px;
+    font-size: 16px;
+  }
+  .c .compact .kd {
+    font-size: 12px;
+  }
+  .c .compact .slip {
+    font-size: 13px;
+    padding: 4px 7px;
+  }
+  .c .routes {
+    gap: 8px;
+    padding-bottom: max(16px, env(safe-area-inset-bottom));
+  }
+  .c .line {
+    border-radius: 14px;
+  }
+  .c .way {
+    grid-template-columns: 21px minmax(0, 1.55fr) 21px minmax(0, 1fr);
+    padding: 7px 6px 7px 2px;
+    min-height: 50px;
+  }
+  .c .tk {
+    gap: 5px;
+  }
+  .c .rs .row,
+  .c .to .row {
+    font-size: 14px;
+    height: 31px;
+    padding: 0 8px;
+    gap: 4px;
+  }
+  .c .rs:has(.slip) .row {
+    height: auto;
+    padding-block: 5px;
+    flex-wrap: wrap;
+  }
+  .c .rs .slip {
+    max-width: 100%;
+    margin: 0;
+    padding: 1px 4px;
+    font-size: 12px;
+  }
+  .c .to.can .hint {
+    display: none;
+  }
+  .c .rs,
+  .c .to {
+    border-radius: 10px;
+  }
+  .c .card.selecting {
+    padding: 0 9px;
+  }
+  .c .clause {
+    gap: 2px;
+    padding: 3px;
+  }
+  .c .clause .choice {
+    font-size: 13px;
+    padding: 4px;
+    gap: 1px;
+  }
+  .c .clause .literal {
+    font-size: 14px;
+    padding: 0 5px;
+    min-width: 49px;
+  }
+  .c .condition-list.nested {
+    padding-left: 4px;
+  }
+  .c .pop {
+    right: 12px;
+    top: 51px;
+  }
+  .c .chips {
+    gap: 4px;
+  }
+  .c .pop .chip {
+    font-size: 13px;
+    padding: 0 9px;
+  }
+  .c .draft-editor {
+    width: 100%;
+  }
+}
+@media (max-height: 520px) {
+  .c .page {
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+  .c .shelf {
+    display: flex;
+    flex-direction: row;
+    align-items: flex-start;
+    flex: none;
+    margin: 0;
+    padding: 5px 0 8px;
+  }
+  .c .main,
+  .c .routes,
+  .c .bench {
+    flex: none;
+    overflow: visible;
+    max-height: none;
+  }
+  .c .ask {
+    z-index: 6;
+  }
+  .c .found {
+    max-height: 40vh;
+  }
+  .c .head {
+    background: var(--ground);
+  }
+}
+
+.c .at-route {
+  position: fixed;
+  z-index: 10;
+  max-width: calc(100vw - 24px);
+}
+.c .floating-editor .active-card {
+  width: 100%;
+  cursor: default;
+  max-height: var(--available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  box-shadow: var(--lip-3), var(--pop);
+}
+.c .floating-editor .active-card.g {
+  box-shadow:
+    0 3px 0 0 var(--he),
+    var(--pop) !important;
+}
+.c .active-card .inner-title {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface);
+}
+.c .active-card.g .inner-title {
+  background: var(--h);
+}
+.c .active-card .inner-title::before {
+  position: absolute;
+  content: '';
+  inset: -12px 0 -5px;
+  z-index: -1;
+  background: inherit;
+}
+.c .ready.can:focus-visible .hint,
+.c .can:focus-visible .hd .hint {
+  display: flex;
+}
+.c .ready.can:focus-visible .sub,
+.c .can:focus-visible .kd {
+  display: none;
+}
+.c .shelf {
+  scrollbar-width: none;
+}
+.c .shelf::-webkit-scrollbar {
+  display: none;
+}
+.c .shelf,
+.c .routes,
+.c .bench {
+  overscroll-behavior: contain;
+}
+@media (max-width: 680px) {
+  .c .line,
+  .c .card,
+  .c .ready,
+  .c .to,
+  .c .rs {
+    touch-action: pan-y;
+  }
+  .c .ready {
+    touch-action: pan-x;
+  }
+  .c .active-card .x {
+    width: 30px;
+    height: 30px;
+  }
+  .c .m {
+    min-height: 44px;
+  }
+  .c .text-link,
+  .c .more,
+  .c .check-head {
+    min-height: 34px;
+  }
+}
+
+.c .member-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  gap: 3px;
+  color: var(--ink-soft);
+  padding: 6px 7px 6px 10px;
+  border-radius: 8px;
+  font: 500 14px/1.2 var(--font-sans);
+}
+.c .member-name svg {
+  opacity: 0.45;
+  margin-right: 4px;
+}
+.c .member-name:hover svg,
+.c .member-name:focus-visible svg {
+  opacity: 1;
+}
+.c .member-count:hover,
+.c .member-count:focus-visible {
+  background: #fff;
+}
+.c .member-name:hover .nm {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.c .subview > .check-head {
+  border-top: 1px solid #18161430;
+  border-radius: 0;
+  padding: 10px 0 3px;
+}
+.c .subview > .check-head:hover {
+  background: none;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.c .result-view .explain {
+  width: 100%;
+  border-top: 1px solid #18161430;
+  padding-top: 6px;
+  border-radius: 0;
+}
+.c .result-view .preview-content {
+  padding-top: 0;
+}
+.c .node {
+  padding: 7px 0;
+}
+.c .inner-title .text-link {
+  align-self: center;
+}
+.c .check-head svg,
+.c .explain svg {
+  opacity: 0.7;
+}
+.c .selection-label {
+  letter-spacing: -0.01em;
+}
+
+.c .draft-editor .hd {
+  cursor: grab;
+}
+.c .draft-editor .hd input:not(:focus) {
+  cursor: grab;
+}
+
+.c .result-view .node-list .node:last-child {
+  border-bottom: 0;
+}
+.c .active-card.g button:focus-visible,
+.c .active-card.g .choice:focus-within {
+  outline-color: var(--ink);
+  outline-width: 2px;
+}
+.c .hint {
+  pointer-events: none;
+}
+.c .shelf .in-it {
+  overscroll-behavior: contain;
+}

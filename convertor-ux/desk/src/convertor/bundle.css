@@ -1,0 +1,392 @@
+/* Convertor — component styles. Loaded after tokens.css; every colour, radius, shadow and size is a token variable.
+   Class prefix cv-. Theme follows [data-theme="dark"] on <html> (tokens.css sets the variables; the few rules below
+   that must know the theme are the dark-only exceptions). */
+
+/* ---- root & utilities ---- */
+.cv-root{font-family:var(--font-sans);font-size:var(--fs-body);line-height:1.45;color:var(--text);background:var(--ground);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+.cv-root *,.cv-root *::before,.cv-root *::after{box-sizing:border-box}
+.cv-icon{width:var(--icon);height:var(--icon);flex:none;display:block}
+.cv-icon--sm{width:var(--icon-sm)!important;height:var(--icon-sm)!important}
+.cv-spin{animation:cv-spin 1s linear infinite}
+@keyframes cv-spin{to{transform:rotate(360deg)} }
+.cv-num{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+/* a hue class sets the three hue variables every hued component reads: fill, edge, ink */
+.cv-hue-violet{--h:var(--violet);--he:var(--violet-edge);--hi:var(--violet-ink)}
+.cv-hue-peach{--h:var(--peach);--he:var(--peach-edge);--hi:var(--peach-ink)}
+.cv-hue-green{--h:var(--green);--he:var(--green-edge);--hi:var(--green-ink)}
+.cv-hue-amber{--h:var(--amber);--he:var(--amber-edge);--hi:var(--amber-ink)}
+.cv-hue-blue{--h:var(--blue);--he:var(--blue-edge);--hi:var(--blue-ink)}
+.cv-hue-red{--h:var(--red);--he:var(--red-edge);--hi:var(--red-ink)}
+.cv-hue-teal{--h:var(--teal);--he:var(--teal-edge);--hi:var(--teal-ink)}
+.cv-hue-gray{--h:var(--gray);--he:var(--gray-edge);--hi:var(--text-2)}
+/* keyboard focus: one ring for everything */
+.cv-root button:focus-visible,.cv-root [tabindex]:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+/* tooltip: hugs its text, appears under the anchor's right edge (.cv-tip--left: left edge) */
+.cv-tip{position:relative}
+.cv-tip:hover::after{content:attr(data-tip);position:absolute;right:0;top:100%;margin-top:6px;background:var(--surface);border:1px solid var(--line);color:var(--text-2);padding:4px 8px;border-radius:var(--radius-sm);font-family:var(--font-sans);font-size:var(--fs-label);font-weight:500;line-height:1.5;white-space:pre;z-index:40;box-shadow:var(--pop);text-align:left;letter-spacing:0;text-transform:none;animation:cv-pop-in .12s cubic-bezier(.4,0,.2,1);transform-origin:top right;pointer-events:none}
+.cv-tip.cv-tip--left:hover::after{right:auto;left:0;transform-origin:top left}
+@keyframes cv-pop-in{from{opacity:0;transform:scale(.95)}to{opacity:1;transform:none} }
+@media (prefers-reduced-motion:reduce){.cv-root *,.cv-root *::before,.cv-root *::after{animation-duration:0s!important;transition-duration:0s!important} }
+
+/* ---- Card: the container recipe ---- */
+.cv-card{border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--lip-2)}
+.cv-card--clip{overflow:hidden}
+.cv-card--tint{background:var(--h);border-color:var(--he);box-shadow:0 2px 0 0 var(--he);color:var(--on-tint)}
+.cv-card--tint.cv-hue-green{background:var(--green-tint)}
+.cv-card--tint.cv-hue-blue{background:var(--blue-tint)}
+.cv-card--tint.cv-hue-peach{background:var(--peach-tint)}
+.cv-card--code{background:var(--code);border-color:var(--code-edge);box-shadow:0 3px 0 0 var(--code-edge);color:var(--code-text)}
+.cv-card--panel{background:var(--panel);border-radius:var(--radius-xl)}
+
+/* ---- Button ---- */
+.cv-btn{--edge:var(--line);height:var(--control);padding:0 var(--space-12);border-radius:var(--radius-md);border:1px solid var(--edge);background:var(--input);color:var(--text);font:inherit;font-size:var(--fs-body);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:var(--space-6);cursor:pointer;white-space:nowrap;line-height:1;box-shadow:0 2px 0 0 var(--edge);transition:transform .15s cubic-bezier(.4,0,.2,1),box-shadow .15s cubic-bezier(.4,0,.2,1),background-color .15s}
+.cv-btn:hover{transform:translateY(-1px);box-shadow:0 3px 0 0 var(--edge)}
+.cv-btn:active{transform:translateY(1px);box-shadow:0 1px 0 0 var(--edge)}
+.cv-btn--violet{--edge:var(--violet-edge);background:var(--violet);color:var(--ink)}
+.cv-btn--peach{--edge:var(--peach-edge);background:var(--peach);color:var(--ink)}
+.cv-btn--green{--edge:var(--green-edge);background:var(--green);color:var(--ink)}
+.cv-btn--red{--edge:var(--red-edge);background:var(--red);color:var(--ink)}
+/* ghost: no fill, no lip; the hover paints a ground */
+.cv-btn--ghost{--edge:transparent;background:transparent;box-shadow:none;color:var(--text-2);font-weight:500}
+.cv-btn--ghost:hover,.cv-btn--ghost:active{background:var(--hover);box-shadow:none;transform:none;color:var(--text)}
+/* term: an outline button for the terminal block */
+.cv-btn--code{--edge:color-mix(in oklab,var(--code-text) 30%,transparent);background:transparent;box-shadow:none;color:var(--code-text);font-weight:500}
+.cv-btn--code:hover{--edge:color-mix(in oklab,var(--code-text) 50%,transparent);background:color-mix(in oklab,var(--code-text) 8%,transparent);box-shadow:none;transform:none}
+.cv-btn--code:active{transform:none;box-shadow:none;background:color-mix(in oklab,var(--code-text) 12%,transparent)}
+.cv-btn--ghost .cv-icon,.cv-btn--row .cv-icon,.cv-btn--link .cv-icon{color:var(--text);opacity:var(--icon-dim);transition:opacity .15s}
+.cv-btn--ghost:hover .cv-icon,.cv-btn--row:hover .cv-icon,.cv-btn--link:hover .cv-icon{opacity:1}
+.cv-btn--sm{height:var(--control-sm);padding:0 var(--space-10);font-size:var(--fs-label)}
+/* icon only: a square */
+.cv-btn--icon{padding:0;width:var(--control)}
+.cv-btn--sm.cv-btn--icon{width:var(--control-sm)}
+/* optical centring: 12px CJK glyphs sit ~0.7px high in their box, so the small label is nudged half a pixel */
+.cv-btn__t{display:inline-block}
+.cv-btn--sm .cv-btn__t,.cv-btn--link .cv-btn__t,.cv-btn--word .cv-btn__t{translate:0 .5px}
+.cv-btn[disabled]{opacity:var(--disabled);cursor:default;pointer-events:none}
+/* row: a dashed full-width add button */
+.cv-btn--row{height:var(--row);padding:0 var(--space-6);border:1px dashed var(--dash);border-radius:var(--radius-lg);background:transparent;color:var(--text-2);font:inherit;font-weight:500;line-height:1;cursor:pointer;display:flex;width:100%;align-items:center;justify-content:center;gap:5px;transition:background-color .15s,color .15s}
+.cv-btn--row:hover{color:var(--text);background:var(--hover)}
+/* link: text-like */
+.cv-btn--link{height:var(--control-sm);border:0;background:none;color:var(--text-2);font:inherit;font-size:var(--fs-label);font-weight:500;line-height:1;cursor:pointer;padding:0 var(--space-8);border-radius:var(--radius-sm);display:inline-flex;align-items:center;gap:var(--space-4)}
+.cv-btn--link:hover{color:var(--text);background:var(--hover)}
+/* logic: the tiny toggle word (and / or) */
+.cv-btn--word{height:22px;min-width:32px;padding:0 var(--space-6);border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--well);color:var(--text-2);font:inherit;font-size:var(--fs-label);font-weight:600;cursor:pointer;line-height:1;box-shadow:var(--lip-1);display:inline-flex;align-items:center;justify-content:center}
+.cv-btn--word:hover{color:var(--text);border-color:var(--line-focus)}
+.cv-btn--word.cv-btn--static{cursor:default;background:transparent;border-style:dashed;border-color:var(--dash);box-shadow:none}
+.cv-btn--word.cv-btn--static:hover{color:var(--text-2);border-color:var(--dash)}
+
+/* ---- IconButton ---- */
+.cv-ibtn{width:var(--control);height:var(--control);padding:0;border-radius:var(--radius-md);border:0;background:transparent;color:var(--text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;flex:none;font:inherit;transition:background-color .15s,color .15s}
+.cv-ibtn:hover{background:var(--hover);color:var(--text)}
+.cv-ibtn .cv-icon{opacity:var(--icon-dim);transition:opacity .15s}
+.cv-ibtn:hover .cv-icon,.cv-ibtn:focus-visible .cv-icon,.cv-ibtn--confirm .cv-icon,.cv-ibtn--hued:hover .cv-icon{opacity:1}
+.cv-ibtn[disabled]{opacity:var(--disabled);cursor:default;pointer-events:none}
+.cv-ibtn--hued:hover{background:color-mix(in oklab,var(--h) 50%,transparent);color:var(--hi)}
+[data-theme="dark"] .cv-ibtn--hued:hover{color:var(--ink);background:var(--h)}
+.cv-ibtn--confirm{width:auto;height:calc(var(--control) - 4px);padding:0 9px;gap:3px;border:1px solid var(--red-edge);background:var(--red);color:var(--ink);font-size:var(--fs-label);font-weight:600;box-shadow:0 1px 0 0 var(--red-edge)}
+.cv-ibtn--confirm:hover{background:var(--red);color:var(--ink);filter:saturate(1.25)}
+.cv-ibtn--sm{width:var(--control-sm);height:var(--control-sm)}
+
+/* ---- IconTile ---- */
+/* the glyph takes its colour from the tile's hue: the pastel pulled to 42% lightness with its chroma pushed up,
+   so it reads as a deep green / purple / orange rather than black (about 6:1 on the pastel in both themes) */
+.cv-tile{width:var(--tile);height:var(--tile);border-radius:var(--radius-sm);display:inline-flex;align-items:center;justify-content:center;flex:none;background:var(--h);border:1px solid var(--he);color:oklch(from var(--h) .42 calc(c * 1.4) h);box-shadow:0 1px 0 0 var(--he)}
+.cv-tile .cv-icon{width:14px;height:14px}
+.cv-tile--outline{background:color-mix(in oklab,var(--h) 28%,transparent);border-color:color-mix(in oklab,var(--he) 70%,transparent);color:var(--hi);box-shadow:none}
+.cv-tile--on-tint{background:var(--tint-chip);color:var(--on-tint)}
+
+/* ---- Input ---- */
+.cv-input{height:var(--control);padding:0 var(--space-10);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--input);color:var(--text);font:inherit;font-size:var(--fs-body);min-width:0;outline:none;width:100%;box-shadow:var(--lip-1);transition:border-color .15s,box-shadow .15s}
+.cv-input::placeholder{color:var(--text-3)}
+.cv-input:hover{border-color:var(--line-focus)}
+.cv-input:focus{border-color:var(--line-focus);box-shadow:0 1px 0 0 var(--line-focus),var(--focus-ring)}
+.cv-input--mono{font-family:var(--font-mono);font-size:var(--fs-code)}
+.cv-input--sm{height:var(--control-sm);font-size:var(--fs-label)}
+.cv-input--invalid,.cv-invalid .cv-input{border-color:var(--red-edge);box-shadow:0 1px 0 0 var(--red-edge)}
+textarea.cv-input{height:auto;min-height:76px;padding:var(--space-8) var(--space-10);resize:vertical;font-family:var(--font-mono);font-size:var(--fs-code);line-height:1.5}
+
+/* ---- InlineEdit: text at rest, a border and a pencil on hover, an input when focused ---- */
+.cv-name{position:relative;flex:1;min-width:80px;max-width:280px;display:inline-flex;min-height:var(--control)}
+.cv-name__inp{flex:1;min-width:0;height:var(--control);padding:0 28px 0 var(--space-8);border:1px solid transparent;border-radius:var(--radius-md);background:transparent;color:var(--text);font:inherit;font-weight:600;letter-spacing:-.01em;outline:none;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.cv-name__inp:not(:focus){text-overflow:ellipsis}
+.cv-name__inp:hover{border-color:var(--line)}
+.cv-name__inp:focus{border-color:var(--line-focus);background:var(--input);box-shadow:var(--focus-ring)}
+.cv-name__inp::placeholder{color:var(--text-3);font-weight:400}
+.cv-name__pen{position:absolute;right:9px;top:50%;translate:0 -50%;opacity:0;color:var(--text);pointer-events:none;transition:opacity .15s}
+.cv-name:hover .cv-name__pen{opacity:var(--icon-faint)}
+.cv-name:focus-within .cv-name__pen{opacity:0}
+
+/* ---- Dropdown (the trigger) ---- */
+.cv-dd{--edge:var(--line);display:inline-flex;align-items:center;gap:5px;height:var(--control);padding:0 var(--space-6) 0 9px;border-radius:var(--radius-md);border:1px solid var(--edge);background:var(--input);color:var(--text);font:inherit;font-size:var(--fs-body);line-height:1;cursor:pointer;min-width:0;max-width:100%;box-shadow:0 1px 0 0 var(--edge);transition:border-color .15s,box-shadow .15s,background-color .15s,color .15s;text-align:left;white-space:nowrap}
+.cv-dd:hover{border-color:var(--line-focus)}
+.cv-dd--open{border-color:var(--line-focus);box-shadow:0 1px 0 0 var(--line-focus),var(--focus-ring)}
+.cv-dd__v{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cv-dd__c,.cv-dd__p{width:12px;height:12px;flex:none;color:var(--text);opacity:var(--icon-dim)}
+.cv-dd__c{transition:transform .15s cubic-bezier(.4,0,.2,1)}
+.cv-dd--open .cv-dd__c{transform:rotate(180deg)}
+.cv-dd--quiet:hover .cv-dd__p,.cv-dd--quiet.cv-dd--open .cv-dd__p,.cv-dd--quiet:hover .cv-dd__c,.cv-dd--quiet.cv-dd--open .cv-dd__c{opacity:1}
+.cv-dd--sm{height:var(--control-sm);font-size:var(--fs-label)}
+/* 12px CJK text sits ~0.7px high in its line box: the same half-pixel nudge small button labels get (mono is already centred) */
+.cv-dd--sm:not(.cv-dd--mono) .cv-dd__v{translate:0 .5px}
+.cv-dd--block{width:100%}
+.cv-dd--mono{font-family:var(--font-mono);font-size:calc(var(--fs-code) - .5px)}
+.cv-dd--quiet{background:transparent;border-color:transparent;box-shadow:none;color:var(--text-2);font-weight:500}
+.cv-dd--quiet:hover{background:var(--hover);color:var(--text);border-color:transparent}
+.cv-dd--quiet.cv-dd--open{background:var(--highlight);color:var(--text);border-color:transparent;box-shadow:none}
+.cv-dd--caret-plus{padding:0 9px 0 7px}
+.cv-dd--warn{--edge:var(--amber-edge);color:var(--amber-ink)}
+.cv-dd--error{--edge:var(--red-edge);color:var(--red-ink)}
+.cv-dd--warn .cv-dd__c,.cv-dd--error .cv-dd__c{color:inherit;opacity:1}
+
+/* ---- Menu (a listbox; the consumer positions it) ---- */
+.cv-menu{max-width:300px;overflow-y:auto;padding:var(--space-4);display:flex;flex-direction:column;gap:1px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--lip-3),var(--pop);animation:cv-pop-in .15s cubic-bezier(.4,0,.2,1);transform-origin:top left;overscroll-behavior:contain}
+/* scrolling, everywhere in the system: a scrollbar never takes width from content. It sits in blank space that is
+   already there — the container's right padding — or, where there is none, it is not drawn at all (wheel, touch and keys
+   still scroll). A menu taller than its max-height scrolls with a 4px bar in its 4px right padding: the gutter is always
+   reserved and the padding given up for it, so items keep one width whether or not the menu scrolls */
+.cv-menu{scrollbar-gutter:stable;padding-right:0}
+.cv-menu::-webkit-scrollbar{width:4px;height:4px}
+.cv-menu::-webkit-scrollbar-thumb{background:color-mix(in oklab,var(--text) 22%,transparent);border-radius:2px}
+@supports not selector(::-webkit-scrollbar){.cv-menu{scrollbar-width:none;padding-right:var(--space-4)} }
+.cv-menu--up{transform-origin:bottom left}.cv-menu--right{transform-origin:top right}.cv-menu--up.cv-menu--right{transform-origin:bottom right}
+.cv-mi{display:flex;align-items:center;gap:var(--space-10);min-height:calc(var(--control) + 2px);padding:5px var(--space-8);border:0;border-radius:var(--radius-xs);background:transparent;color:var(--text);font:inherit;font-size:var(--fs-body);line-height:1.3;text-align:left;cursor:pointer;white-space:nowrap;outline:none;flex:none}
+.cv-mi__l{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.cv-mi__hint{flex:none;font-family:var(--font-mono);font-size:calc(var(--fs-code) - 1px);color:var(--text-3);margin-left:var(--space-6)}
+.cv-mi__note{flex:none;font-size:var(--fs-label);color:var(--text-3);margin-left:auto;padding-left:var(--space-14)}
+.cv-mi:hover,.cv-mi:focus-visible{background:var(--highlight)}
+.cv-mi--on{font-weight:600}
+.cv-mi .cv-icon{width:14px;height:14px;flex:none;color:var(--violet-ink)}
+.cv-menu--mono .cv-mi{font-family:var(--font-mono);font-size:var(--fs-code)}
+/* GroupMenu: the Menu's box and items, the items in groups. A section per group, parted by a hairline; a named group
+   carries a small heading (the overline style) and its items sit one step in under it. --multi: every item leads with
+   a check box (the Checkbox's look: 16px, lip-1, violet when on; a dash when only part of what it stands for is on) */
+.cv-gmenu__sec{display:flex;flex-direction:column;gap:1px;flex:none}
+.cv-gmenu__sec+.cv-gmenu__sec{margin-top:var(--space-4);padding-top:var(--space-4);border-top:1px solid var(--line)}
+.cv-gmenu__h{padding:var(--space-6) var(--space-8) var(--space-4);font-size:var(--fs-badge);line-height:1;font-weight:700;letter-spacing:.08em;color:var(--text-3);white-space:nowrap}
+.cv-gmenu__sec--named .cv-mi:not(.cv-gmenu__hd){padding-left:var(--space-16)}
+/* under a head that carries a box, the items start where the head's label does: a tree, one level deep */
+.cv-gmenu--multi .cv-gmenu__sec--tree .cv-mi:not(.cv-gmenu__hd){padding-left:calc(var(--space-16) + var(--checkbox))}
+.cv-gmenu--multi .cv-mi{gap:var(--space-8)}
+.cv-gmenu--multi .cv-mi--on{font-weight:inherit}
+.cv-gmenu__box{width:var(--checkbox);height:var(--checkbox);flex:none;box-sizing:border-box;display:inline-grid;place-content:center;border:1px solid var(--line);border-radius:5px;background:var(--input);box-shadow:var(--lip-1)}
+.cv-gmenu__box.cv-on,.cv-gmenu__box.cv-mixed{background:var(--violet);border-color:var(--violet-edge);box-shadow:0 1px 0 0 var(--violet-edge)}
+.cv-mi .cv-gmenu__box .cv-icon{width:12px;height:12px;color:var(--ink)}
+.cv-gmenu__dash{width:8px;height:2px;border-radius:1px;background:var(--ink)}
+.cv-root .cv-mi:focus-visible{outline:none}
+
+/* ---- Segmented: equal segments, the selected look is a thumb that slides ---- */
+.cv-seg{display:inline-grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;position:relative;background:var(--well);border:1px solid var(--line);border-radius:calc(var(--radius-md) + 2px);padding:var(--space-2);gap:var(--space-2);flex:none}
+.cv-seg::before{content:'';position:absolute;top:2px;bottom:2px;left:2px;width:calc((100% - (var(--n,2) * 2px + 2px)) / var(--n,2));transform:translateX(calc(var(--i,0) * (100% + 2px)));border-radius:var(--radius-md);background:var(--thumb);border:1px solid var(--line);box-shadow:var(--lip-1);transition:transform .22s cubic-bezier(.4,0,.2,1)}
+.cv-seg__b{position:relative;z-index:1;height:calc(var(--control) - 6px);padding:0 var(--space-10);border:1px solid transparent;border-radius:var(--radius-md);background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-label);font-weight:500;cursor:pointer;line-height:1;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:5px;transition:color .15s}
+.cv-seg__b:hover{color:var(--text)}
+.cv-seg__b.cv-on{color:var(--text);font-weight:600}
+/* the label reserves its bold width (a hidden bold copy under it), so selecting a segment does not move the others */
+.cv-seg__t{display:inline-block}
+.cv-seg__t::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:600;pointer-events:none}
+.cv-seg--icons .cv-seg__b{padding:0 7px}
+.cv-seg__b .cv-icon{color:var(--text);opacity:var(--icon-dim);transition:opacity .15s}
+.cv-seg__b.cv-on .cv-icon,.cv-seg__b:hover .cv-icon{opacity:1}
+/* hued: the thumb takes the hue's edge and lip, so the selected segment reads like a button */
+.cv-seg--hued{background:color-mix(in oklab,var(--h) 14%,var(--well));border-color:color-mix(in oklab,var(--he) 45%,var(--line))}
+.cv-seg--hued::before{border-color:var(--he);box-shadow:0 1px 0 0 var(--he)}
+[data-theme="dark"] .cv-seg--hued{background:color-mix(in oklab,var(--h) 9%,var(--well));border-color:color-mix(in oklab,var(--he) 40%,var(--line))}
+
+/* ---- Switch ---- */
+.cv-switch{width:34px;height:20px;border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--well);position:relative;cursor:pointer;flex:none;padding:0;box-shadow:var(--lip-1);transition:background-color .15s,border-color .15s}
+.cv-switch::after{content:'';position:absolute;top:50%;left:2px;width:14px;height:14px;translate:0 -50%;border-radius:50%;background:var(--surface);border:1px solid var(--line-strong);transition:left .15s cubic-bezier(.4,0,.2,1)}
+.cv-switch.cv-on{background:var(--violet);border-color:var(--violet-edge);box-shadow:0 1px 0 0 var(--violet-edge)}
+.cv-switch.cv-on::after{left:calc(100% - 16px);background:#fff;border-color:var(--violet-edge)}
+
+/* ---- Checkbox: the same edge, lip and hover as an input; the tick is the icon set's check ---- */
+.cv-check{appearance:none;-webkit-appearance:none;width:var(--checkbox);height:var(--checkbox);margin:0;flex:none;cursor:pointer;display:inline-grid;place-content:center;border:1px solid var(--line);border-radius:5px;background:var(--input);box-shadow:var(--lip-1);transition:background-color .15s,border-color .15s,box-shadow .15s}
+.cv-check::before{content:'';width:12px;height:12px;background:var(--ink);opacity:0;transition:opacity .1s;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E") center/contain no-repeat}
+.cv-check:hover{border-color:var(--line-focus)}
+.cv-check:checked{background:var(--violet);border-color:var(--violet-edge);box-shadow:0 1px 0 0 var(--violet-edge)}
+.cv-check:checked::before{opacity:1}
+.cv-check:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cv-check-row{display:inline-flex;align-items:center;gap:var(--space-6);cursor:pointer;font-size:var(--fs-label);color:var(--text)}
+
+/* ---- Tabs ---- */
+.cv-tabs{position:relative;display:inline-flex;align-items:center;gap:var(--space-2);min-width:0;background:var(--well);border:1px solid var(--line);border-radius:calc(var(--radius-md) + 3px);padding:3px;flex:none;max-width:100%;overflow-x:auto;scrollbar-width:none}
+/* a tab strip too wide for its place scrolls sideways without a bar: it has no blank space to put one in */
+.cv-tabs::-webkit-scrollbar{display:none}
+/* the selected tab's plate: one element behind the tabs that slides (and resizes) to the tab picked; measured by the component */
+/* the bar variant: a panel's head — edge to edge, a line under it, the tabs sharing the width, the plate still sliding */
+.cv-tabs--bar{display:flex;width:100%;max-width:none;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:6px 8px;overflow:visible}
+.cv-tabs--bar .cv-tab{flex:1 1 0;min-width:0;justify-content:center;padding:0 8px}
+.cv-tabs--bar .cv-tabs__thumb{top:6px;bottom:6px}
+.cv-tabs__thumb{position:absolute;top:3px;bottom:3px;left:3px;width:0;border-radius:var(--radius-md);background:var(--thumb);border:1px solid var(--line);box-shadow:var(--lip-1);pointer-events:none;opacity:0;box-sizing:border-box}
+.cv-tab{height:var(--control-sm);padding:0 11px;border:1px solid transparent;border-radius:var(--radius-md);background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-body);font-weight:500;line-height:1;display:inline-flex;align-items:center;gap:var(--space-6);cursor:pointer;white-space:nowrap;transition:color .15s}
+.cv-tab:hover{color:var(--text)}
+.cv-tab{position:relative;z-index:1}
+.cv-tab.cv-on{color:var(--text);font-weight:600}
+.cv-tab__t{display:inline-block}
+.cv-tab__t::after{content:attr(data-t);display:block;height:0;overflow:hidden;visibility:hidden;font-weight:600;pointer-events:none}
+/* the count is always a small pill: dim while the tab is not selected, lit once it is — its hue when it has one */
+.cv-tab__n{display:inline-flex;align-items:center;justify-content:center;height:calc(var(--fs-label) + 4px);min-width:calc(var(--fs-label) + 4px);padding:0 5px;border-radius:calc(var(--radius-sm) - 1px);border:1px solid transparent;background:color-mix(in oklab,var(--text) 9%,transparent);color:var(--text-2);font-family:var(--font-mono);font-variant-numeric:tabular-nums;font-size:calc(var(--fs-label) - 1px);font-weight:600;line-height:1;transition:background-color .15s,color .15s,border-color .15s}
+.cv-tab:hover .cv-tab__n{color:var(--text)}
+.cv-tab.cv-on .cv-tab__n{background:var(--well);border-color:var(--line);color:var(--text)}
+.cv-tab.cv-on.cv-tab--hued .cv-tab__n{border-color:var(--he);background:var(--h);color:var(--ink)}
+/* the pages: a viewport that clips, a track one viewport wide that slides page by page (the component sets the
+   transform and, after the first placement, the transition); every page is laid out, off-screen ones inert */
+.cv-tabs-view{display:flex;flex-direction:column;gap:var(--space-10);min-width:0}
+.cv-tabs-view>.cv-tabs{align-self:flex-start}
+/* the viewport clips 4px outside the pages' box (negative margin keeps the layout), so a page's lip or a focus ring at its edge
+   still shows; the pages sit 8px apart on the track so the next page stays out of that margin */
+.cv-tabview{overflow:hidden;min-width:0;position:relative;padding:4px;margin:-4px}
+.cv-tabview__track{display:flex;align-items:stretch;width:100%;gap:8px;will-change:transform}
+.cv-tabview--fit .cv-tabview__track{align-items:flex-start}
+.cv-tabview__pane{flex:0 0 100%;min-width:0;box-sizing:border-box}
+.cv-tabview--fixed .cv-tabview__track{height:100%}
+.cv-tabview--fixed .cv-tabview__pane{overflow:auto;scrollbar-width:none}
+.cv-tabview--fixed .cv-tabview__pane::-webkit-scrollbar{display:none}
+/* the other motions stack the pages in one cell (same height rule) and move the one coming and the one going:
+   axis = shared axis X (a 32px step to the side, fading), fade = a cross-fade, none = cut */
+.cv-tabview--axis .cv-tabview__track,.cv-tabview--fade .cv-tabview__track,.cv-tabview--none .cv-tabview__track{display:grid;will-change:auto}
+.cv-tabview--axis .cv-tabview__pane,.cv-tabview--fade .cv-tabview__pane,.cv-tabview--none .cv-tabview__pane{grid-area:1/1}
+.cv-tabview--axis .cv-tabview__pane{transition:opacity .21s cubic-bezier(.4,0,.2,1) .09s,transform .3s cubic-bezier(.4,0,.2,1)}
+.cv-tabview--axis .cv-tabview__pane:not(.cv-on){transition:opacity .09s cubic-bezier(.4,0,1,1),transform .3s cubic-bezier(.4,0,.2,1)}
+.cv-tabview--axis .cv-tabview__pane--before{opacity:0;transform:translateX(-32px)}
+.cv-tabview--axis .cv-tabview__pane--after{opacity:0;transform:translateX(32px)}
+/* fade is a plain cross-fade: the two pages trade places over 420ms at once — no gap, no scale — so nothing blinks */
+.cv-tabview--fade .cv-tabview__pane{transition:opacity .42s cubic-bezier(.4,0,.2,1)}
+.cv-tabview--fade .cv-tabview__pane:not(.cv-on){opacity:0}
+.cv-tabview--none .cv-tabview__pane:not(.cv-on){visibility:hidden}
+/* while the motion is being switched the pages jump straight to their new places */
+.cv-tabview--switching,.cv-tabview--switching .cv-tabview__track,.cv-tabview--switching .cv-tabview__pane{transition:none!important}
+/* roll: the pages are the faces of a prism on its end, turning about the vertical axis (the component sets the face and
+   track transforms); the viewport gives the perspective and lets the turning faces show past its box */
+.cv-tabview--roll{perspective:1400px;perspective-origin:50% 50%;overflow:visible}
+.cv-tabview--roll .cv-tabview__track{display:grid;transform-style:preserve-3d;will-change:transform}
+.cv-tabview--roll .cv-tabview__pane{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:opacity .55s cubic-bezier(.4,0,.2,1)}
+.cv-tabview--roll .cv-tabview__pane:not(.cv-on){opacity:.72;pointer-events:none}
+.cv-tab:active{transform:translateY(1px)}
+
+/* ---- Label (18px) — three tiers: solid (a reference), outline (a fact), status (a condition); plus neutral ---- */
+.cv-label{display:inline-flex;align-items:center;gap:3px;height:var(--badge);padding:0 5px;border-radius:var(--radius-sm);font-size:var(--fs-badge);line-height:1;font-weight:600;white-space:nowrap;flex:none;border:1px solid transparent;font-family:var(--font-sans)}
+.cv-label--btn{cursor:pointer;font:inherit;font-size:var(--fs-badge);line-height:1;font-weight:600}
+.cv-label .cv-icon{width:12px;height:12px}
+/* solid: the pastel with its chroma eased by ~22% and an edge a step lighter, so a row of them sits quietly; soft ink text */
+.cv-label--solid{background:oklch(from var(--h) calc(l + .015) calc(c * .78) h);border-color:oklch(from var(--he) calc(l + .1) calc(c * .7) h);color:var(--ink-soft);font-weight:500}
+.cv-label--solid.cv-label--btn:hover{filter:brightness(.95)}
+.cv-label--dashed{border-style:dashed}
+/* soft: the dim rendering of a solid label (a dark-theme option) */
+.cv-label--solid.cv-label--soft{background:color-mix(in oklab,var(--hi) 7%,transparent);border-color:color-mix(in oklab,var(--hi) 24%,transparent);color:var(--hi)}
+.cv-label--solid.cv-label--soft.cv-label--btn:hover{filter:none;background:color-mix(in oklab,var(--hi) 14%,transparent);border-color:color-mix(in oklab,var(--hi) 40%,transparent)}
+/* outline: a quiet fact about the thing (a protocol): faint tint, hue edge, hue text, mono caps */
+.cv-label--outline{font-family:var(--font-mono);font-size:var(--fs-code-xs);letter-spacing:.04em;text-transform:uppercase;padding:2px 5px;height:auto;background:color-mix(in oklab,var(--h) 28%,transparent);border-color:color-mix(in oklab,var(--he) 70%,transparent);color:var(--hi)}
+[data-theme="dark"] .cv-label--outline{background:color-mix(in oklab,var(--hi) 5%,transparent);border-color:color-mix(in oklab,var(--hi) 40%,transparent)}
+/* status: one step under identity, two under actions */
+.cv-label--status{background:color-mix(in oklab,var(--h) 45%,transparent);border-color:color-mix(in oklab,var(--he) 55%,transparent);color:var(--hi)}
+.cv-label--status.cv-label--tall{height:20px;padding:0 7px 0 5px;gap:5px;font-size:var(--fs-label)}
+[data-theme="dark"] .cv-label--status{background:color-mix(in oklab,var(--hi) 9%,transparent);border-color:color-mix(in oklab,var(--hi) 28%,transparent)}
+/* plain status text (no box): an in-progress word with a spinner */
+.cv-label--text{background:none;border-color:transparent;color:var(--text-2);font-size:var(--fs-label);font-weight:500;gap:5px;padding:0}
+.cv-label--text .cv-icon{color:var(--text);opacity:var(--icon-dim)}
+/* neutral: muted ground, line edge, secondary text */
+.cv-label--neutral{background:var(--well);border-color:var(--line);color:var(--text-2);font-weight:500}
+.cv-label--neutral.cv-label--btn:hover{border-color:var(--line-focus)}
+/* neutral + soft: the quiet one — no line, a fill one step above the surface, tertiary text (for a list where many sit together) */
+.cv-label--neutral.cv-label--soft{background:color-mix(in oklab,var(--text) 5%,transparent);border-color:transparent;color:var(--text-3);font-weight:500}
+[data-theme="dark"] .cv-label--neutral.cv-label--soft{background:color-mix(in oklab,var(--text) 8%,transparent);border-color:transparent}
+[data-theme="dark"] .cv-label--neutral{background:color-mix(in oklab,var(--text) 6%,transparent);border-color:color-mix(in oklab,var(--text) 16%,transparent)}
+.cv-label--mono{font-family:var(--font-mono)}
+.cv-label--strike{text-decoration:line-through}
+/* on a text line the CJK text sits ~1px high in its line box: lift the label to meet it */
+.cv-label--lift{position:relative;top:-1px}
+
+/* ---- Chip (24px): a member of a list — plain, solid hue, dashed, mono; removable; the folded "+N" ---- */
+.cv-chip{display:inline-flex;align-items:center;gap:1px;height:var(--tile);padding:0 var(--space-8);border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--input);color:var(--text);font:inherit;font-size:var(--fs-label);font-weight:500;line-height:1;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis;transition:border-color .15s}
+.cv-chip--btn{cursor:pointer}
+.cv-chip--btn:hover{border-color:var(--line-focus)}
+.cv-chip--solid{background:oklch(from var(--h) calc(l + .015) calc(c * .78) h);border-color:oklch(from var(--he) calc(l + .1) calc(c * .7) h);color:var(--ink-soft);font-weight:600}
+.cv-chip--solid.cv-chip--btn:hover{border-color:oklch(from var(--he) calc(l + .1) calc(c * .7) h);filter:brightness(.95)}
+.cv-chip--dashed{border-style:dashed}
+.cv-chip--mono{font-family:var(--font-mono);background:var(--well);color:var(--text-2)}
+[data-theme="dark"] .cv-chip--mono{background:color-mix(in oklab,var(--text) 6%,transparent);border-color:color-mix(in oklab,var(--text) 16%,transparent)}
+.cv-chip--more{background:none;border-color:transparent;color:var(--text-2);font-family:var(--font-mono);padding:0 5px}
+.cv-chip--more:hover{background:var(--hover);border-color:transparent;color:var(--text)}
+.cv-chip--removable{padding-right:2px}
+.cv-chip__x{width:18px;height:18px;border:0;background:none;color:inherit;opacity:.6;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;border-radius:var(--radius-sm);padding:0;margin-left:3px}
+.cv-chip__x:hover{opacity:1;background:color-mix(in oklab,#fff 55%,transparent)}
+.cv-chip--mono .cv-chip__x:hover{background:var(--hover)}
+[data-theme="dark"] .cv-chip__x:hover{background:color-mix(in oklab,var(--hi,var(--text)) 18%,transparent)}
+
+/* ---- Count: just a number; zero turns amber ---- */
+.cv-count{font-family:var(--font-mono);font-size:var(--fs-code);font-weight:500;color:var(--text-2);min-width:26px;background:none;border:1px solid transparent;cursor:default;padding:0 var(--space-6);height:22px;border-radius:var(--radius-sm);font-variant-numeric:tabular-nums;flex:none;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+button.cv-count{cursor:pointer}
+button.cv-count:hover{background:var(--hover);color:var(--text)}
+.cv-count--hued{color:var(--hi);font-weight:700}
+.cv-count--lg{font-size:var(--fs-title);font-weight:600;color:var(--text)}
+.cv-count--lg.cv-count--hued{color:var(--hi);font-weight:700}
+/* locate: a count that leads to what it counts. It reads as a small control — an edge, a face, a target mark before the
+   number; hover takes the primary hue. With a hue (the caller gives one for 0) the whole pill takes that hue. */
+.cv-count--locate{gap:4px;min-width:0;padding:0 7px 0 5px;border-color:var(--line);background:var(--input);color:var(--text);transition:border-color .15s,background-color .15s,color .15s}
+.cv-count--locate .cv-icon{width:13px;height:13px;flex:none;color:var(--text-3);transition:color .15s}
+button.cv-count--locate:hover{background:var(--violet-soft);border-color:var(--violet-edge);color:var(--text)}
+button.cv-count--locate:hover .cv-icon{color:var(--violet-ink)}
+button.cv-count--locate:focus-visible{outline:none;border-color:var(--line-focus);box-shadow:var(--focus-ring)}
+.cv-count--locate.cv-count--hued{color:var(--hi);border-color:color-mix(in oklab,var(--he) 55%,transparent);background:color-mix(in oklab,var(--h) 32%,transparent)}
+.cv-count--locate.cv-count--hued .cv-icon{color:var(--hi)}
+button.cv-count--locate.cv-count--hued:hover{background:color-mix(in oklab,var(--h) 55%,transparent);border-color:var(--he);color:var(--hi)}
+button.cv-count--locate.cv-count--hued:hover .cv-icon{color:var(--hi)}
+
+/* ---- preview chrome (the previews only) ---- */
+/* the preview root paints the ground itself (a viewer may keep only the root element, not the body's classes) and fills the frame */
+.cv-preview{margin:0;padding:var(--space-14) var(--space-16);display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center;align-content:flex-start;background:var(--ground);color:var(--text);min-height:100vh;box-sizing:border-box}
+body.cv-preview{padding:0;display:block}
+.cv-preview--col{flex-direction:column;align-items:stretch}
+.cv-preview__row{display:flex;flex-wrap:wrap;gap:var(--space-8);align-items:center;width:100%}
+.cv-preview__cap{width:100%;font-size:var(--fs-label);color:var(--text-3);margin-top:var(--space-4)}
+.cv-preview__code{background:var(--code);border:1px solid var(--code-edge);border-radius:var(--radius-md);padding:var(--space-8);display:inline-flex;gap:var(--space-8);align-items:center}
+/* QrCode: black on white whatever the theme; the box is the code's own ground */
+.cv-qr{display:block;border-radius:var(--radius-md);box-shadow:0 0 0 1px var(--line);background:#fff}
+.cv-qr__bg{fill:#fff}
+.cv-qr__ink{fill:#111}
+.cv-qr--overflow{display:flex;align-items:center;justify-content:center;box-sizing:border-box;padding:12px;background:var(--well);color:var(--text-3);font-size:var(--fs-label);text-align:center;line-height:1.45}
+
+/* SideNav: the width animates between wide / narrow / hidden; the inner column keeps the target width so the labels fade
+   rather than reflow; the icon column stays put */
+.cv-snav{position:relative;flex:none;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;transition:width .24s cubic-bezier(.4,0,.2,1)}
+.cv-snav__in{display:flex;flex-direction:column;gap:6px;box-sizing:border-box;flex:1;min-height:0;transition:width .24s cubic-bezier(.4,0,.2,1)}
+/* every icon — header, items, toggle — sits on one column: 16px in, 20px wide, so the rail (52) centres it and a fold
+   moves nothing but the text */
+.cv-snav__h{position:relative;display:flex;align-items:center;gap:8px;min-height:var(--control);padding:0 36px 0 17px;color:var(--text)}
+.cv-snav__h .cv-snav__ico{color:var(--text-2);transition:opacity .18s}
+/* the fold toggle: wide, at the header's right end; narrow, on the icon column (left animates with the width, so it rides the edge) */
+.cv-snav__tg{position:absolute;top:50%;left:calc(100% - 28px);transform:translateY(-50%);width:20px;height:24px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:var(--radius-sm);background:transparent;color:var(--text-3);cursor:pointer;transition:left .24s cubic-bezier(.4,0,.2,1),color .15s,background-color .15s}
+.cv-snav__tg:hover{background:var(--well);color:var(--text)}
+.cv-snav__tg:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.cv-snav__title{flex:1;min-width:0;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:opacity .18s}
+/* the list is the only part that scrolls (give the nav a bounded height and the header and footer stay put) */
+.cv-snav__list{position:relative;display:flex;flex-direction:column;gap:2px;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;padding:2px 0;scrollbar-width:none}
+/* no bar: the items run edge to edge, so there is no blank space for one */
+.cv-snav__list::-webkit-scrollbar{display:none}
+/* the plate under the chosen item is a flat fill: no stroke, no lip */
+.cv-snav__item{position:relative;z-index:1;display:flex;align-items:center;gap:8px;min-height:var(--control);padding:5px 8px 5px 16px;border:1px solid transparent;border-radius:var(--radius-md);background:transparent;color:var(--text-2);font:inherit;font-size:var(--fs-body);text-align:left;cursor:pointer;width:100%;box-sizing:border-box;overflow:hidden;transition:color .15s,background-color .15s}
+.cv-snav__item:hover{background:var(--well);color:var(--text)}
+.cv-snav__item.cv-on,.cv-snav__item.cv-on:hover{background:var(--thumb);color:var(--text);font-weight:600}
+.cv-snav__item:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.cv-snav__item--off{opacity:.45;cursor:default}
+.cv-snav__ico{display:inline-flex;width:var(--snav-ico,20px);flex:none;justify-content:center;align-items:center;color:inherit}
+.cv-snav__img{display:block;width:var(--snav-ico,20px);height:var(--snav-ico,20px);border-radius:calc(var(--snav-ico,20px) * .25);object-fit:cover}
+.cv-snav__img--tint{border-radius:0;background:currentColor;-webkit-mask:var(--img) center/contain no-repeat;mask:var(--img) center/contain no-repeat}
+.cv-snav__initial{display:inline-grid;place-content:center;width:18px;height:18px;border-radius:var(--radius-sm);background:var(--well);border:1px solid var(--line);font-size:var(--fs-badge);font-weight:600;line-height:1}
+.cv-snav__t{display:flex;flex-direction:column;min-width:calc(var(--snav-w,220px) - var(--snav-ico,20px) - 34px);flex:1;line-height:1.3;transition:opacity .18s}
+.cv-snav__item:has(.cv-snav__count) .cv-snav__t{min-width:0}
+.cv-snav__label{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-snav__sub{font-size:var(--fs-badge);color:var(--text-3);font-weight:400;font-family:var(--font-mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cv-snav__tags{display:flex;flex-wrap:wrap;gap:3px 4px;margin-top:3px}
+.cv-snav__fly .cv-snav__tags{margin-top:4px}
+.cv-snav__count{flex:none;font-family:var(--font-mono);font-size:var(--fs-badge);color:var(--text-3);transition:opacity .18s}
+.cv-snav__foot{margin-top:auto;padding:4px 8px}
+.cv-snav--narrow .cv-snav__title,.cv-snav--narrow .cv-snav__t,.cv-snav--narrow .cv-snav__count{opacity:0;pointer-events:none}
+.cv-snav--narrow .cv-snav__item{padding-right:0}
+.cv-snav--narrow .cv-snav__tg{left:calc(17px + (var(--snav-ico,20px) - 20px) / 2)}
+.cv-snav--narrow .cv-snav__h .cv-snav__ico{opacity:0}
+/* the floating label of a narrow item: fixed to the viewport beside the item, never inside the list's clipping */
+.cv-snav__fly{position:fixed;z-index:1000;transform:translateY(-50%);display:flex;flex-direction:column;gap:1px;background:var(--surface);border:1px solid var(--line);color:var(--text);padding:5px 9px;border-radius:var(--radius-md);font-size:var(--fs-label);line-height:1.35;white-space:nowrap;box-shadow:var(--lip-2),var(--pop);pointer-events:none;animation:cv-pop-in .12s var(--ease)}
+.cv-snav__fly-t{font-weight:600}
+.cv-snav__fly-s{font-size:var(--fs-badge);color:var(--text-3);font-family:var(--font-mono)}
+.cv-snav--hidden{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.cv-snav,.cv-snav__in,.cv-snav__item,.cv-snav__t,.cv-snav__title,.cv-snav__tg{transition:none!important} }

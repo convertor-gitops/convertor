@@ -1,352 +1,546 @@
-# Plan 编排协议与 Rust 核心
+# Plan 编排模型与前端 JSON 契约
 
-状态：Rust v1 已实现。本文对应 `crates/convertor/src/core/plan.rs`、`core/evaluator.rs`，示例使用实际 Serde 编码。
+[`convertor_model::plan::Plan`](../crates/convertor-model/src/plan.rs) 保存用户写下的编排意图。每次取源后，同一份 Plan 对当前快照重新求值。预览命中、自动生成的组和规则桶都留在本次求值中。
 
-## 模块布局
+**前端实现以本文和 [plan-example.json](plan-example.json) 为准。** 从 [Plan 总览](#plan) 确定表单结构，按 [JSON 读写](#json-读写) 实现序列化，再用[双来源示例](#示例推演)核对成员顺序、引用和策略覆盖。
 
-采用 `foo.rs + foo/`，入口统一导出公开类型，调用方继续使用 `core::plan::*` 和 `core::evaluator::*`。
+本文定义编辑器保存的 Plan。预览和 URL 导出遵循[第一要义](principles.md)，客户端交付视图见[架构契约](architecture.md)。当前工作台的 TypeScript 类和 HTTP 接口尚未接入这套模型。
 
-| 入口 | 子模块职责 |
-| --- | --- |
-| `core/plan.rs` | Plan 聚合根、ID 与类型导出 |
-| `core/plan/` | source、predicate、grouping、group、target、rule、output、validation、codec |
-| `core/evaluator.rs` | evaluate/evaluate_report 入口、执行上下文和输入一致性检查 |
-| `core/evaluator/` | model、matching、source、grouping、source_group、custom_group、rules、output |
+## Plan
 
-## 1. 边界与执行入口
-
-Plan 保存编排定义，不保存某次订阅返回的节点列表。订阅更新后，同一份 Plan 对新的 Profile 重新求值。
-
-```text
-调用方读取 Source.input、解析同 client 配置、解析外部依赖
-    ↓
-EvaluationSource[] + ResolvedDependencies
-    ↓ evaluate(&plan, &sources, &dependencies)
-EvaluationReport { nodes, groups, profile?, diagnostics, trace, base_groups }
-    ↓ profile.render(&mut content)
-Surge / Clash 配置文本
-```
-
-- 全部实现位于现有 convertor crate；输入和结果复用 Profile。
-- Evaluator 同步、无 I/O，不修改输入；不调用旧 `convert/organize_*`。
-- 同一次执行全部 Source 使用 `Plan.client`，不进行跨格式转换。
-- URL 是调用方已经拼好的完整 HTTP(S) 地址，`subscription::SubscriptionFetcher` 不追加 `flag`，不识别提供商 API 约定。
-- 不新增用户系统、外部方案存储、WASM 或加密。
-- Plan 使用 `CVP + codec version + raw DEFLATE + Base64URL` 编码到 GET URL；服务端不保存方案。
-- 工作台通过 `SourceProfile` 固定一次预览的输入，最终 GET 请求仍重新加载来源。接口契约见 [编排工作台 API](workbench-api.md)。
-
-```rust
-use convertor::core::evaluator::{evaluate_report, EvaluationSource, ResolvedDependencies};
-use convertor::core::plan::Plan;
-
-// plan、sources、dependencies 由调用方准备。
-let result = evaluate_report(&plan, &sources, &dependencies);
-let profile = result.profile.ok_or("evaluation is blocked")?;
-let mut content = String::new();
-profile.render(&mut content, plan.client)?;
-```
-
-严格入口 `evaluate` 仍返回 `EvaluationError`。`evaluate_report` 会保留已求值节点、组和追踪，但有错误级诊断时不返回 Profile。
-
-## 2. 聚合与字段
+树中 `字段: 类型` 表示结构体字段，`变体(类型)` 表示枚举的一个分支。`Vec<T>` 下展开的是单个元素。来源、标签、自动分组、策略组和自动规则分桶的 ID 各自包装一个 `u32`，在 JSON 中直接写数字。
 
 ```text
 Plan
-├── sources：输入、节点标注、来源过滤
-├── grouping_policies：对全量可用节点逐层分桶并直接输出
-├── groups：自定义组及其 member_selectors
-├── rules：有序规则程序
-└── output：输出根、额外节点、兜底和基础配置来源
+├── sources: Vec<Source>                        逻辑订阅源
+│   ├── id: SourceId
+│   ├── name: String
+│   ├── links: BTreeMap<ClientType, SourceLink>
+│   ├── prefix: Option<String>
+│   └── exclude: Option<ExcludeSelector>
+├── custom_proxies: Vec<Proxy>                  自建节点
+├── tags: Vec<TagPlan>                          打标声明
+│   ├── id: TagId
+│   ├── name: String
+│   └── selector: TagSelector
+├── automatic_groupings: Vec<AutomaticGroupingPlan>
+│   ├── id: AutomaticGroupingId
+│   ├── scope: ProxySelector                    哪些节点参与分组
+│   └── levels: Vec<GroupLevel>                 每层按什么分、怎样选
+├── groups: Vec<GroupPlan>                      一条声明对应一个策略组
+│   ├── id: GroupId
+│   ├── name: String
+│   ├── strategy: GroupStrategy
+│   └── members: Vec<GroupMember>
+│       ├── Policy(PolicyRef)                   明确引用一个策略
+│       └── Select(PolicySelector)              动态取得一批成员
+├── automatic_rule_sets: Vec<AutomaticRuleSetPlan>
+│   ├── id: AutomaticRuleSetId
+│   ├── scope: SourceScope                      哪些来源参与分桶
+│   ├── grouping: RuleGrouping                  合并或按来源分开
+│   └── exclude: Vec<RuleMatch>                 哪些上游规则不进桶
+└── rules: RulePlan                             整张有序规则表
+    └── members: Vec<RuleMember>
+        ├── Rule(Rule)                          手写一条规则
+        └── Select
+            ├── selector: RuleSelector          从上游取规则或规则集
+            └── override_target: Option<PolicyRef>
 ```
 
-表达式归所属实体管理，不设全局表达式表或节点容器。
+- **节点路径**　[来源](#source)中的有效节点与[自建节点](#proxy)合并后，[打标](#tagplan)和[节点选择](#selector)为[自动分组](#automaticgroupingplan)与[自定义组](#groupplan)提供输入。
+- **规则路径**　[自动分桶](#automaticrulesetplan)产生可引用的规则集。[规则表](#ruleplan)决定取哪条规则、怎样引入、放在什么位置。两条路径共用 [PolicyRef](#policyref)。
+- **保存边界**　七个顶层字段都可省略。`{}` 可反序列化为 `Plan::default()`，其中各列表和 `rules.members` 均为空。编辑与保存无需上游快照。目标客户端在取源、交付时传入。
+- **实现边界**　当前 crate 已提供节点条件的编译和匹配、规则选择与分桶。下文的自动组生成和组成员装配描述声明语义，完整的分组求值和客户端配置交付仍需由管线实现。
 
-| Plan 字段 | Rust 类型 | 意义 |
-| --- | --- | --- |
-| version | u16 | 当前只接受 1 |
-| client | ProxyClient | `surge` 或 `clash`，统一输入及输出格式 |
-| sources | Vec<Source> | 来源顺序，也是节点遍历顺序的第一依据 |
-| grouping_policies | Vec<GroupingPolicy> | 多个独立的自动分组策略；每项策略的顶层组天然是输出根 |
-| groups | Vec<CustomGroup> | 由用户直接维护的组 |
-| rules | RuleProgram | `Vec<RuleBlock>`，严格按顺序执行 |
-| output | Output | 输出资源的可达性和基础配置 |
+## JSON 读写
 
-`SourceId`、`GroupId`、`GroupingPolicyId` 是独立的 u32 新类型，JSON 中为数字。各类型内部 ID 唯一；ID 不由展示名计算。
+### 编辑器保存什么
 
-### Source
+| 操作 | 写入位置 | 需要保留的语义 |
+|---|---|---|
+| 给同一订阅增加另一个客户端入口 | `sources[].links` | 共用一个来源 ID。切换预览端不会删掉其他端的链接 |
+| 编辑排除条件或打标条件 | `sources[].exclude`、`tags[].selector` | 前者命中即排除，后者命中即打标。两者都不能引用标签 |
+| 调整自动分组的层级 | `automatic_groupings[].levels` | 每层的维度和策略一起移动 |
+| 排序组成员或规则 | `groups[].members`、`rules.members` | 以数组顺序为准，每条手写规则占一项 |
+| 借用上游规则 | `rules.members[].select` | 单条规则在 `selector.rule.source` 选来源。规则集引用 `automatic_rule_sets` 中的分桶声明 |
+| 切换继承或覆盖目标 | `rules.members[].select.override_target` | 继承时省略该字段，覆盖时写入一个 `PolicyRef`。原始桶键不变 |
 
-| 字段 | 意义 |
-| --- | --- |
-| id | 来源身份 |
-| name | 来源显示名，也是 Source 分桶的命名片段 |
-| input | `Remote { url }` 或 `Inline { content }` |
-| annotations | 按节点条件追加标签，默认空列表 |
-| node_filter | 可选节点 predicate；缺省/null 表示保留全部 |
+目标客户端、展开状态、搜索词、快照和预览结果保存在 Plan 外。预览加载中、失败、过期或出现冲突时，用户仍可编辑 Plan 和导出 URL。链接中的来源地址及认证信息按订阅凭据处理。
+
+### 从 Rust 类型到 JSON
+
+结构体沿用树中的字段名。枚举按下表区分，特别注意同一个 `SourceId` 在不同选择器中的嵌套层次。
+
+| 类型 | JSON 示例 |
+|---|---|
+| `Selector<T>` | `{"op":"all","args":[]}`、`{"op":"not","args":{"op":"any","args":[]}}`。一层 `not` 只接一棵子树 |
+| `ExcludeCondition`、`NodeCondition` | `{"field":"region","test":"US"}`。无参数的自建条件写作 `{"field":"is_custom"}`，仅后者可用 |
+| `StringMatch` | `{"op":"contains","value":"家宽"}`、`{"op":"regex","value":{"pattern":"^HK","case_insensitive":true}}` |
+| `TagSelector` | `{"op":"atom","args":{"field":"source","test":7}}` |
+| `ProxySelector` | `{"op":"atom","args":{"node":{"field":"source","test":7}}}` 或 `{"op":"atom","args":{"has_tag":9}}` |
+| `GroupDimension`、`GroupStrategy` | `"region"`、`{"tag":9}` 和 `{"kind":"select"}`。策略参数与 `kind` 同级 |
+| `PolicyRef` | `{"builtin":"DIRECT"}` 或 `{"named":"A-美国"}` |
+| `GroupMember` | `{"policy":{"named":"常用"}}` 或 `{"select":{"top_level_groups":11}}` |
+| `SourceScope`、`RuleGrouping` | `"all"` 或 `{"only":[7,2]}`，分桶方式为 `"merged"` 或 `"per_source"` |
+| `RuleMember::Rule` | `{"rule":{"condition":"match_all","target":{"named":"常用"}}}` |
+| `RuleMember::Select` | `{"select":{"selector":{"rule_set":{"all":30}},"override_target":{"named":"常用"}}}` |
+| `RuleMatch` | `"subscription_host"` 或 `{"exact":{"domain":"example.com"}}` |
+
+未单独标注的枚举变体使用 `snake_case`，如 `DomainSuffix` 写作 `domain_suffix`。除表中带 `op`、`field`、`kind` 的枚举外，无参数变体写作字符串，有参数的变体写作单键对象。协议标识按 [Proxy 对照表](#proxy) 写入。
+
+顶层字段按缺省值补齐，未知顶层字段会被拒绝。`Option<T>` 接受字段省略或 `null`，有值时直接写入 `T`。普通列表按结构要求提供，例如 `GroupPlan.members` 和 `AutomaticGroupingPlan.levels` 必须存在。读写往返比较反序列化后的模型，允许默认值补齐、空选项省略和集合顺序规范化。
+
+## Source
+
+[来源定义](../crates/convertor-model/src/plan/source.rs) · [客户端类型](../crates/convertor-model/src/client.rs)
+
+```text
+Source
+├── id: SourceId(u32)
+├── name: String
+├── links: BTreeMap<ClientType, SourceLink>
+│   ├── ClientType
+│   │   ├── Surge
+│   │   ├── Shadowrocket
+│   │   └── Mihomo
+│   └── SourceLink
+│       ├── url: String
+│       ├── user_agent: Option<String>
+│       ├── query: Vec<(String, String)>
+│       └── basic_auth: Option<BasicAuth>
+│           ├── username: String
+│           └── password: String
+├── prefix: Option<String>
+└── exclude: Option<ExcludeSelector>
+```
+
+`SourceId` 标识逻辑来源。改显示名或替换某端的 URL 时可以保留同一个 ID。`links` 用 `surge`、`shadowrocket`、`mihomo` 作键，同端重复键会被拒绝。`query` 按顺序保留同名参数，缺省为 `[]`。`basic_auth` 只用于对应入口。
+
+`prefix` 和 `exclude` 作用于本源的节点。规则的采纳位置和目标覆盖统一写在 `rules.members` 中。来源页若提供「沿用自家规则」操作，应与规则页编辑同一份声明。
+
+## Proxy
+
+[节点定义](../crates/convertor-model/src/profile/proxy.rs) · [协议标识](../crates/convertor-model/src/profile/proxy/protocol.rs) · [中继引用](../crates/convertor-model/src/profile/proxy/relay.rs)
+
+`custom_proxies` 与 Profile 共用 `Proxy`。自建节点没有订阅源 ID，打标和分组时可通过 `IsCustom` 选中。
+
+```text
+Proxy
+├── name: String
+├── protocol: ProxyProtocol                    按 kind 选择一份协议配置
+│   ├── endpoint: Endpoint                     仅限具有固定远端的协议
+│   │   ├── server: Host
+│   │   └── port: u16
+│   ├── …                                      协议认证、传输及其专属选项
+│   ├── outbound: Option<OutboundOptions>       接口、UDP、TFO 等出站选项
+│   └── extra: ExtraFields                     未建模的同端扩展
+├── relay: Option<ProxyRelay>
+│   ├── Named(String)
+│   └── Uuid(Uuid)
+├── probe: Option<ProxyProbe>
+│   ├── url: Option<HttpUrl>
+│   ├── timeout_secs: Option<NonZeroU64>
+│   └── udp: Option<String>
+└── comment: Option<String>
+```
 
 ```json
 {
-  "id": 1,
-  "name": "BosLife",
-  "input": { "kind": "remote", "url": "https://example.com/sub?token=example&flag=surge" },
-  "annotations": [
-    {
-      "when": { "op": "atom", "args": { "field": "name", "test": { "op": "one_of", "value": ["🇺🇸 美国 07", "🇺🇸 美国 08", "🇺🇸 美国 09", "🇺🇸 美国 10"] } } },
-      "add_tags": ["家宽"]
-    }
-  ],
-  "node_filter": null
+  "name": "自建出口",
+  "protocol": {
+    "kind": "snell",
+    "endpoint": { "server": "192.0.2.10", "port": 443 },
+    "version": 4,
+    "psk": "example",
+    "shadow_tls": { "version": 3, "sni": "example.com", "password": "example" },
+    "outbound": { "udp": true }
+  },
+  "relay": { "named": "入口组" },
+  "probe": { "url": "https://probe.example/test", "timeout_secs": 4 }
 }
 ```
 
-这是一条用户维护的名称匹配知识，并不自动访问 BosLife 官网。供应商改名后，需更新标注；无匹配会给出诊断。
+- **编辑器迁移**　原有字符串 `protocol` 变为对象，以 `protocol.kind` 选择表单。常规远端的 `server` 和 `port` 迁入 `protocol.endpoint`。Mieru 支持端口范围，使用 `protocol.server` 和 `protocol.port`（见 [Mieru 示例](proxy-examples.json#L366)），认证与传输配置按协议迁移，`test_url` 和 `test_timeout_secs` 迁入 `probe.url` 和 `probe.timeout_secs`。本版不兼容先前的扁平节点 JSON。切换协议时要明确处理原参数，切换交付客户端时保留节点原样。
+- **字段归属**　[`Host`](../crates/convertor-model/src/profile/proxy/host.rs) 使用单个字符串保存域名、IPv4 或 IPv6，不执行 DNS 查询。主机和端口分开填写。WireGuard 将地址放在各自的 `peers[].endpoint`，Tailscale 以 `auth` 表达登录，External 只保存程序声明。中继 UUID 与节点认证 UUID 相互独立。节点探测地址使用 [`HttpUrl`](../crates/convertor-model/src/http_url.rs)，与组和供应的测速配置分开。
+- **协议约束**　`tuic` 使用 `token`，`tuic-v5` 使用 `uuid` 和 `password`。WireGuard 私钥使用 `{"inline":"…"}` 或 `{"keystore":"…"}`。Tailscale 登录使用 `{"auth_key":"…"}` 或 `"interactive"`。保留 `false`、空密码和显式空列表的含义。已建模字段直接写入协议对象，未知原生字段放入 `protocol.extra`，不会用其覆盖已建模字段。
+- **输入与交付**　[`ProxyProtocol`](../crates/convertor-model/src/profile/proxy/protocol.rs) 持有配置，`kind()` 返回用于分组、能力查询的 `ProxyProtocolKind`。下表列出判别值。每种类型均有 [JSON 样本](proxy-examples.json) 和 [字段依据](proxy-parameters.md)。样本使用占位凭据，适用于模型测试。可交付范围见[客户端能力说明](client-capabilities.md)。
 
-所有标注读取同一份原始节点与原始标签，然后合并标签，再运行 `node_filter`。A 标注新增的标签不会成为本轮 B 标注的输入；调整标注顺序不改变最终标签集合。
+| 变体 | JSON | 变体 | JSON | 变体 | JSON |
+|---|---|---|---|---|---|
+| `Http` | `http` | `Vmess` | `vmess` | `External` | `external` |
+| `Https` | `https` | `Vless` | `vless` | `Lua` | `lua` |
+| `H2Connect` | `h2-connect` | `Trojan` | `trojan` | `SSH` | `ssh` |
+| `Http2` | `http2` | `Hysteria` | `hysteria` | `Masque` | `masque` |
+| `Http3` | `http3` | `Hysteria2` | `hysteria2` | `TrustTunnel` | `trust-tunnel` |
+| `Socks5` | `socks5` | `Tuic` | `tuic` | `Mieru` | `mieru` |
+| `Socks5Tls` | `socks5-tls` | `TuicV5` | `tuic-v5` | `Sudoku` | `sudoku` |
+| `SS` | `ss` | `AnyTls` | `anytls` | `ShadowQuic` | `shadowquic` |
+| `SSR` | `ssr` | `WireGuard` | `wireguard` | `Juicity` | `juicity` |
+| `Snell` | `snell` | `Tailscale` | `tailscale` | `Brook` | `brook` |
+| `EasyTier` | `easytier` | `ZeroTier` | `zerotier` | `Relay` | `relay` |
+| `OpenConnect` | `openconnect` | `OpenVpn` | `openvpn` | | |
 
-来源过滤作用于所有消费路径：自动分组、节点选择、原组展开/保留、规则 Preserve 和额外节点。原组中被过滤节点被移除；规则直接保留一个被过滤节点会报错。
+读取时 `TrustTunnel` 也接受 `trusttunnel`。`ProxyProtocol::Relay` 表示协议，`Proxy.relay` 表示中继关系。
 
-## 3. Predicate
+## TagPlan
 
-```rust
-pub enum Predicate<P> {
-    All(Vec<Self>),
-    Any(Vec<Self>),
-    Not(Box<Self>),
-    Atom(P),
-}
-```
-
-- `All([])` 为真，`Any([])` 为假。
-- `StringMatch` 支持 Equals、OneOf、Contains、StartsWith、EndsWith、Regex。
-- 普通字符串匹配区分大小写；OneOf 按完整字符串精确匹配，不按列表顺序重排节点。
-- Regex 使用 Rust regex，匹配任意子串；需要整串匹配时显式写 `^...$`。
-- 正则的 `case_insensitive` 必须显式提供；无效表达式在验证阶段拒绝。
-
-```json
-{"op":"regex","value":{"pattern":"^香港.*","case_insensitive":false}}
-```
-
-| 原子类型 | 支持字段 |
-| --- | --- |
-| NodePredicate | Name / Protocol / Server 使用 StringMatch；Port(u16)；HasTag(String) |
-| GroupPredicate | Name / Kind 使用 StringMatch，仅针对来源原始组 |
-| BaseGroupPredicate | Name(StringMatch)、Depth(usize)、Dimension { dimension, value } |
-| RulePredicate | Kind / Value / OriginalTargetName 使用 StringMatch |
-
-`HasTag("家宽")` 判断标签存在，不解析名称。前端勾选几个节点可转为 `Name(OneOf(...))`；同名节点都会被匹配。原始组或规则中的名字引用若对应多个资源，则报歧义。
-
-## 4. GroupingPolicy：逐层分桶
-
-```rust
-pub struct GroupingPolicy {
-    pub id: GroupingPolicyId,
-    pub group_by: Vec<NodeDimension>,
-    pub strategy: GroupStrategy,
-}
-
-pub enum NodeDimension {
-    Region,
-    Source,
-    Protocol,
-    HasTag(String),
-}
-```
-
-每个策略处理所有来源标注、过滤后的节点，没有独立的节点范围字段。
-
-`group_by` 顺序是从外到内的分组层级。每层在当前父桶内部再次分桶；中间组引用直接子组，最后一层引用节点。
+[标签定义](../crates/convertor-model/src/plan/tag.rs)
 
 ```text
-[Region, Source]                     [Source, Region]
-香港                                 source-a
-├── 香港-source-a                   ├── source-a-香港
-└── 香港-source-b                   └── source-a-美国
-美国                                 source-b
-├── 美国-source-a                   ├── source-b-香港
-└── 美国-source-b                   └── source-b-美国
+TagPlan
+├── id: TagId(u32)
+├── name: String
+└── selector: TagSelector
 ```
 
-图中省略地区预设名称中的图标和“组”字；实际沿用项目 `group_by_region` 的 `Region::policy_name()`，例如 `🇭🇰 香港组-source-a`。
+每个标签独立匹配合并后的节点池。一个节点可命中多个标签。后续选择通过 `TagId` 引用标签，交付给客户端时擦除标签。
 
-| 维度 | 身份值 | 名称片段 |
-| --- | --- | --- |
-| Region | 现有 Region.code；未知为 `unknown` | 现有地区预设名称；未知为“未识别地区” |
-| Source | 来源 ID 的十进制字符串 | Source.name |
-| Protocol | 协议名 | 协议名 |
-| HasTag(tag) | `true` / `false` | 标签名 / “非标签名” |
+## Selector
 
-- 每层名称由根到当前层的片段以 `-` 连接，不引入命名模板。
-- 地区识别和顺序沿用现有逻辑；只消费地区桶，不附加旧的家宽合成组。
-- 其他维度保持首次出现顺序；桶内保持输入节点顺序。
-- 空维度列表非法；空桶不生成组，节点删空时整条空路径消失。
-- 多策略互相独立，同一节点可参与多个组树，但输出节点定义只保留一份。
-- 每项策略生成的顶层基础组直接进入最终输出，不需要自定义包装组。
-- 没有任何分组策略也是合法 Plan：全部保留节点平铺输出，且不生成策略组。
-- 基础组 identity 由策略 ID 和完整维度值路径确定，来源改名不会改变身份。
-- 自动生成的重名用确定的数字后缀消歧；相同输入结果一致。输入变化可能改变冲突后缀，不把输出名当作身份。
+[节点选择器](../crates/convertor-model/src/plan/selector.rs) · [匹配实现](../crates/convertor-model/src/plan/selector/matching.rs)
 
-`Evaluation.base_groups` 暴露 `identity、policy、name、output_name、depth、parent、dimensions`。`name` 是选择阶段的预设名，`output_name` 是最终消歧后的名称；未被输出引用的组为 None。深度从 1 开始。
+```text
+Selector<T>
+├── All(Vec<Self>)                    所有子条件成立
+├── Any(Vec<Self>)                    任一子条件成立
+├── Not(Box<Self>)                    子条件取反
+└── Atom(T)                           当前阶段允许的原子条件
 
-## 5. 自定义组及成员选择
+ExcludeSelector = Selector<ExcludeCondition>
+└── ExcludeCondition
+    ├── Name(StringMatch)
+    └── Region(String)
 
-| CustomGroup 字段 | 意义 |
-| --- | --- |
-| id、name | 稳定身份与用户指定名称；名称必须唯一，不占用内置动作名 |
-| strategy | 客户端组策略 |
-| member_selectors | 有序成员选择块 |
+TagSelector = Selector<NodeCondition>
+└── NodeCondition
+    ├── Name(StringMatch)
+    ├── Region(String)
+    ├── Source(SourceId)
+    └── IsCustom
 
-客户端策略与分桶维度分开：
+ProxySelector = Selector<TaggedNodeCondition>
+└── TaggedNodeCondition
+    ├── Node(NodeCondition)
+    └── HasTag(TagId)
 
-```rust
-GroupStrategy::Select
-GroupStrategy::UrlTest {
-    url: "https://example.com/ping".into(),
-    interval_secs: 300,
-    tolerance_ms: 50,
-}
+StringMatch
+├── Equals(String)
+├── Contains(String)
+├── StartsWith(String)
+├── EndsWith(String)
+└── Regex
+    ├── pattern: String
+    └── case_insensitive: bool
 ```
 
-UrlTest 要求完整 HTTP(S) 地址及正数间隔。自动组树每一层使用所属 GroupingPolicy 的策略。
+| 位置 | 条件类型 | 可查询的内容 |
+|---|---|---|
+| `Source.exclude` | `ExcludeSelector` | 本源内的名称、地区 |
+| `TagPlan.selector` | `TagSelector` | 名称、地区、来源、自建身份 |
+| `AutomaticGroupingPlan.scope`、`PolicySelector::Proxies` | `ProxySelector` | 上述节点属性及已计算的标签 |
 
-| MemberSelector | 行为 |
-| --- | --- |
-| Nodes(NodeSelection) | 在一个来源内按节点 predicate 取节点 |
-| NodesFromGroups { selection, depth } | 从匹配原始组取节点；Direct 只取直接节点，Recursive 递归展开；不把 DIRECT 当节点 |
-| ImportGroups(SourceGroupSelection) | 保留原始组为子组，并递归保留所需依赖 |
-| BaseGroups(BaseGroupSelection) | 选择基础组；所选组保留为子组，完整保留其子树 |
-| Group(GroupId) | 引用另一个自定义组 |
-| Builtin(Direct / Reject) | 添加内置动作 |
+`Region("HK")` 匹配从节点原始名称识别的地区代码。未识别时，任何具体的 `Region` 条件都不会命中。`Contains` 按单个字面子串匹配。名称多选由 `Any` 组合多个 `Equals`。
 
-NodeSelection 为 `source + predicate`；SourceGroupSelection 同样指定来源，但使用 GroupPredicate。
+`All([])` 匹配全部，`Any([])` 不命中任何节点。树可以递归嵌套，求值按顺序短路。`compile()` 会预先检查整棵树中的正则，并在出错时给出相对选择器根节点的路径。
 
-BaseGroupSelection 提供 `scope + predicate`，历史 `policy` 字段可选：
+例如，选取「来源 A 的美国家宽节点，或者自建节点」，假设 A 的 ID 为 7，「家宽」的 ID 为 9。
 
-- `GroupScope::Roots` 只选择顶层基础组。
-- `GroupScope::All` 允许选择全部层级。
-- 不提供 `policy` 时跨所有自动策略查找，因此自定义组不依赖任何策略 ID；推荐按名称匹配。
-- 每个 selector 命中就贡献成员，未命中就贡献空集合。全部 selector 都没有选到成员时，该自定义组不生成，也不阻断其它自动组输出。
-- Dimension 匹配完整祖先路径中的属性；例如 Region=HK 可匹配香港桶及其内部 Source 子桶。
-- 需要只选某层时组合 `All([Depth(...), Dimension(...)])`。
-
-```rust
-// 香港优选跨全部自动策略按名称查找顶层组。
-MemberSelector::BaseGroups(BaseGroupSelection {
-    policy: None,
-    scope: GroupScope::Roots,
-    predicate: Predicate::Atom(BaseGroupPredicate::Name(StringMatch::Contains("香港".into()))),
-})
-
-// 家宽是自定义组，不由地区分桶自动生成。
-MemberSelector::Nodes(NodeSelection {
-    source: SourceId(1),
-    predicate: Predicate::Atom(NodePredicate::HasTag("家宽".into())),
-})
+```text
+ProxySelector::Any
+├── All
+│   ├── Atom(Node(Source(SourceId(7))))
+│   ├── Atom(Node(Region("US")))
+│   └── Atom(HasTag(TagId(9)))
+└── Atom(Node(IsCustom))
 ```
 
-成员按资源身份去重，保留首次出现。同源节点身份包含来源内位置；不同来源同名节点不合并。节点改名后同次输入的定位仍基于来源位置；跨次节点重排不承诺节点身份不变。
+## AutomaticGroupingPlan
 
-## 6. 规则程序
+[自动分组声明](../crates/convertor-model/src/plan/automatic_grouping.rs)
 
-`RuleProgram = Vec<RuleBlock>`，数组顺序就是输出顺序，规则不自动去重或重排。
-
-- `Emit { rules: Vec<ManualRule> }`：注入手工规则。ManualRule 包含结构化 `Rule` 和 `target`，使用 target 替换 Rule.target，保留 Rule.options。
-- `Take { source, predicate, targets }`：筛选某个来源的原始规则，再执行目标处理。
-
-Target 只能为 `Group(GroupId)` 或 `Builtin(Direct / Reject)`。需要把规则路由到动态基础组时，可用按名称匹配的自定义组承接；匹配本身不与自动策略绑定。未选到任何基础组时，自定义组及指向它的普通规则都会省略。
-
-| TargetBinding | 行为 |
-| --- | --- |
-| Replace(Target) | 所选规则统一替换目标 |
-| Preserve | 保留来源目标并收集依赖；被过滤目标或歧义目标报错 |
-| Map { cases, unmatched } | cases 按顺序选第一条匹配；每条含 when 与 target |
-
-`UnmappedTargetPolicy` 为 Error、Drop、Preserve 或 Use(Target)，必须显式选择。
-
-来源 FINAL/MATCH 不进入普通规则序列。手工规则不能注入 FINAL/MATCH；最后仅由 Output.fallback 生成一个同 client 兜底。
-
-RULE-SET 在被选中后展开其依赖，再继承父级目标和选项。保留子规则选项，并合并父选项；外部规则集包含终结规则、循环或依赖缺失时报错。谓词和目标映射针对所选原始规则执行，展开后的子规则继承映射结果。
-
-现有 RuleType 包含 DOMAIN、DOMAIN-SUFFIX、DOMAIN-KEYWORD、PROCESS-NAME、USER-AGENT、RULE-SET、GEOIP、IP-CIDR、IP-CIDR6、FINAL、MATCH。未知语法明确拒绝，不拆成一个猜测的普通规则。
-
-## 7. 输出与依赖
-
-| Output 字段 | 意义 |
-| --- | --- |
-| roots | 自定义输出组 ID |
-| extra_nodes | 即使未被组引用也要输出的 NodeSelection |
-| fallback | 唯一兜底 Target |
-| settings_source | 由调用方选择完整基础文档并装配 General/DNS；必须同 client |
-
-输出资源从 roots、普通规则目标、fallback、extra_nodes 收集，只有可达资源输出。各来源 General/DNS 不自动合并。
-
-```rust
-pub struct EvaluationSource {
-    pub source_id: SourceId,
-    pub client: ProxyClient,
-    pub profile: Profile,
-}
-
-pub struct ResolvedDependencies {
-    pub nodes: Vec<NodeDependency>,
-    pub rules: Vec<RuleDependency>,
-}
+```text
+AutomaticGroupingPlan
+├── id: AutomaticGroupingId(u32)
+├── scope: ProxySelector
+└── levels: Vec<GroupLevel>
+    ├── dimension: GroupDimension
+    │   ├── Source
+    │   ├── Region
+    │   ├── Protocol
+    │   └── Tag(TagId)
+    └── strategy: GroupStrategy
 ```
 
-- NodeDependency：`source、key、nodes`。key 为 Clash proxy-provider 的精确名称，或 Surge policy-path 的原始资源值。
-- RuleDependency：`source、key、rules`。Clash key 为规则 provider 名；Surge key 为 RULE-SET 的完整 URL。
-- 同来源同类依赖的 key 唯一。未提供与 `nodes: []` / `rules: []` 是不同状态。
-- Source 的外部节点 provider 和 policy-path 都需要已解析内容，因为所有可用节点参与全局分桶；规则依赖在规则被消费时要求提供。
-- 原始 Profile 内已内联的 provider 内容可以直接使用；inline 空 provider 也是有效空内容。
-- Provider 先执行自身过滤与固定字段 override；Surge policy-path 先按原名过滤，再追加前缀、应用 modifier。随后统一执行 Source 标注和过滤。
-- 同一 Surge 资源的相同覆盖版本共享节点身份；不同覆盖版本是不同节点。组只持有自身筛选的成员，不把其它组的外部成员混进来。
-- 被消费资源最终内联，结果不引入 Plan Provider 网络接口。网络加载入口与边界见 [外部节点依赖](node-dependencies.md)。
-- 不支持的动态成员选项、节点之间的隐式 dialer 引用等会报错，避免在重命名和过滤后遗留错误引用。
+一条声明描述一棵组树。先限定 `scope`，再由外到内遍历 `levels`。每层在父桶内继续分组，独立选择 `strategy`。中间层引用子组，叶子层选取节点。`Protocol` 可用于分桶，节点选择器仍只开放上一节列出的条件。
 
-## 8. 验证、诊断和追踪
+[示例](plan-example.json)中的声明 11 排除自建节点，先按地区手选，再在每个地区内按来源测速。下图只展示层级关系，组名取决于后续生成逻辑。
 
-`plan.validate()` 验证版本、ID 唯一性、引用、正则、组名、URL/策略参数和固定循环。Evaluator 继续验证来源 client、运行期依赖、原组循环和名称歧义。
-
-- 所有声明的自定义组均求值；匹配未命中直接忽略。输出前会递归裁掉空组，以及只引用已裁空组而最终没有成员的父组。
-- Diagnostic 提供 `code、path、message`；路径指向实体或字段，错误文本不包含原始订阅 URL、节点密码或正则正文。
-- Trace 提供 `path、resources`，使用资源身份记录标注命中、过滤、节点选择、分层分桶、基础组选择和规则映射。
-- 无匹配标注产生非阻断诊断；执行失败返回诊断和已有 trace，不附带可用 Profile。
-
-## 9. Parse / Render 与结构化 Serde
-
-```rust
-pub trait Parse: Sized {
-    fn parse(content: &str, client: ProxyClient) -> Result<Self, ParseError>;
-}
-pub trait Render {
-    fn render(&self, content: &mut String, client: ProxyClient) -> Result<(), RenderError>;
-}
+```text
+AutomaticGroupingId(11)
+├── 美国 · Select
+│   ├── 机场 A · UrlTest
+│   └── 机场 B · UrlTest
+└── 日本 · Select
+    └── 机场 A · UrlTest
 ```
 
-公共 Profile 保存节点、组、规则及命名 Provider 声明；ClientProfile 保存完整客户端文档。外部资源只保存引用，不在解析时下载。
+`TopLevelGroups(AutomaticGroupingId(11))` 在这个例子中只引入美国组、日本组。
 
-```rust
-let document = ClientProfile::parse(content, client)?;
-let source = EvaluationSource { source_id, client, profile: document.profile().clone() };
-let result = evaluate(&plan, &[source], &dependencies)?;
-let document = document.assemble(result.profile);
-let mut output = String::new();
-document.render(&mut output, client)?;
+## GroupPlan
+
+[策略组声明与组策略](../crates/convertor-model/src/plan/group.rs) · [策略引用与选择](../crates/convertor-model/src/plan/policy.rs)
+
+```text
+GroupPlan
+├── id: GroupId(u32)
+├── name: String
+├── strategy: GroupStrategy
+└── members: Vec<GroupMember>
+    ├── Policy(PolicyRef)
+    └── Select(PolicySelector)
+        ├── Proxies(ProxySelector)
+        ├── TopLevelGroups(AutomaticGroupingId)
+        └── Flatten(String)
+
+GroupStrategy
+├── Select
+├── UrlTest
+│   ├── url: HttpUrl
+│   ├── interval: u64                 秒
+│   └── tolerance: u64                毫秒
+├── Fallback
+│   ├── url: HttpUrl
+│   └── interval: u64                 秒
+└── LoadBalance
 ```
 
-Serde 用于结构化 JSON 往返，与客户端字符串语法分开。完整字段说明、两份 mock 及逐字节验收要求见 [公共 Profile 文档](profile.md)。
+一条 `GroupPlan` 声明一个 `ProxyGroup`。各项在自己的位置贡献成员，按声明顺序拼接。`GroupId` 用于编辑和追踪。`Fallback` 表示组内故障转移，流量兜底由规则表的 `MatchAll` 表达。
 
-## 10. 可运行示例与测试
+| 成员写法 | 加入当前组的内容 |
+|---|---|
+| `Policy(Named("A-美国"))` | 引用名为「A-美国」的策略，若为子组则保留其选择策略 |
+| `Select(Flatten("A-美国"))` | 递归取该组内的代理节点，跳过内置策略，保持成员顺序 |
+| `Select(Proxies(selector))` | 节点池中符合条件的直接节点 |
+| `Select(TopLevelGroups(id))` | 指定自动分组声明生成的全部顶层组 |
 
-- `docs/plan-example.json`：真实 Serde 编码的完整 v1 Plan。
-- `crates/convertor/examples/plan.rs`：无需联网的双客户端示例。
-- `crates/convertor/tests/evaluator_test.rs`：编排、依赖、过滤、分层、规则、确定性。
-- `crates/convertor/tests/profile_roundtrip_test.rs`：结构化往返、转义、未知字段、注释、payload。
+自定义组和自动生成的组都可以按名称引用或平铺。交付契约中的 [API 6](architecture.md#43-逐项语义补充) 只取最终组的直接节点。引用子组不会让 API 6 递归收集其节点，显式平铺则会把节点加入当前组。
+
+## PolicyRef
+
+[Plan 的策略引用](../crates/convertor-model/src/plan/policy.rs) · [Profile 的策略引用](../crates/convertor-model/src/profile/policy.rs)
+
+```text
+PolicyRef
+├── Builtin(BuiltinPolicy)
+│   ├── Direct                        "DIRECT"
+│   ├── Reject                        "REJECT"
+│   └── RejectDrop                    "REJECT-DROP"
+└── Named(String)                     节点名或组名
+```
+
+一个明确的组成员、一条手写规则的目标、上游规则的目标覆盖都使用 `plan::PolicyRef`。单个策略按名称引用，重命名时要同步检查引用。即使本次快照没有同名策略，手写规则仍保留指定名称。
+
+`profile::PolicyRef` 还可表示客户端专属的 `Native` 动作。继承上游规则时保留原生动作，定位规则桶时用其原生名称构造 `Named`。
+
+## AutomaticRuleSetPlan
+
+[规则分桶声明与桶键](../crates/convertor-model/src/plan/automatic_rule_set.rs) · [分桶实现](../crates/convertor-model/src/plan/rule/selection/buckets.rs)
+
+```text
+AutomaticRuleSetPlan
+├── id: AutomaticRuleSetId(u32)
+├── scope: SourceScope
+│   ├── All
+│   └── Only(Vec<SourceId>)
+├── grouping: RuleGrouping
+│   ├── Merged
+│   └── PerSource
+└── exclude: Vec<RuleMatch>
+
+RuleSetKey
+├── source: Option<SourceId>
+├── policy: PolicyRef
+└── options: RuleOptions = BTreeSet<RuleOption>
+```
+
+**`scope` 决定取哪些来源，`grouping` 决定不同来源的规则能否进入同一个桶。** `All` 覆盖全部来源，`Only([])` 选不到任何来源。`Only` 只限定范围，跨源顺序始终按 `Plan.sources`。`exclude` 缺省为空，仅影响本条声明。
+
+完整的定位信息是 `AutomaticRuleSetId` 加 `RuleSetKey`。假设 A、B 都有目标为「美国」且参数相同的规则。
+
+| 分桶方式 | `RuleSetKey.source` | 两个来源的结果 |
+|---|---|---|
+| `Merged` | `None` | 合为一个「美国」桶 |
+| `PerSource` | `Some(SourceId)` | A 的「美国」桶和 B 的「美国」桶各自独立 |
+
+- `policy` 始终取上游原始策略。覆盖目标只影响本次引用或平铺的输出。
+- `options` 用完整参数字符串的集合定位桶。参数顺序和重复项不影响桶身份，原始规则的 `Vec<RuleOption>` 仍保留原序和重复项。桶键按参数原文的字典序编码。空集合只匹配无附加参数的桶。
+- 相同来源、相同策略下，`[]`、`["no-resolve"]` 和 `["extended-matching"]` 对应三个桶。这里按参数组合分桶，客户端对各个参数的支持范围另行判断。
+- 声明自动分桶不会插入规则。只有 `RulePlan.members` 中的选择才决定引用位置。
+
+## RulePlan
+
+[规则编排声明](../crates/convertor-model/src/plan/rule.rs) · [共享规则结构](../crates/convertor-model/src/profile/rule.rs)
+
+```text
+RulePlan
+└── members: Vec<RuleMember>
+    ├── Rule(Rule)
+    │   ├── condition: RuleCondition
+    │   ├── target: PolicyRef
+    │   ├── options: Vec<RuleOption>
+    │   └── comment: Option<String>
+    └── Select
+        ├── selector: RuleSelector
+        │   ├── Rule
+        │   │   ├── source: SourceId
+        │   │   └── matcher: RuleMatch
+        │   ├── RuleSet(RuleSetSelector)
+        │   └── Flatten(RuleSetSelector)
+        └── override_target: Option<PolicyRef>
+
+RuleMatch
+├── Exact(RuleCondition)
+└── SubscriptionHost
+
+RuleSetSelector
+├── All(AutomaticRuleSetId)
+└── One
+    ├── from: AutomaticRuleSetId
+    └── key: RuleSetKey
+
+RuleCondition
+├── Domain(String)
+├── DomainSuffix(String)
+├── DomainKeyword(String)
+├── IpCidr(String)
+├── IpCidr6(String)
+├── GeoIp(String)
+├── ProcessName(String)
+├── UserAgent(String)
+├── RuleSet(String)
+└── MatchAll
+```
+
+`RulePlan` 表示整张规则表。每条手写规则占一个成员位置，动态选择可在该位置展开为零到多项。`plan::Rule` 复用 `profile::Rule<plan::PolicyRef>`，要求填写目标。Fat Profile 中主规则使用 `profile::Rule<profile::PolicyRef>`，规则集条目使用无目标的 `RuleSetItem`。当前选择器的输入输出仍使用默认泛型 `profile::Rule<Option<profile::PolicyRef>>`，详见下文的求值边界。
+
+[`RuleOption`](../crates/convertor-model/src/profile/rule_option.rs) 在 JSON 中仍写作字符串。仅精确识别 `no-resolve`、`extended-matching`、`pre-matching`、`dns-failed` 和 `src`。带值参数、大小写变体及其他未知参数通过 `Other` 原样保留。编码主规则和规则集条目时使用各行自身的参数列表，不能从桶键还原。
+
+### 三种选择共用同一个目标覆盖字段
+
+| `RuleSelector` | 从哪里选 | 在当前位置得到什么 |
+|---|---|---|
+| `Rule { source, matcher }` | 一个来源的普通主规则 | 所有命中的规则，保持源内顺序 |
+| `RuleSet(All(id))` 或 `RuleSet(One { from, key })` | 一套自动分桶结果 | 每个选中的桶对应一条引用及一份无目标载荷 |
+| `Flatten(All(id))` 或 `Flatten(One { from, key })` | 一套自动分桶结果 | 直接插入桶内普通规则 |
+
+- `override_target: None` 或省略字段时，每条规则或每个桶继承原目标。`Some(PolicyRef)` 统一替换目标，保留规则参数、注释和原始桶键。
+- `RuleMatch::Exact` 比较条件类型和匹配值。`SubscriptionHost` 取当前端订阅 URL 的主机名，与 `Domain`、`DomainSuffix`、`DomainKeyword` 的值完整比较，忽略 ASCII 大小写和末尾的点。它只参与匹配，不指定策略。
+- 直接选取和分桶排除共用 `RuleMatch`。如果订阅主机规则需要单独放在开头，可在分桶声明里显式排除 `SubscriptionHost`，再从该来源直接选取。
+- 上游 `MatchAll` 不参与选择或分桶。手写 `MatchAll` 表达用户指定的终结规则。`select_rules` 不补写兜底，不调整手写规则的顺序。
+- `RuleCondition::RuleSet(String)` 是手写的规则集引用。`RuleSelector::RuleSet` 选择本次自动分桶得到的内容。两处的 `RuleSet` 用途不同。
+
+### 顺序与分桶
+
+假设一个来源有三条规则，第一条和第三条进 X 桶，第二条进 Y 桶。
+
+```text
+上游原序                        X₁ → Y₁ → X₂
+RuleSet(All(id))                引用 X [X₁, X₂] → 引用 Y [Y₁]
+Flatten(All(id))                X₁ → Y₁ → X₂
+Flatten(One { from, key: X })   X₁ → X₂
+```
+
+按桶引用时，桶按首次出现排序，桶内保留相对顺序。需要保留跨桶交错优先级时用 `Flatten(All(id))`。
+
+## 示例推演
+
+[完整示例](plan-example.json) 同时声明了机场 A（`SourceId(7)`）和机场 B（`SourceId(2)`）。两者都有名为「美国」的上游策略。方案手动声明了 `A-美国`、`B-美国` 两个组，并显式指定规则目标。下表给出一份用于推演的上游快照，订阅和节点地址均为示例值。
+
+| 来源 | 按源内顺序排列的普通规则 |
+|---|---|
+| A | `DOMAIN,sub.a.example,入口` → `DOMAIN,a.example,美国` → `IP-CIDR,192.0.2.0/24,DIRECT,no-resolve` |
+| B | `DOMAIN,b.example,美国` → `IP-CIDR,198.51.100.0/24,DIRECT,no-resolve` |
+
+声明 30 按来源分桶，声明 31 合并来源后分桶。两者都排除订阅主机规则，规则表在第二个位置单独选取 A 的订阅主机规则。按 `rules.members` 展开得到以下结果。
+
+```text
+规则表
+├── 手写规则       manual.example → 常用
+├── 直接选取 A     sub.a.example → 入口                 继承上游目标
+├── 引用桶 30      A / 美国 / [] → A-美国              覆盖目标
+│   └── 载荷       DOMAIN,a.example
+├── 平铺桶 30      B / 美国 / [] → B-美国              覆盖目标
+│   └── 主规则     DOMAIN,b.example,B-美国
+├── 引用桶 31      合并 / DIRECT / [no-resolve] → DIRECT
+│   ├── 载荷       IP-CIDR,192.0.2.0/24,no-resolve
+│   └── 载荷       IP-CIDR,198.51.100.0/24,no-resolve
+└── 手写终结规则   MatchAll → 常用
+```
+
+示例没有声明名为「入口」的策略，第二项仍保留该名称。下次取源时，A 新增的无参数「美国」规则会进入第三项的载荷，B 新增的同类规则会在第四项直接展开。方案和两个覆盖目标保持不变。
+
+## 求值边界
+
+### 节点匹配
+
+三个节点选择器的 `compile()` 都返回 `Result<CompiledSelector, InvalidSelectorRegex>`。编译后的选择器可以逐个匹配节点。下列输入和诊断只属于当前求值。
+
+```text
+SelectorInput<'a>
+├── name: &'a str
+├── region: Option<&'a str>           从节点原名识别出的地区代码
+├── source: Option<SourceId>          自建节点为 None
+└── tags: &'a [TagId]                 本次打标结果
+
+InvalidSelectorRegex
+└── path: String                      指向原子条件的 JSON Pointer
+```
+
+### 规则选择
+
+[`Plan::select_rules`](../crates/convertor-model/src/plan/rule/selection.rs) 接受 `ClientType` 和按 `SourceId` 索引的主规则快照。它只读取当前规则表引用的来源，不执行网络请求或解析外部依赖。下列结果不序列化进 Plan。
+
+```text
+Result<Vec<SelectedRule>, RuleSelectionError>
+├── SelectedRule
+│   ├── Rule(profile::Rule)
+│   └── RuleSet
+│       ├── from: AutomaticRuleSetId
+│       ├── key: RuleSetKey
+│       ├── target: profile::PolicyRef
+│       └── payload: Vec<profile::Rule>       每条 target 为 None
+└── RuleSelectionError
+    ├── DuplicateSource(SourceId)
+    ├── UnknownSource(SourceId)
+    ├── MissingRules(SourceId)
+    ├── InvalidSubscriptionHost(SourceId)
+    ├── MissingTarget(SourceId, usize)
+    ├── DuplicateGrouping(AutomaticRuleSetId)
+    ├── UnknownGrouping(AutomaticRuleSetId)
+    └── InvalidBucketSource(AutomaticRuleSetId)
+```
+
+| 输入状态 | 选择结果 |
+|---|---|
+| 来源未配置当前端入口 | 该来源贡献零条规则 |
+| 已配置入口且需要这个来源，但缺少快照 | `MissingRules` |
+| 快照明确为空，或合法桶键本次未命中 | 贡献零条规则 |
+| 上游普通主规则缺少目标字段 | `MissingTarget`，附来源 ID 和从零开始的行下标 |
+| 主规则写了目标名称，但没有同名策略 | 保留名称，选择阶段不查找策略定义 |
+| `One` 的来源与分桶方式或范围不符 | `InvalidBucketSource` |
+
+`SelectedRule::RuleSet` 保留原始桶键与最终目标，具体引用名称或地址留给交付阶段。[API 5](architecture.md#43-逐项语义补充) 的现有契约按最终目标策略名聚合。多个原始桶可以指向相同的最终目标，仅凭该目标无法反查一个特定的上游桶。
+
+## 验证入口
+
+[示例回归测试](../crates/convertor-model/tests/rules.rs) 直接读取 `docs/plan-example.json`，检查 JSON 往返并使用上文两份模拟快照验证三端的规则选择。前端可以复用同一份文件测试导入、编辑和导出。单独运行示例检查可用以下命令。
 
 ```sh
-cargo run -p convertor --example plan -- surge
-cargo run -p convertor --example plan -- clash
-cargo run -p convertor --example plan -- surge --plan
-cargo test -p convertor -p convd -p confly
-cargo check --workspace --all-targets
+cargo test --locked -p convertor-model --test rules documented_plan
 ```
 
-前端以后将这些结构映射为真实 TypeScript class 实例；本轮仅交付 Rust 库、现有调用迁移及文档，不接入 dashboard。
+[Plan 往返测试](../crates/convertor-model/tests/plan.rs) · [节点选择测试](../crates/convertor-model/tests/selector.rs) · [规则选择测试](../crates/convertor-model/tests/rules.rs) · [自建节点测试](../crates/convertor-model/tests/proxy.rs)
+
+```sh
+cargo test --locked -p convertor-model
+```

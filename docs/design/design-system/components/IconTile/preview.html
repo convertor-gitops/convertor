@@ -1,0 +1,20 @@
+<!-- @dsCard group="展示" height=104 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>IconTile — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function row(cap, kids) { return h('div', { className: 'cv-preview__row' }, kids.concat([h('span', { className: 'cv-preview__cap' }, cap)])); }
+function App() {
+  return h(F, null,
+    row('solid：色相填色 + 同色描边 + 1px 底托，图标是该色相压深一档 · outline：描边款 · on-tint：浅染卡上', [h(C.IconTile, { icon: 'tag', hue: 'violet' }), h(C.IconTile, { icon: 'layers', hue: 'green' }), h(C.IconTile, { icon: 'spark', hue: 'peach' }), h(C.IconTile, { icon: 'tag', hue: 'blue' }), h(C.IconTile, { icon: 'layers', hue: 'teal' }),
+      h('span', { style: { width: 12 } }), h(C.IconTile, { icon: 'tag', hue: 'violet', variant: 'outline' }), h(C.IconTile, { icon: 'layers', hue: 'green', variant: 'outline' }),
+      h('span', { style: { width: 12 } }), h('span', { className: 'cv-card cv-card--tint cv-hue-green', style: { padding: 6, display: 'inline-flex' } }, h(C.IconTile, { icon: 'spark', hue: 'green', variant: 'on-tint' }))]));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

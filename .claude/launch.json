@@ -9,6 +9,12 @@
         "cd /Users/bppleman/RustroverProjects/convertor/dashboard-v2 && export PATH=\"/Users/bppleman/.local/share/fnm/node-versions/v24.18.0/installation/bin:$PATH\" && exec node_modules/.bin/ng serve --host 127.0.0.1 --port 4300"
       ],
       "port": 4300
+    },
+    {
+      "name": "design-docs",
+      "runtimeExecutable": "python3",
+      "runtimeArgs": ["-m", "http.server", "8765", "--bind", "127.0.0.1", "--directory", "/Users/bppleman/RustroverProjects/convertor/docs/design"],
+      "port": 8765
     }
   ]
 }

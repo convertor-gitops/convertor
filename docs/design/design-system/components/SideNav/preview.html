@@ -1,0 +1,26 @@
+<!-- @dsCard group="导航" height=360 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>SideNav — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+function App() {
+  var mode = React.useState('wide'), v = React.useState('tags');
+  var groups = [
+    { key: 'plan', items: [{ value: 'subs', label: '订阅', icon: 'link', count: 2 }, { value: 'tags', label: '标签', icon: 'tag', count: 3 }, { value: 'rules', label: '规则', icon: 'rules', count: 6 }] },
+    { key: 'clients', label: '客户端', items: [{ value: 'surge', label: 'Surge', icon: 'plug', tags: [{ text: 'macOS', soft: true }, { text: 'iOS', soft: true }] }, { value: 'mihomo', label: 'Mihomo', icon: 'monitor', tags: [{ text: 'macOS', soft: true }, { text: 'Linux', soft: true }] }] },
+    { key: 'sys', pin: 'bottom', items: [{ value: 'settings', label: '设置', icon: 'settings' }] }
+  ];
+  return h('div', { style: { display: 'flex', gap: 16, alignItems: 'stretch', width: '100%', height: 330 } },
+    h(C.SideNav, { groups: groups, value: v[0], onChange: function (x) { v[1](x); }, mode: mode[0], onModeChange: function (m) { mode[1](m); }, title: '工作台', icon: 'layers', 'aria-label': '工作台导航', style: { alignSelf: 'stretch' } }),
+    h('div', { style: { flex: 1, display: 'flex', flexDirection: 'column', gap: 10, minWidth: 0 } },
+      h(C.Segmented, { items: [{ value: 'wide', label: '宽' }, { value: 'narrow', label: '窄' }, { value: 'hidden', label: '隐藏' }], value: mode[0], onChange: function (m) { mode[1](m); }, 'aria-label': '侧栏模式' }),
+      h('span', { className: 'cv-preview__cap' }, '当前：' + v[0] + ' · 支持平铺 items 或分组 groups（带 overline 组标题与 pin="bottom" 底部虚线固定组）；宽版 220 / 窄版 52 / 隐藏 0，选中滑块跨组 220ms 平滑过渡；↑ ↓ Home End 跨组换项')));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>
+

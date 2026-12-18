@@ -1,0 +1,45 @@
+<!-- @dsCard group="输入" height=330 -->
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><title>GroupMenu — preview</title></head>
+<body class="cv-root cv-preview cv-preview--col">
+<div class="cv-root cv-preview cv-preview--col"><div id="root" class="cv-preview__row"></div></div>
+<script>
+var C = window.Convertor, h = React.createElement, F = React.Fragment;
+var SUBS = [['s1', 'DemoLine'], ['s2', '备用订阅']];
+function App() {
+  var one = React.useState('subs');
+  /* the multiple one keeps a set: every subscription, or some of them by name, and the own nodes */
+  var st = React.useState({ subs: false, ids: { s1: true }, mine: true }), v = st[0], set = st[1];
+  var all = v.subs && v.mine, some = SUBS.some(function (s) { return v.ids[s[0]]; });
+  var pick = {
+    all: function () { set({ subs: true, ids: {}, mine: true }); },
+    subs: function () { set({ subs: !v.subs, ids: {}, mine: v.mine }); },
+    mine: function () { set({ subs: v.subs, ids: v.ids, mine: !v.mine }); }
+  };
+  var sub = function (id) { return function () {
+    var ids = {}; SUBS.forEach(function (s) { ids[s[0]] = v.subs || !!v.ids[s[0]]; }); ids[id] = !ids[id];
+    var every = SUBS.every(function (s) { return ids[s[0]]; });
+    set({ subs: every, ids: every ? {} : ids, mine: v.mine });
+  }; };
+  /* single: the group is only named (label). multiple: 全部订阅 is the group's head — it stands for every subscription */
+  var single = [
+    { items: [{ value: 'all', label: '全部来源' }] },
+    { label: '订阅', items: [{ value: 'subs', label: '全部订阅' }].concat(SUBS.map(function (s) { return { value: s[0], label: s[1] }; })) },
+    { items: [{ value: 'mine', label: '我的节点' }] }
+  ].map(function (g) { return { label: g.label, items: g.items.map(function (it) { return { value: it.value, label: it.label, checked: one[0] === it.value, onSelect: function (x) { one[1](x); } }; }) }; });
+  var multi = [
+    { items: [{ value: 'all', label: '全部来源', checked: all ? true : 'mixed', onSelect: pick.all }] },
+    { head: { value: 'subs', label: '全部订阅', checked: v.subs ? true : some ? 'mixed' : false, onSelect: pick.subs }, items: SUBS.map(function (s) { return { value: s[0], label: s[1], checked: v.subs || !!v.ids[s[0]], onSelect: sub(s[0]) }; }) },
+    { items: [{ value: 'mine', label: '我的节点', checked: v.mine, onSelect: pick.mine }] }
+  ];
+  return h(F, null,
+    h('div', { className: 'cv-preview__row', style: { alignItems: 'flex-start' } },
+      h(C.GroupMenu, { 'aria-label': '范围（单选）', style: { minWidth: 168 }, groups: single }),
+      h(C.GroupMenu, { 'aria-label': '范围（多选）', multiple: true, style: { minWidth: 168 }, groups: multi })),
+    h('span', { className: 'cv-preview__cap' }, '组间一道细线，组内缩进一级。左：单选，组顶上是只起名字作用的小标题（label），当前项加粗打勾。右：multiple，组顶上是代表整组的一项（head），每项一个框，点了不关；横线表示它代表的东西只选上了一部分'));
+}
+ReactDOM.createRoot(document.getElementById('root')).render(h(App));
+</script>
+</body>
+</html>

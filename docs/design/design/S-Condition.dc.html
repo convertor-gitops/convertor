@@ -1,0 +1,129 @@
+<!doctype html>
+<meta charset="utf-8"><style data-dc-design-system-vars>@layer{:root{--ground:#f8f4f1;--panel:#fbf9f8;--surface:#ffffff;--well:#efe8e4;--input:#ffffff;--thumb:#ffffff;--highlight:#efe8e4;--code:#eee7dc;--line:#d1c6bf;--line-strong:#b5a399;--line-focus:#ab988c;--dash:#b5a399;--code-edge:#cabbab;--text:#181614;--text-2:#181614b2;--text-3:#18161499;--ink:#181614;--ink-soft:#3b3734;--on-tint:#181614;--code-text:#181614;--code-text-2:#1816148c;--hover:#1816140d;--row-hover:#18161408;--scrim:#00000059;--violet:#d1c3fe;--violet-edge:#927dd0;--violet-ink:#745cb4;--peach:#ffc19b;--peach-edge:#ba7a53;--peach-ink:#975a35;--green:#a1e0a9;--green-edge:#319751;--green-ink:#137738;--amber:#fad779;--amber-edge:#b67700;--amber-ink:#945a00;--blue:#a2cfff;--blue-edge:#3070c7;--blue-ink:#2a6ac0;--red:#ffaeb7;--red-edge:#bb515e;--red-ink:#ad4251;--teal:#95e1e0;--teal-edge:#228a8f;--teal-ink:#007277;--gray:#efe8e4;--gray-edge:#b5a399;--blue-tint:#a2cfff;--green-tint:#a1e0a9;--peach-tint:#ffc19b;--tint-chip:#ffffff;--tint-tile:#ffffff85;--tint-tile-hover:#ffffffc7;--tint-ink-amber:#7e4600;--green-soft:#a1e0a966;--violet-soft:#d1c3fe66;--red-soft:#ffaeb752;--amber-soft:#fad77957;--focus:#927dd0;--lip-1:0 1px 0 0 #d1c6bf;--lip-2:0 2px 0 0 #d1c6bf;--lip-3:0 3px 0 0 #d1c6bf;--lip-4:0 4px 0 0 #d1c6bf;--pop:0 14px 34px -10px #00000038;--focus-ring:0 0 0 3px #d1c3fe99;--space-2:2px;--space-4:4px;--space-6:6px;--space-8:8px;--space-10:10px;--space-12:12px;--space-14:14px;--space-16:16px;--space-18:18px;--space-24:24px;--radius-xs:4px;--radius-sm:6px;--radius-md:8px;--radius-lg:12px;--radius-xl:16px;--radius-pill:999px;--control:28px;--control-sm:26px;--row:30px;--icon:15px;--icon-sm:12px;--tile:24px;--badge:18px;--checkbox:16px;--fs-body:13px;--fs-label:12px;--fs-badge:11.5px;--fs-code:12px;--fs-code-xs:9.5px;--fs-title:14px;--fs-heading:16px;--icon-dim:0.7;--icon-faint:0.6;--disabled:0.4;--font-sans:"Geist", -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei UI", "Noto Sans SC", "Segoe UI", Roboto, sans-serif;--font-mono:"Geist Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei UI", monospace;--font-display:"Gasoek One", "Geist", -apple-system, BlinkMacSystemFont, sans-serif;--text-body:400 13px/1.45 var(--font-sans);--text-body-medium:500 13px/1.45 var(--font-sans);--text-body-strong:600 13px/1 var(--font-sans);--text-title:600 14px/1.3 var(--font-sans);--text-heading:600 16px/1.3 var(--font-sans);--text-label:500 12px/1.45 var(--font-sans);--text-label-strong:600 12px/1 var(--font-sans);--text-badge:600 11.5px/1 var(--font-sans);--text-overline:700 11.5px/1 var(--font-sans);--text-code:400 12px/1.55 var(--font-mono);--text-code-medium:500 12px/1 var(--font-mono);--text-code-xs:600 9.5px/1 var(--font-mono);--text-wordmark:400 18px/1 var(--font-display);}}</style>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>条件行 · S-Condition</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+<link rel="stylesheet" href="ds/convertor/tokens.css">
+<link rel="stylesheet" href="ds/convertor/components/bundle.css">
+<script src="ds/convertor/components/bundle.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gasoek+One&amp;family=Geist:wght@400;500;600;700&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
+<style>
+/* ---- app ---- */
+/* the design system supplies every colour, radius, lip, size and font (ds/convertor/tokens.css + components/bundle.css, see
+   ds/README 接入); this chunk only names the page-level things: density (overriding the system's size variables on the
+   container), the entity hues, the easing, and the links. */
+body{margin:0}
+.app{
+  --pad:8px;--gap:6px;
+  --ease:cubic-bezier(.4,0,.2,1);
+  --c-src:var(--blue-ink);--c-tag:var(--violet-ink);--c-grp:var(--green-ink);--c-rule:var(--peach-ink);--c-mine:var(--teal-ink);
+  --c-block:var(--red-ink);--c-warn:var(--amber-ink);--c-ok:var(--green-ink);
+  position:relative;
+}
+/* density: the system's compact sizes are the default; standard and relaxed override the same variables one level up */
+.d-standard{--fs-body:14px;--fs-label:12.5px;--fs-badge:12px;--fs-code:12.5px;--fs-title:15px;--fs-heading:17px;--row:34px;--control:32px;--control-sm:30px;--pad:10px;--gap:8px;--icon:16px;--topbar:52px}
+.d-relaxed{--fs-body:15px;--fs-label:13px;--fs-badge:12.5px;--fs-code:13px;--fs-title:16px;--fs-heading:18px;--row:40px;--control:36px;--control-sm:34px;--pad:12px;--gap:10px;--icon:17px;--topbar:56px}
+[data-theme="light"]{color-scheme:light}
+[data-theme="dark"]{color-scheme:dark}
+a{color:var(--violet-ink)}a:hover{color:var(--violet-edge)}
+/* ---- base ---- */
+/* utilities every layer may use: text helpers, inline icons, motion primitives, the menu layer */
+.grow{flex:1;min-width:0}
+.mono{font-family:var(--font-mono)}
+.muted{color:var(--text-2)}
+.faint{color:var(--text-3)}
+.n{font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.empty{padding:28px 12px;text-align:center;color:var(--text-3)}
+.addr{font-family:var(--font-mono);font-size:var(--fs-label);line-height:1.3;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
+/* dimmed icons: the whole glyph at reduced opacity, never a translucent stroke colour — strokes overlap at joints and would double-paint there */
+.i-sm{width:12px!important;height:12px!important}
+.spin{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.chev{transition:transform .15s;color:var(--text);opacity:var(--icon-faint)}
+.chev.open{transform:rotate(90deg)}
+/* hue classes (cv-hue-*), the focus ring and the tooltip (cv-tip / data-tip) come from the system's bundle.css */
+.app .src:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.flash{animation:flash 1.8s ease-out}
+@keyframes flash{0%,70%{box-shadow:0 0 0 3px var(--violet-edge)}100%{box-shadow:0 0 0 3px transparent}}
+/* keyed fade: the element gets fx0 / fx1 alternately each time its content key changes, which restarts the animation */
+@keyframes fx-a{from{opacity:0;translate:0 4px}}
+@keyframes fx-b{from{opacity:0;translate:0 4px}}
+.fx0{animation:fx-a .22s var(--ease)}.fx1{animation:fx-b .22s var(--ease)}
+@media (prefers-reduced-motion:reduce){.app *,.app *::before,.app *::after{animation-duration:0s!important;transition-duration:0s!important}}
+/* an imported component sits in a host div; the host has no box of its own so the component lays out as if inline */
+.app .sc-host{display:contents}
+/* the system's components are placed by the page: the open menu is an absolutely positioned layer over the app */
+.menu-catch{position:absolute;inset:0;z-index:69}
+.app .cv-menu.menu-pos{position:absolute;z-index:70}
+/* ---- S-Condition ---- */
+.cond{display:grid;grid-template-columns:36px 60px 72px minmax(0,1fr) auto auto;gap:6px;align-items:start;min-height:calc(var(--control) + 6px);padding:3px 0}
+.cond .cv-btn--word,.cond .cv-count{margin-top:calc((var(--control) - 22px) / 2)}
+.cond .cond-del{margin-top:-1px}
+.cond.x{grid-template-columns:36px 60px 72px minmax(0,1fr) auto}
+.vals{display:flex;flex-direction:column;gap:4px;min-width:0}
+.valrow{display:flex;align-items:center;gap:2px;min-width:0}
+.valrow .cv-input{flex:1}
+.val-sp{width:var(--control-sm);flex:none}
+.valrow .cv-ibtn{width:var(--control-sm);height:var(--control-sm);opacity:.5}
+.valrow:hover .cv-ibtn,.valrow:focus-within .cv-ibtn{opacity:1}
+.valrow .val-x:hover{color:var(--red-ink);background:color-mix(in oklab,var(--red) 45%,transparent)}
+/* ---- lib ---- */
+/* chrome for a component board: the component shown in its state matrix, standalone, in either theme */
+.app.lib{height:auto;min-height:100vh;display:block;overflow:visible;padding:20px 24px 28px}
+.lib-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+/* the board's 亮 / 暗 switch is the system's Segmented (sliding thumb); this is only its seat in the header */
+.lib-th{margin-left:auto;align-self:center;display:inline-flex}
+.lib-name{font-family:var(--font-mono);font-size:var(--fs-label);font-weight:600;color:var(--violet-ink)}
+.lib-title{font-size:var(--fs-heading);font-weight:600;letter-spacing:-.02em;color:var(--text)}
+.lib-note{font-size:var(--fs-label);color:var(--text-2);margin:0 0 10px;max-width:70ch;line-height:1.55}
+.lib-row{display:flex;gap:16px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}
+.lib-cap{width:140px;flex:none;font-size:var(--fs-label);color:var(--text-2);padding-top:6px;line-height:1.4}
+.lib-row.stack{flex-direction:column;gap:8px;align-items:stretch}
+.lib-row.stack .lib-cap{width:auto;padding-top:0}
+.lib-row.stack .lib-items{max-width:720px}
+.lib-items{display:flex;flex-wrap:wrap;gap:8px;align-items:center;flex:1;min-width:0}
+.lib-items.col{flex-direction:column;flex-wrap:nowrap;align-items:stretch} /* no wrap: a wrapping column sizes its line to the widest content and a one-line link box would blow the board open */
+.lib-items.top{align-items:flex-start}
+.lib-items.on-code{background:var(--code);padding:8px;border-radius:var(--radius-md)}
+.lib-items.cv-card{padding:8px}
+.lib-items.frame{padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-xl);box-shadow:var(--lip-2)}
+.lib-items.row-list{flex-direction:column;align-items:stretch;gap:0}
+.lib-items.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.flat .ovl{position:relative;inset:auto;background:transparent;padding:0;justify-content:flex-start}
+.flat .toast{position:relative;left:auto;bottom:auto;transform:none;align-self:flex-start}
+.lib-w{width:100%}
+</style>
+</helmet>
+<sc-if value="{{board}}" hint-placeholder-val="{{true}}"><div class="app lib flat cv-root d-{{density}}" data-theme="{{theme}}"><div class="lib-h"><span class="lib-name">S-Condition</span><span class="lib-title">条件行</span><div class="lib-th"><x-import component-from-global-scope="Convertor.Segmented" dc-props="{{thSeg}}"></x-import></div></div><p class="lib-note">一行条件 = 逻辑词 + 字段 + 匹配方式 + 值（可多个）+ 命中 + 删除。排除里是精简版。</p><sc-for list="{{rows}}" as="r" hint-placeholder-count="2"><div class="lib-row stack"><div class="lib-cap">{{r.cap}}</div><div class="lib-items {{r.cls}}"><sc-for list="{{r.items}}" as="b" hint-placeholder-count="1"><div class="cond {{b.xCls}}"><sc-if value="{{b.first}}" hint-placeholder-val="{{true}}"><span></span></sc-if><sc-if value="{{b.restToggle}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.Button" variant="word" aria-label="切换且或" on-click="{{b.toggleLogic}}">{{b.logicLabel}}</x-import></sc-if><sc-if value="{{b.restStatic}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.Button" variant="word" static="{{true}}">且</x-import></sc-if><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{b.fieldDd}}" size="sm" block="{{true}}" aria-label="字段"></x-import><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{b.opDd}}" size="sm" block="{{true}}" aria-label="匹配方式"></x-import><sc-if value="{{b.multi}}" hint-placeholder-val="{{true}}"><div class="vals"><sc-for list="{{b.valueFields}}" as="vf" hint-placeholder-count="1"><div class="valrow"><sc-if value="{{vf.isText}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="Convertor.Input" dc-props="{{vf.inp}}" size="sm" aria-label="值" placeholder="值"></x-import></sc-if><sc-if value="{{vf.isDd}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{vf.dd}}" size="sm" block="{{true}}" aria-label="标签"></x-import></sc-if><sc-if value="{{vf.canRemove}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.IconButton" icon="x" label="删除这个值" on-click="{{vf.remove}}" className="val-x" icon-size="sm"></x-import></sc-if><sc-if value="{{vf.noRemove}}" hint-placeholder-val="{{true}}"><span class="val-sp"></span></sc-if><sc-if value="{{vf.last}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="Convertor.IconButton" icon="plus" label="再加一个值" on-click="{{b.addValue}}" className="val-add" tip="再加一个值" icon-size="sm"></x-import></sc-if><sc-if value="{{vf.notLast}}" hint-placeholder-val="{{false}}"><span class="val-sp"></span></sc-if></div></sc-for></div><x-import component-from-global-scope="Convertor.Count" n="{{b.hits}}" hue="{{b.hitsHue}}" locate="{{true}}" tip="这条条件命中的节点，点一下在结果栏高亮" on-click="{{b.hitsClick}}"></x-import></sc-if><sc-if value="{{b.single}}" hint-placeholder-val="{{false}}"><sc-if value="{{b.isText}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="Convertor.Input" dc-props="{{b.value}}" size="sm" aria-label="值" placeholder="原样字符串"></x-import></sc-if><sc-if value="{{b.isDd}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{b.valueDd}}" size="sm" block="{{true}}" aria-label="标签"></x-import></sc-if></sc-if><x-import component-from-global-scope="Convertor.IconButton" icon="trash" label="删除条件" on-click="{{b.remove}}" hue="red" className="cond-del"></x-import></div></sc-for></div></div></sc-for></div></sc-if><sc-if value="{{inst}}" hint-placeholder-val="{{false}}"><sc-for list="{{one}}" as="b" hint-placeholder-count="1"><div class="cond {{b.xCls}}"><sc-if value="{{b.first}}" hint-placeholder-val="{{true}}"><span></span></sc-if><sc-if value="{{b.restToggle}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.Button" variant="word" aria-label="切换且或" on-click="{{b.toggleLogic}}">{{b.logicLabel}}</x-import></sc-if><sc-if value="{{b.restStatic}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.Button" variant="word" static="{{true}}">且</x-import></sc-if><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{b.fieldDd}}" size="sm" block="{{true}}" aria-label="字段"></x-import><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{b.opDd}}" size="sm" block="{{true}}" aria-label="匹配方式"></x-import><sc-if value="{{b.multi}}" hint-placeholder-val="{{true}}"><div class="vals"><sc-for list="{{b.valueFields}}" as="vf" hint-placeholder-count="1"><div class="valrow"><sc-if value="{{vf.isText}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="Convertor.Input" dc-props="{{vf.inp}}" size="sm" aria-label="值" placeholder="值"></x-import></sc-if><sc-if value="{{vf.isDd}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{vf.dd}}" size="sm" block="{{true}}" aria-label="标签"></x-import></sc-if><sc-if value="{{vf.canRemove}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.IconButton" icon="x" label="删除这个值" on-click="{{vf.remove}}" className="val-x" icon-size="sm"></x-import></sc-if><sc-if value="{{vf.noRemove}}" hint-placeholder-val="{{true}}"><span class="val-sp"></span></sc-if><sc-if value="{{vf.last}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="Convertor.IconButton" icon="plus" label="再加一个值" on-click="{{b.addValue}}" className="val-add" tip="再加一个值" icon-size="sm"></x-import></sc-if><sc-if value="{{vf.notLast}}" hint-placeholder-val="{{false}}"><span class="val-sp"></span></sc-if></div></sc-for></div><x-import component-from-global-scope="Convertor.Count" n="{{b.hits}}" hue="{{b.hitsHue}}" locate="{{true}}" tip="这条条件命中的节点，点一下在结果栏高亮" on-click="{{b.hitsClick}}"></x-import></sc-if><sc-if value="{{b.single}}" hint-placeholder-val="{{false}}"><sc-if value="{{b.isText}}" hint-placeholder-val="{{true}}"><x-import component-from-global-scope="Convertor.Input" dc-props="{{b.value}}" size="sm" aria-label="值" placeholder="原样字符串"></x-import></sc-if><sc-if value="{{b.isDd}}" hint-placeholder-val="{{false}}"><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{b.valueDd}}" size="sm" block="{{true}}" aria-label="标签"></x-import></sc-if></sc-if><x-import component-from-global-scope="Convertor.IconButton" icon="trash" label="删除条件" on-click="{{b.remove}}" hue="red" className="cond-del"></x-import></div></sc-for></sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme": {"editor": "enum", "options": ["light", "dark"], "default": "dark", "section": "外观"}, "density": {"editor": "enum", "options": ["compact", "standard", "relaxed"], "default": "compact", "section": "外观"}, "libMode": {"editor": null, "default": "board"}}'>
+/* a shared component: structure only. Data arrives through props (lib-mode="inst"); opened on its own it shows a fixture snapshot. */
+var FIXTURE = [{"cap": "标签 / 组里的条件：第一行留空，后面的行是“且 / 或”切换；值可以多个，右边是命中数。", "cls": "col", "items": [{"id": "t2c1", "first": true, "rest": false, "logicLabel": "或", "field": "name", "op": "contains", "opOpts": [{"v": "contains", "label": "包含", "note": "名称里有「香港」"}, {"v": "notContains", "label": "不包含", "note": "名称里没有「香港」"}, {"v": "equals", "label": "等于", "note": "名称正好是「香港」"}, {"v": "notEquals", "label": "不等于", "note": "名称不是「香港」"}, {"v": "startsWith", "label": "开头是", "note": "名称以「香港」开头"}, {"v": "endsWith", "label": "结尾是", "note": "名称以「香港」结尾"}], "fieldDd": {"label": "名称", "open": false}, "opDd": {"label": "包含", "open": false}, "valueFields": [{"inp": {"value": "香港"}, "isDd": false, "isText": true, "canRemove": false, "noRemove": true, "last": true, "notLast": false}], "listId": "dl-name", "hits": 3, "hitsCls": ""}, {"id": "t2c2", "first": false, "rest": true, "logicLabel": "或", "field": "name", "op": "equals", "opOpts": [{"v": "contains", "label": "包含", "note": "名称里有「香港」"}, {"v": "notContains", "label": "不包含", "note": "名称里没有「香港」"}, {"v": "equals", "label": "等于", "note": "名称正好是「香港」"}, {"v": "notEquals", "label": "不等于", "note": "名称不是「香港」"}, {"v": "startsWith", "label": "开头是", "note": "名称以「香港」开头"}, {"v": "endsWith", "label": "结尾是", "note": "名称以「香港」结尾"}], "fieldDd": {"label": "名称", "open": false}, "opDd": {"label": "等于", "open": false}, "valueFields": [{"inp": {"value": "美国 07"}, "isDd": false, "isText": true, "canRemove": true, "noRemove": false, "last": false, "notLast": true}, {"inp": {"value": "美国 08"}, "isDd": false, "isText": true, "canRemove": true, "noRemove": false, "last": false, "notLast": true}, {"inp": {"value": "美国 - 备用"}, "isDd": false, "isText": true, "canRemove": true, "noRemove": false, "last": true, "notLast": false}], "listId": "dl-name", "hits": 3, "hitsCls": ""}]}, {"cap": "排除里的条件：固定“且”，单个值，没有命中数。", "cls": "col", "items": [{"excl": true, "first": true, "rest": false, "field": "name", "op": "contains", "opOpts": [{"v": "contains", "label": "包含", "note": "名称里有「香港」"}, {"v": "notContains", "label": "不包含", "note": "名称里没有「香港」"}, {"v": "equals", "label": "等于", "note": "名称正好是「香港」"}, {"v": "notEquals", "label": "不等于", "note": "名称不是「香港」"}, {"v": "startsWith", "label": "开头是", "note": "名称以「香港」开头"}, {"v": "endsWith", "label": "结尾是", "note": "名称以「香港」结尾"}], "fieldDd": {"label": "名称", "open": false}, "opDd": {"label": "包含", "open": false}, "listId": "dl-rawname", "isDd": false, "isText": true, "valueDd": {"label": "测试", "open": false}, "value": {"value": "测试"}}, {"excl": true, "first": false, "rest": true, "field": "name", "op": "notContains", "opOpts": [{"v": "contains", "label": "包含", "note": "名称里有「香港」"}, {"v": "notContains", "label": "不包含", "note": "名称里没有「香港」"}, {"v": "equals", "label": "等于", "note": "名称正好是「香港」"}, {"v": "notEquals", "label": "不等于", "note": "名称不是「香港」"}, {"v": "startsWith", "label": "开头是", "note": "名称以「香港」开头"}, {"v": "endsWith", "label": "结尾是", "note": "名称以「香港」结尾"}], "fieldDd": {"label": "名称", "open": false}, "opDd": {"label": "不包含", "open": false}, "listId": "dl-rawname", "isDd": false, "isText": true, "valueDd": {"label": "香港", "open": false}, "value": {"value": "香港"}}]}];
+class Component extends DCLogic {
+  constructor(p) { super(p); this.state = {}; }
+
+  inst(p) { var x = !!p.excl; return Object.assign({ isText: true, isDd: false }, p, { xCls: x ? 'x' : '', restToggle: !!p.rest && !x, restStatic: !!p.rest && x, multi: !x, single: x }); }
+  renderVals() {
+    var self = this, p = this.props || {};
+    var mode = p.libMode || 'board';
+    if (mode === 'inst') return { board: false, inst: true, one: [this.inst(p)] };
+    var theme = this.state.theme || p.theme || 'dark';
+    return { board: true, inst: false, theme: theme, density: p.density || 'compact',
+      thSeg: { value: theme, 'aria-label': '画板主题', items: [{ value: 'light', label: '亮' }, { value: 'dark', label: '暗' }], onChange: function (t) { self.setState({ theme: t }); } },
+      rows: FIXTURE.map(function (r) { return { cap: r.cap, cls: r.cls || '', items: (r.items || []).map(function (it) { return self.inst(it); }) }; }) };
+  }
+}
+
+</script>
+</body>
+</html>
+
