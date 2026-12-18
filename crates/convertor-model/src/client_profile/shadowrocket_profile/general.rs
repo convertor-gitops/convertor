@@ -1,4 +1,5 @@
-use super::{InvalidUpdateUrl, UpdateUrl};
+use crate::client_profile::InvalidUpdateUrl;
+use crate::http_url::HttpUrl;
 use serde::{Deserialize, Serialize};
 
 /// Shadowrocket 远程配置的 `[General]` 段。
@@ -8,7 +9,7 @@ use serde::{Deserialize, Serialize};
 #[serde(deny_unknown_fields)]
 pub struct ShadowrocketGeneral {
     /// 远程 `.conf` 的更新地址。
-    pub update_url: UpdateUrl,
+    pub update_url: HttpUrl,
 }
 
 impl ShadowrocketGeneral {

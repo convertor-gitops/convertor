@@ -1,8 +1,7 @@
 //! 原生文档的区段顺序、换行与字段排版。已识别的声明仅在 SurgeProfile 中持有语义值。
 use super::entries::{self, Detached, Native, boolean, directive};
 use super::syntax::{Fields, Kind, Result as LineResult, Style, Tokens};
-use super::{SurgeHeader, SurgeProfile, SurgeRuleSet};
-use crate::general::SurgeLine;
+use super::{SurgeHeader, SurgeLine, SurgeProfile, SurgeRuleSet};
 use crate::profile::SectionEntry;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;

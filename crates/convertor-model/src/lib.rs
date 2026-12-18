@@ -6,7 +6,6 @@
 
 pub mod client;
 pub mod client_profile;
-pub mod general;
 pub mod http_url;
 pub mod plan;
 pub mod profile;

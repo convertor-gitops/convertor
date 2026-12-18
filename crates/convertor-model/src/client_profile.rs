@@ -1,20 +1,18 @@
 //! 三端文档各自声明原生区段。只复用公共策略类型，不嵌入整份公共配置。
 
 mod entries;
-mod header;
 mod ini;
 mod mihomo_profile;
 mod shadowrocket_profile;
 mod surge_profile;
 
 pub use crate::client::ClientType;
-pub use crate::general::{
-    self, General, InvalidUpdateUrl, MihomoGeneral, ShadowrocketGeneral, SurgeGeneral, SurgeLine, SurgeSectionProvider,
+pub use crate::http_url::InvalidHttpUrl as InvalidUpdateUrl;
+pub use mihomo_profile::{MihomoCodecError, MihomoGeneral, MihomoLayout, MihomoProfile};
+pub use shadowrocket_profile::{ShadowrocketCodecError, ShadowrocketGeneral, ShadowrocketLayout, ShadowrocketProfile};
+pub use surge_profile::{
+    SurgeCodecError, SurgeGeneral, SurgeHeader, SurgeLayout, SurgeLine, SurgeProfile, SurgeRuleSet, SurgeSection, SurgeSectionProvider,
 };
-pub use header::{Header, MihomoHeader, ShadowrocketHeader, SurgeHeader};
-pub use mihomo_profile::{MihomoCodecError, MihomoLayout, MihomoProfile};
-pub use shadowrocket_profile::{ShadowrocketCodecError, ShadowrocketLayout, ShadowrocketProfile};
-pub use surge_profile::{SurgeCodecError, SurgeLayout, SurgeProfile, SurgeRuleSet, SurgeSection};
 
 use crate::profile::Profile;
 use serde::{Deserialize, Serialize};
@@ -58,15 +56,15 @@ fn direct_items<T, P>(entries: Vec<crate::profile::SectionEntry<T, P>>) -> Resul
         .collect()
 }
 
-/// 客户端身份由变体确定，每个文档只能使用该端的文件头和宿主设置。
+/// 客户端身份由变体确定，文件头和宿主设置由各端按原生格式声明。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "client", content = "document", rename_all = "lowercase", deny_unknown_fields)]
 pub enum ClientProfile {
-    /// Surge 托管配置。
+    /// Surge 本地或托管配置。
     Surge(SurgeProfile),
     /// Mihomo 配置。
     Mihomo(MihomoProfile),
-    /// Shadowrocket 远程配置。
+    /// Shadowrocket 本地或远程配置。
     Shadowrocket(ShadowrocketProfile),
 }
 

@@ -147,7 +147,6 @@ impl ShadowrocketProfile {
     /// 读取本地或远程 .conf，未设置更新地址时不会创建地址。
     pub fn decode(input: &str) -> Result<Self, ShadowrocketCodecError> {
         let mut doc = Self {
-            header: Default::default(),
             general: None,
             local_proxies: vec![],
             proxy_groups: vec![],

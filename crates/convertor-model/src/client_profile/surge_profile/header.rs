@@ -1,4 +1,5 @@
-use crate::general::{InvalidUpdateUrl, UpdateUrl};
+use crate::client_profile::InvalidUpdateUrl;
+use crate::http_url::HttpUrl;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -7,7 +8,7 @@ use std::collections::BTreeMap;
 #[serde(deny_unknown_fields)]
 pub struct SurgeHeader {
     /// 首行 `#!MANAGED-CONFIG` 指向本份完整配置的订阅地址。
-    pub managed_config: UpdateUrl,
+    pub managed_config: HttpUrl,
     /// 允许检查更新的最短间隔（秒）。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub interval: Option<u64>,

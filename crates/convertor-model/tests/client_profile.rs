@@ -1,6 +1,4 @@
-use convertor_model::client_profile::{
-    ClientProfile, ClientType, Header, MihomoHeader, MihomoProfile, ShadowrocketHeader, ShadowrocketProfile, SurgeHeader, SurgeProfile,
-};
+use convertor_model::client_profile::{ClientProfile, ClientType, MihomoProfile, ShadowrocketProfile, SurgeHeader, SurgeProfile};
 use convertor_model::profile::{PolicyRef, SectionEntry};
 use serde_json::{from_value, json, to_value};
 
@@ -48,7 +46,7 @@ fn each_client_owns_its_document_instead_of_a_nested_common_profile() {
 }
 
 #[test]
-fn typed_headers_and_general_match_the_three_api_1_preambles() {
+fn each_client_writes_its_own_api_1_preamble() {
     let surge = ClientProfile::new(ClientType::Surge, URL).unwrap();
     let ClientProfile::Surge(SurgeProfile { header, rules, .. }) = &surge else {
         panic!()
@@ -58,21 +56,44 @@ fn typed_headers_and_general_match_the_three_api_1_preambles() {
     assert_eq!(surge.encode_preamble(), format!("#!MANAGED-CONFIG {URL}\n\n[General]\n"));
 
     let sr = ClientProfile::new(ClientType::Shadowrocket, URL).unwrap();
-    let ClientProfile::Shadowrocket(ShadowrocketProfile { header, general, .. }) = &sr else {
+    let ClientProfile::Shadowrocket(ShadowrocketProfile { general, .. }) = &sr else {
         panic!()
     };
-    assert_eq!(header, &ShadowrocketHeader {});
     assert_eq!(general.as_ref().unwrap().update_url.as_str(), URL);
     assert_eq!(sr.encode_preamble(), format!("[General]\nupdate-url = {URL}\n"));
     assert!(to_value(&sr).unwrap()["document"].get("proxies").is_none());
 
     let mihomo = ClientProfile::new(ClientType::Mihomo, "").unwrap();
-    let ClientProfile::Mihomo(MihomoProfile { header, general, .. }) = &mihomo else {
+    let ClientProfile::Mihomo(MihomoProfile { general, .. }) = &mihomo else {
         panic!()
     };
-    assert_eq!(header, &MihomoHeader {});
     assert_eq!(general.as_ref().unwrap().mixed_port.get(), 7890);
     assert_eq!(mihomo.encode_preamble(), "mixed-port: 7890\n");
+}
+
+#[test]
+fn only_managed_surge_serializes_a_header_and_only_the_document_selects_a_client() {
+    for client in ClientType::ALL {
+        let profile = ClientProfile::new(client, URL).unwrap();
+        let wire = to_value(profile).unwrap();
+        let document = &wire["document"];
+        assert_eq!(document.get("header").is_some(), client == ClientType::Surge);
+        assert!(document["general"].is_object());
+        assert!(document["general"].get("client").is_none());
+    }
+    for profile in [
+        ClientProfile::decode(ClientType::Surge, "[General]\n").unwrap(),
+        ClientProfile::decode(ClientType::Shadowrocket, "[Rule]\nFINAL,DIRECT").unwrap(),
+        ClientProfile::decode(ClientType::Mihomo, "mode: rule\n").unwrap(),
+    ] {
+        let wire = to_value(&profile).unwrap();
+        assert!(wire["document"].get("header").is_none());
+        assert_eq!(
+            wire["document"].get("general").is_some(),
+            profile.client_type() == ClientType::Surge
+        );
+        assert_eq!(from_value::<ClientProfile>(wire).unwrap(), profile);
+    }
 }
 
 #[test]
@@ -81,6 +102,8 @@ fn client_variants_reject_foreign_sections_and_settings() {
         (ClientType::Surge, "general", json!({"mixed_port":7890})),
         (ClientType::Surge, "proxy-providers", json!([])),
         (ClientType::Shadowrocket, "proxies", json!([])),
+        (ClientType::Shadowrocket, "header", json!({})),
+        (ClientType::Mihomo, "header", json!({})),
         (ClientType::Shadowrocket, "header", json!({"managed_config":URL})),
         (ClientType::Mihomo, "header", json!({"managed_config":URL})),
         (ClientType::Mihomo, "general", json!({"update_url":URL})),
@@ -117,7 +140,7 @@ fn independent_blocks_and_positional_providers_survive_their_own_client_document
 
     let mihomo: ClientProfile = from_value(json!({
         "client":"mihomo","document":{
-            "header":{}, "general":{},
+            "general":{},
             "proxy-providers":source["proxy_providers"],"rule-providers":source["rule_providers"],
             "proxy-groups":[source["proxy_groups"][1]["item"]]
         }
@@ -133,7 +156,7 @@ fn independent_blocks_and_positional_providers_survive_their_own_client_document
 fn shadowrocket_keeps_named_policies_without_a_proxy_section() {
     let sr: ClientProfile = from_value(json!({
         "client":"shadowrocket","document":{
-            "header":{},"general":{"update_url":URL},
+            "general":{"update_url":URL},
             "proxy_groups":[{"name":"常用","strategy":"select","members":[{"named":"入口"}]}],
             "rules":[{"condition":"match_all","target":{"named":"常用"}}]
         }
@@ -146,7 +169,7 @@ fn shadowrocket_keeps_named_policies_without_a_proxy_section() {
 
 #[test]
 fn managed_surge_requires_a_valid_header() {
-    assert!(from_value::<Header>(json!({"client":"surge"})).is_err());
+    assert!(from_value::<SurgeHeader>(json!({})).is_err());
     let invalid = format!("{URL}\n[Rule]");
     assert!(ClientProfile::new(ClientType::Surge, &invalid).is_err());
     assert!(from_value::<SurgeHeader>(json!({"managed_config":invalid})).is_err());

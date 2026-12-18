@@ -1,6 +1,6 @@
 //! 行式配置的节点、组和规则，以及 Mihomo YAML 中的规则标量。
 use super::ini::{Fields, Kind, Result, Style, Tokens, is_comment};
-use crate::general::{SurgeLine, SurgeSectionProvider};
+use super::surge_profile::{SurgeLine, SurgeSectionProvider};
 use crate::profile::*;
 use std::collections::BTreeMap;
 

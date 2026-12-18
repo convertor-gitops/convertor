@@ -1,10 +1,12 @@
+mod general;
 mod provider;
 mod proxy;
 mod yaml;
 
+pub use general::MihomoGeneral;
+
 use super::entries::{Native, main_rule};
 use super::ini::{Kind, Style, Tokens};
-use super::{MihomoGeneral, MihomoHeader};
 use crate::profile::{
     ClientType, ExtraFields, NamedProvider, PolicyRef, Profile, Proxy, ProxyGroup, ProxyProvider, Rule, RuleProvider, SectionEntry,
 };
@@ -16,8 +18,6 @@ use std::fmt;
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct MihomoProfile {
-    /// 此端不写文件头。
-    pub header: MihomoHeader,
     /// 已启用的混合端口。缺省、空值和显式关闭时为 None，原始写法留在布局中。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub general: Option<MihomoGeneral>,
@@ -47,7 +47,6 @@ pub struct MihomoProfile {
 impl Default for MihomoProfile {
     fn default() -> Self {
         Self {
-            header: Default::default(),
             general: Some(MihomoGeneral::default()),
             proxies: vec![],
             proxy_providers: vec![],
@@ -248,7 +247,6 @@ impl MihomoProfile {
         let (rules, styles) = layout.list(&mut map, "rules", read_rule)?.into_iter().unzip();
         layout.rule_styles = styles;
         let mut doc = Self {
-            header: Default::default(),
             general,
             proxies,
             proxy_groups,

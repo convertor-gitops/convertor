@@ -6,13 +6,17 @@
 
 [`client_profile::ClientProfile`](../crates/convertor-model/src/client_profile.rs) 是三端文档的枚举。它与 `profile`
 模块平级。各端直接复用节点、组、规则或供应的具体类型，文档内没有 `profile` 字段。序列化时 `client` 选择变体，`document`
-保存该端的文档。
+保存该端的文档。客户端身份只在这一层声明。各端的宿主设置和 Surge 托管头在对应的客户端模块内定义，
+调用方可从 `convertor_model::client_profile` 直接导入这些类型。
 
 | 变体                                                                                 | 文件头与宿主设置                                                        | 区段布局                                                                |
 |--------------------------------------------------------------------------------------|-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| [Surge](../crates/convertor-model/src/client_profile/surge_profile.rs)               | 可选 `SurgeHeader` 保存托管地址、interval 和 strict。普通文件没有托管头 | 节点、组和主规则保留原位供应，`rulesets` 保存具名内嵌规则集             |
-| [Mihomo](../crates/convertor-model/src/client_profile/mihomo_profile.rs)             | 空 `MihomoHeader` 和 `MihomoGeneral` 的混合端口                         | 直接声明节点、组和主规则，另有 `proxy-providers`、`rule-providers`      |
-| [Shadowrocket](../crates/convertor-model/src/client_profile/shadowrocket_profile.rs) | 空 `ShadowrocketHeader`，本地文件可省略更新地址 | 本地配置可带节点。[API 1](architecture.md#43-逐项语义补充) 新建的远程配置只带组与主规则，节点走独立订阅 |
+| [Surge](../crates/convertor-model/src/client_profile/surge_profile.rs) | `Option<SurgeHeader>` 保存托管指令，`SurgeGeneral` 保存有序区段行 | 节点、组和主规则保留原位供应，`rulesets` 保存具名内嵌规则集 |
+| [Mihomo](../crates/convertor-model/src/client_profile/mihomo_profile.rs) | `Option<MihomoGeneral>` 保存已启用的混合端口 | 直接声明节点、组和主规则，另有 `proxy-providers`、`rule-providers` |
+| [Shadowrocket](../crates/convertor-model/src/client_profile/shadowrocket_profile.rs) | `Option<ShadowrocketGeneral>` 保存配置更新地址 | 本地配置可带节点。[API 1](architecture.md#43-逐项语义补充) 新建的远程配置只带组与主规则，节点走独立订阅 |
+
+只有 Surge 托管文档会序列化 `document.header`。Mihomo 和 Shadowrocket 的文档 JSON 不接受该字段，
+旧 JSON 中的 `"header": {}` 需要移除。三端的 `document.general` 均直接使用各自的字段，无须再传入 `client`。
 
 `ClientProfile::new(client, self_url)` 初始化文件头和宿主设置，策略列表为空。`encode_preamble()`
 只输出这两部分。阅读已有 UTF-8 文本时，调用方指定客户端，`decode` 不猜测文件类型，也不获取任何外部资源。

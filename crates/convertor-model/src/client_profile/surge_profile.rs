@@ -1,10 +1,14 @@
 mod document;
+mod general;
+mod header;
 mod proxy;
 use super::{entries, ini as syntax};
 
 pub use document::{SurgeCodecError, SurgeLayout, SurgeSection};
+pub use general::{SurgeGeneral, SurgeLine, SurgeSectionProvider};
+pub use header::SurgeHeader;
 
-use super::{InvalidUpdateUrl, SurgeGeneral, SurgeHeader};
+use super::InvalidUpdateUrl;
 use crate::profile::{
     NamedProvider, Profile, ProviderSource, ProxyEntry, ProxyGroupEntry, RuleEntry, RuleProvider, RuleSetEntry, RuleSource,
 };

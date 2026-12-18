@@ -1,9 +1,11 @@
 mod document;
+mod general;
 mod proxy;
 
 pub use document::{ShadowrocketCodecError, ShadowrocketLayout};
+pub use general::ShadowrocketGeneral;
 
-use super::{InvalidUpdateUrl, ShadowrocketGeneral, ShadowrocketHeader};
+use super::InvalidUpdateUrl;
 use crate::profile::{PolicyRef, Profile, Proxy, ProxyGroup, Rule, SectionEntry};
 use serde::{Deserialize, Serialize};
 
@@ -11,8 +13,6 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ShadowrocketProfile {
-    /// 此端不写文件头。
-    pub header: ShadowrocketHeader,
     /// 远程配置的更新设置。本地文件可省略更新地址。
     #[serde(skip_serializing_if = "Option::is_none")]
     pub general: Option<ShadowrocketGeneral>,
@@ -62,7 +62,6 @@ impl ShadowrocketProfile {
     /// 使用配置自身的更新地址初始化宿主设置。
     pub fn new(self_url: &str) -> Result<Self, InvalidUpdateUrl> {
         Ok(Self {
-            header: ShadowrocketHeader::default(),
             general: Some(ShadowrocketGeneral::minimal(self_url)?),
             local_proxies: Vec::new(),
             layout: None,
