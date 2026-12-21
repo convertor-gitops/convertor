@@ -1,12 +1,7 @@
 //! 行式配置的节点、组和规则，以及 Mihomo YAML 中的规则标量。
-use super::ini::{Fields, Kind, Result, Style, Tokens, is_comment};
-use super::surge_profile::{SurgeLine, SurgeSectionProvider};
+use super::ini::{Fields, Kind, Result};
 use crate::profile::*;
 use std::collections::BTreeMap;
-
-pub(super) fn directive(line: &str, token: &str) -> bool {
-    line.split_whitespace().next().is_some_and(|s| s.eq_ignore_ascii_case(token))
-}
 
 pub(super) fn resource(value: &str) -> Result<ExternalResource> {
     if value.is_empty() {
@@ -20,127 +15,10 @@ pub(super) fn resource(value: &str) -> Result<ExternalResource> {
     Ok(ExternalResource::File(value.into()))
 }
 
-fn resource_name(resource: &ExternalResource) -> &str {
+pub(super) fn resource_name(resource: &ExternalResource) -> &str {
     match resource {
         ExternalResource::Http(url) => url.as_str(),
         ExternalResource::File(path) => path,
-    }
-}
-
-fn source<T>(resource: ExternalResource) -> ProviderSource<T> {
-    match resource {
-        ExternalResource::Http(url) => ProviderSource::Http {
-            url,
-            path: None,
-            interval: None,
-            proxy: None,
-            header: Default::default(),
-            size_limit: None,
-            payload: None,
-            extra: Default::default(),
-        },
-        ExternalResource::File(path) => ProviderSource::File {
-            path,
-            interval: None,
-            payload: None,
-            extra: Default::default(),
-        },
-    }
-}
-
-fn from_sources<T>(sources: &[ProviderSource<T>], comment: Option<String>) -> Result<Fields> {
-    let args = sources
-        .iter()
-        .map(|s| match s {
-            ProviderSource::Http { url, .. } => Ok(url.as_str().to_owned()),
-            ProviderSource::File { path, .. } => Ok(path.clone()),
-            ProviderSource::Inline { .. } => Err("inline content must be assembled before writing a detached section"),
-        })
-        .collect::<Result<_>>()?;
-    Ok(Fields::new(Kind::Provider, args, comment))
-}
-
-/// 每个区段使用自身的供应类型，共用文件与 URL 的语法。
-pub(super) trait Detached: Sized + PartialEq {
-    fn build(sources: Vec<ExternalResource>, comment: Option<String>) -> Self;
-    fn fields(&self) -> Result<Fields>;
-    fn read(row: &Fields) -> Result<Self> {
-        if row.args.is_empty() {
-            return Err("empty detached section");
-        }
-        Ok(Self::build(
-            row.args.iter().map(|arg| resource(arg)).collect::<Result<_>>()?,
-            row.comment.clone(),
-        ))
-    }
-}
-
-impl Detached for ProxyProvider {
-    fn build(sources: Vec<ExternalResource>, comment: Option<String>) -> Self {
-        Self {
-            sources: sources.into_iter().map(source).collect(),
-            comment,
-            age_secret_key: None,
-            health_check: None,
-            filter: None,
-            exclude_filter: None,
-            exclude_type: None,
-            overrides: None,
-            extra: Default::default(),
-        }
-    }
-    fn fields(&self) -> Result<Fields> {
-        from_sources(&self.sources, self.comment.clone())
-    }
-}
-
-impl Detached for PolicyProvider {
-    fn build(sources: Vec<ExternalResource>, comment: Option<String>) -> Self {
-        Self {
-            sources: sources.into_iter().map(source).collect(),
-            comment,
-            extra: Default::default(),
-        }
-    }
-    fn fields(&self) -> Result<Fields> {
-        from_sources(&self.sources, self.comment.clone())
-    }
-}
-
-impl<T: PartialEq> Detached for RuleSource<T> {
-    fn build(sources: Vec<ExternalResource>, comment: Option<String>) -> Self {
-        Self {
-            sources: sources.into_iter().map(source).collect(),
-            comment,
-            format: None,
-            path_in_bundle: None,
-            extra: Default::default(),
-        }
-    }
-    fn fields(&self) -> Result<Fields> {
-        from_sources(&self.sources, self.comment.clone())
-    }
-}
-
-impl Detached for SurgeSectionProvider {
-    fn build(sources: Vec<ExternalResource>, comment: Option<String>) -> Self {
-        Self { sources, comment }
-    }
-    fn fields(&self) -> Result<Fields> {
-        Ok(Fields::new(
-            Kind::Provider,
-            self.sources.iter().map(|s| resource_name(s).to_owned()).collect(),
-            self.comment.clone(),
-        ))
-    }
-}
-
-impl SurgeLine {
-    pub(crate) fn canonical(&self) -> String {
-        match self {
-            Self::Item(s) | Self::Comment(s) => s.clone(),
-            Self::Provider(p) => p.fields().expect("generic detached sections only contain addresses").render(None),
-        }
     }
 }
 
@@ -149,55 +27,6 @@ pub(super) trait Native: Sized {
     /// 未建模的原生类型交给文档层按原位置保留。
     fn read(row: &Fields) -> Result<Option<Self>>;
     fn fields(&self) -> Result<Fields>;
-}
-
-pub(super) fn decode<T: Native, P: Detached>(entries: &mut Vec<SectionEntry<T, P>>, line: &str) -> Result<Option<Style>> {
-    let trimmed = line.trim_start();
-    if directive(trimmed, "#!include") {
-        let tokens = Tokens::parse(line, Kind::Provider)?;
-        let p = P::read(&tokens.fields)?;
-        let style = tokens.style(&p.fields()?)?;
-        entries.push(SectionEntry::Provider(Box::new(p)));
-        return Ok(Some(style));
-    }
-    if is_comment(trimmed) || trimmed.is_empty() {
-        entries.push(SectionEntry::Comment(line.into()));
-        return Ok(None);
-    }
-    if T::KIND == Kind::Plain {
-        let row = Fields::new(Kind::Plain, vec![line.into()], None);
-        entries.push(SectionEntry::Item(T::read(&row)?.ok_or("invalid generic line")?));
-        return Ok(None);
-    }
-    let tokens = Tokens::parse(line, T::KIND)?;
-    let Some(value) = T::read(&tokens.fields)? else { return Ok(None) };
-    let style = tokens.style(&value.fields()?)?;
-    entries.push(SectionEntry::Item(value));
-    Ok(Some(style))
-}
-
-pub(super) fn encode<T: Native, P: Detached>(entry: &SectionEntry<T, P>, style: Option<&Style>) -> Result<String> {
-    match entry {
-        SectionEntry::Comment(text) => Ok(text.clone()),
-        SectionEntry::Item(item) => Ok(item.fields()?.render(style)),
-        SectionEntry::Provider(provider) => {
-            let fields = provider.fields()?;
-            if &P::read(&fields)? != provider.as_ref() {
-                return Err("detached section cannot express additional provider options");
-            }
-            Ok(fields.render(style))
-        }
-    }
-}
-
-impl Native for String {
-    const KIND: Kind = Kind::Plain;
-    fn read(row: &Fields) -> Result<Option<Self>> {
-        Ok(row.args.first().cloned())
-    }
-    fn fields(&self) -> Result<Fields> {
-        Ok(Fields::new(Kind::Plain, vec![self.clone()], None))
-    }
 }
 
 // 类型名、匹配值及选项的拆装共用同一份映射。
@@ -225,7 +54,7 @@ macro_rules! rules {
 rules!("DOMAIN"=>Domain,"DOMAIN-SUFFIX"=>DomainSuffix,"DOMAIN-KEYWORD"=>DomainKeyword,"IP-CIDR"=>IpCidr,
        "IP-CIDR6"=>IpCidr6,"GEOIP"=>GeoIp,"PROCESS-NAME"=>ProcessName,"USER-AGENT"=>UserAgent,"RULE-SET"=>RuleSet);
 
-pub(super) fn main_rule(row: &Fields, client: ClientType) -> Result<Option<Rule<PolicyRef>>> {
+pub(super) fn main_rule(row: &Fields, client: ClientType) -> Result<Option<Rule>> {
     let Some((condition, i)) = condition(&row.args)? else {
         return Ok(None);
     };
@@ -238,7 +67,7 @@ pub(super) fn main_rule(row: &Fields, client: ClientType) -> Result<Option<Rule<
     }))
 }
 
-impl Native for Rule<PolicyRef> {
+impl Native for Rule {
     const KIND: Kind = Kind::Rule;
     fn read(row: &Fields) -> Result<Option<Self>> {
         main_rule(row, ClientType::Surge)
@@ -254,9 +83,7 @@ impl Native for RuleSetItem {
         let Some((condition, i)) = condition(&row.args)? else {
             return Ok(None);
         };
-        if condition == RuleCondition::MatchAll {
-            return Err("FINAL in rule set");
-        }
+        condition.check_rule_set()?;
         Ok(Some(Self {
             condition,
             options: row.args[i..].iter().cloned().map(Into::into).collect(),
@@ -264,9 +91,7 @@ impl Native for RuleSetItem {
         }))
     }
     fn fields(&self) -> Result<Fields> {
-        if self.condition == RuleCondition::MatchAll {
-            return Err("FINAL in rule set");
-        }
+        self.condition.check_rule_set()?;
         Ok(rule_fields(&self.condition, None, &self.options, &self.comment))
     }
 }

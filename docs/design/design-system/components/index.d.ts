@@ -1,7 +1,7 @@
 import type * as React from 'react';
 
 export type Hue = 'violet' | 'peach' | 'green' | 'amber' | 'blue' | 'red' | 'teal' | 'gray';
-export type IconName = 'trash' | 'refresh' | 'pencil' | 'plus' | 'x' | 'up' | 'down' | 'dup' | 'copy' | 'chevR' | 'chevL' | 'chevD' | 'undo' | 'redo' | 'sun' | 'moon' | 'check' | 'checkCircle' | 'ban' | 'alertCircle' | 'spin' | 'layers' | 'spark' | 'tag' | 'search' | 'link' | 'folder' | 'folderOpen' | 'file' | 'save' | 'arrowR' | 'plug' | 'qr' | 'download' | 'external' | 'panelLeft' | 'monitor' | 'smartphone' | 'locate' | 'rules' | 'lib' | 'settings' | 'sliders' | 'eye';
+export type IconName = 'trash' | 'refresh' | 'pencil' | 'plus' | 'x' | 'up' | 'down' | 'dup' | 'copy' | 'chevR' | 'chevL' | 'chevD' | 'undo' | 'redo' | 'sun' | 'moon' | 'check' | 'checkCircle' | 'ban' | 'alertCircle' | 'spin' | 'layers' | 'spark' | 'tag' | 'search' | 'link' | 'folder' | 'folderOpen' | 'file' | 'save' | 'arrowR' | 'plug' | 'qr' | 'download' | 'external' | 'panelLeft' | 'monitor' | 'smartphone' | 'locate' | 'rules' | 'lib' | 'settings' | 'sliders' | 'eye' | 'surge' | 'shadowrocket' | 'contrast';
 
 export interface IconProps { name: IconName; size?: 'md' | 'sm' | number; stroke?: number; label?: string; className?: string; style?: React.CSSProperties }
 export declare function Icon(props: IconProps): React.ReactElement;

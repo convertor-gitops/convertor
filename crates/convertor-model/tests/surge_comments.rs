@@ -1,6 +1,6 @@
 //! Surge 原文注释和空白测试：直接往返、JSON 中转以及局部编辑都比较完整字符串。
-use convertor_model::client_profile::SurgeProfile;
-use convertor_model::profile::{PolicyRef, ProxyProtocol, RuleOption, SectionEntry};
+use convertor_model::client_profile::{SectionEntry, SurgeProfile};
+use convertor_model::profile::{Entry, PolicyRef, ProxyProtocol, RuleOption};
 
 const MARKERS: [&str; 3] = ["#", ";", "//"];
 
@@ -60,11 +60,23 @@ fn check_comments(marker: &str, gap: &str, eol: &str, tail: &str) {
     .join(eol);
     input.push_str(tail);
     let mut doc = roundtrip(&input);
+    let fat = doc.to_profile();
+    assert_eq!(fat.proxies.len(), 4);
+    assert_eq!(fat.proxies[0], Entry::Comment(format!("   {comment}")));
+    assert_eq!(fat.proxies[1], Entry::Comment("\t ".into()));
+    assert_eq!(fat.rules.iter().filter_map(Entry::item).count(), 3);
+    if tail.ends_with("\n\n") {
+        assert_eq!(fat.rules[3..], [Entry::Comment(String::new())]);
+    } else {
+        assert_eq!(fat.rules.len(), 3);
+    }
+    doc.apply_profile(fat).unwrap();
+    assert_eq!(doc.encode().unwrap(), input);
     let header = doc.header.as_ref().unwrap();
     assert_eq!(header.managed_config.as_str(), "https://example.test/file?id=1#token");
     assert_eq!(header.comment.as_ref(), Some(&comment));
     assert_eq!(doc.proxies[0], SectionEntry::Comment(format!("   {comment}")));
-    assert_eq!(doc.proxies[1], SectionEntry::Comment("\t ".into()));
+    assert_eq!(doc.proxies[1], SectionEntry::Blank("\t ".into()));
     let proxy = doc.proxies[2].item().unwrap();
     assert_eq!(proxy.comment.as_ref(), Some(&comment));
     let ProxyProtocol::Trojan(trojan) = &proxy.protocol else { panic!() };
@@ -74,7 +86,7 @@ fn check_comments(marker: &str, gap: &str, eol: &str, tail: &str) {
     };
     assert_eq!(provider.comment.as_ref(), Some(&comment));
     assert_eq!(doc.proxy_groups[0].item().unwrap().comment.as_ref(), Some(&comment));
-    assert_eq!(doc.rulesets[0].rules[0].item().unwrap().comment.as_ref(), Some(&comment));
+    assert_eq!(doc.rule_providers[0].rules[0].item().unwrap().comment.as_ref(), Some(&comment));
     assert_eq!(doc.rules[0].item().unwrap().comment.as_ref(), Some(&comment));
     let SectionEntry::Item(rule) = &mut doc.rules[1] else { panic!() };
     rule.target = PolicyRef::Named("新组".into());
@@ -111,13 +123,13 @@ fn renaming_a_section_only_replaces_the_name_inside_the_brackets() {
     for marker in MARKERS {
         let input = format!("  [rUlEsEt \t A  ]   {marker} A [keep]  \r\nDOMAIN,x.example\n\t[ Other ]\t{marker} Other\nx = 1");
         let mut doc = roundtrip(&input);
-        doc.rulesets[0].name = "新名称".into();
+        doc.rule_providers[0].name = "新名称".into();
         doc.other_sections[0].name = "other".into();
         let expected = input.replace(" A  ]", " 新名称  ]").replace("[ Other ]", "[ other ]");
         let actual = doc.encode().unwrap();
         assert_eq!(actual, expected);
         let restored = roundtrip(&actual);
-        assert_eq!(restored.rulesets[0].name, "新名称");
+        assert_eq!(restored.rule_providers[0].name, "新名称");
         assert_eq!(restored.other_sections[0].name, "other");
     }
 }

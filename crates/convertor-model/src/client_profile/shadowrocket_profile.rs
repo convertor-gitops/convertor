@@ -6,7 +6,8 @@ pub use document::{ShadowrocketCodecError, ShadowrocketLayout};
 pub use general::ShadowrocketGeneral;
 
 use super::InvalidUpdateUrl;
-use crate::profile::{PolicyRef, Profile, Proxy, ProxyGroup, Rule, SectionEntry};
+use crate::profile::{Profile, Proxy, ProxyGroup, Rule};
+use document::{Section, Update};
 use serde::{Deserialize, Serialize};
 
 /// Shadowrocket 原生配置文档。API 1 的节点由首页订阅独立交付。
@@ -24,8 +25,8 @@ pub struct ShadowrocketProfile {
     pub proxy_groups: Vec<ProxyGroup>,
     /// 有目标的主规则。
     #[serde(default)]
-    pub rules: Vec<Rule<PolicyRef>>,
-    /// 保留原生区段、通用设置、注释和排版，不写入 Fat Profile。
+    pub rules: Vec<Rule>,
+    /// 保留原生排版。节点、组、规则中的独立注释在提取时按位置并入条目列表。
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub layout: Option<ShadowrocketLayout>,
 }
@@ -34,9 +35,9 @@ impl ShadowrocketProfile {
     /// 提取原文声明的本地节点、策略组和主规则，不加载首页订阅。
     pub fn to_profile(&self) -> Profile {
         Profile {
-            proxies: self.local_proxies.iter().cloned().map(SectionEntry::Item).collect(),
-            proxy_groups: self.proxy_groups.iter().cloned().map(SectionEntry::Item).collect(),
-            rules: self.rules.iter().cloned().map(SectionEntry::Item).collect(),
+            proxies: self.entries(Section::Proxy, &self.local_proxies),
+            proxy_groups: self.entries(Section::Group, &self.proxy_groups),
+            rules: self.entries(Section::Rule, &self.rules),
             ..Profile::default()
         }
     }
@@ -46,13 +47,30 @@ impl ShadowrocketProfile {
         if !profile.policy_providers.is_empty() || !profile.rule_providers.is_empty() {
             return Err("assemble named policy and rule providers before writing Shadowrocket");
         }
-        let groups = super::direct_items(profile.proxy_groups)?;
-        let rules = super::direct_items(profile.rules)?;
-        if self.layout.as_ref().is_some_and(ShadowrocketLayout::has_proxy_section) || !self.local_proxies.is_empty() {
+        let (groups, group_rows) = Update::prepare(&self.proxy_groups, profile.proxy_groups)?;
+        let (rules, rule_rows) = Update::prepare(&self.rules, profile.rules)?;
+        let local = self.layout.as_ref().is_some_and(ShadowrocketLayout::has_proxy_section) || !self.local_proxies.is_empty();
+        let proxy_rows = if local {
             if !profile.proxy_providers.is_empty() {
                 return Err("assemble proxy providers before writing local proxies");
             }
-            self.local_proxies = super::direct_items(profile.proxies)?;
+            let (nodes, rows) = Update::prepare(&self.local_proxies, profile.proxies)?;
+            self.local_proxies = nodes;
+            Some(rows)
+        } else {
+            None
+        };
+        if self.layout.is_none()
+            && (group_rows.has_comments() || rule_rows.has_comments() || proxy_rows.as_ref().is_some_and(Update::has_comments))
+        {
+            self.layout = Some(ShadowrocketLayout::new(self.general.is_some(), local));
+        }
+        if let Some(layout) = &mut self.layout {
+            if let Some(rows) = proxy_rows {
+                layout.apply(Section::Proxy, rows);
+            }
+            layout.apply(Section::Group, group_rows);
+            layout.apply(Section::Rule, rule_rows);
         }
         self.proxy_groups = groups;
         self.rules = rules;

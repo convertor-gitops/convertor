@@ -1,5 +1,5 @@
 //! 节点和组的原生键名与 Fat Profile 的双向映射。未解释的配置归入所属对象的 extra。
-use super::{Object, Result, invalid, policy, read_value, take_string, write_value};
+use super::{Object, Result, policy, read_value, take_string, write_value};
 use crate::profile::{GroupOptions, Proxy, ProxyGroup, ProxyGroupType, ProxyRelay};
 use serde_json::{Value, json};
 
@@ -152,7 +152,7 @@ fn read_peer(mut map: Object) -> Result<Value> {
     let mut peer = json!({});
     import(&mut map, &mut peer, &PEER_FIELDS);
     if !map.is_empty() {
-        return Err(invalid("unsupported peer options"));
+        return Err("unsupported peer options".into());
     }
     Ok(peer)
 }
@@ -186,11 +186,7 @@ pub(super) fn decode(value: &Value) -> Result<Option<Proxy>> {
     }
     let relay = map
         .remove("dialer-proxy")
-        .map(|v| {
-            v.as_str()
-                .map(|s| ProxyRelay::Named(s.into()))
-                .ok_or_else(|| invalid("invalid dialer-proxy"))
-        })
+        .map(|v| v.as_str().map(|s| ProxyRelay::Named(s.into())).ok_or("invalid dialer-proxy"))
         .transpose()?;
     match kind {
         "wireguard" => {
@@ -198,7 +194,7 @@ pub(super) fn decode(value: &Value) -> Result<Option<Proxy>> {
                 data["peers"] = Value::Array(
                     peers
                         .into_iter()
-                        .map(|p| read_peer(p.as_object().cloned().ok_or_else(|| invalid("invalid peer"))?))
+                        .map(|p| read_peer(p.as_object().cloned().ok_or("invalid peer")?))
                         .collect::<Result<_>>()?,
                 );
             } else {
@@ -308,7 +304,7 @@ fn normalize_headers(headers: &mut Value) {
 
 pub(super) fn encode(proxy: &Proxy) -> Result<Value> {
     let data = write_value(&proxy.protocol)?;
-    let kind = data["kind"].as_str().ok_or_else(|| invalid("missing proxy kind"))?;
+    let kind = data["kind"].as_str().ok_or("missing proxy kind")?;
     let mut map = data["extra"].as_object().cloned().unwrap_or_default();
     let ty = match kind {
         "https" => "http",
@@ -331,7 +327,7 @@ pub(super) fn encode(proxy: &Proxy) -> Result<Value> {
     export(&data, &mut map, &[("server", "endpoint.server"), ("port", "endpoint.port")]);
     export(&data, &mut map, &bindings(kind));
     if kind == "wireguard" {
-        let peers = data["peers"].as_array().ok_or_else(|| invalid("missing peers"))?;
+        let peers = data["peers"].as_array().ok_or("missing peers")?;
         let peers: Vec<_> = peers
             .iter()
             .map(|p| {
@@ -406,7 +402,7 @@ pub(super) fn encode(proxy: &Proxy) -> Result<Value> {
     }
     let value = Value::Object(map);
     if decode(&value)?.as_ref() != Some(proxy) {
-        return Err(invalid("proxy has fields without a lossless Mihomo representation"));
+        return Err("proxy has fields without a lossless Mihomo representation".into());
     }
     Ok(value)
 }
@@ -422,7 +418,7 @@ pub(super) fn group(value: &Value) -> Result<Option<ProxyGroup>> {
     let name = take_string(&mut map, "name")?;
     let mut members = vec![];
     if let Some(list) = map.remove("proxies") {
-        for v in list.as_array().ok_or_else(|| invalid("expected list of policy names"))? {
+        for v in list.as_array().ok_or("expected list of policy names")? {
             members.push(policy(v)?);
         }
     }
@@ -456,11 +452,7 @@ pub(super) fn group(value: &Value) -> Result<Option<ProxyGroup>> {
 }
 
 fn take_filter(v: Value) -> Result<Vec<String>> {
-    Ok(v.as_str()
-        .ok_or_else(|| invalid("invalid exclude-type"))?
-        .split('|')
-        .map(str::to_owned)
-        .collect())
+    Ok(v.as_str().ok_or("invalid exclude-type")?.split('|').map(str::to_owned).collect())
 }
 
 const GROUP_KEYS: &[(&str, &str)] = &[
@@ -501,7 +493,7 @@ pub(super) fn encode_group(group: &ProxyGroup) -> Result<Value> {
     }
     let value = Value::Object(map);
     if self::group(&value)?.as_ref() != Some(group) {
-        return Err(invalid("group has fields without a lossless Mihomo representation"));
+        return Err("group has fields without a lossless Mihomo representation".into());
     }
     Ok(value)
 }

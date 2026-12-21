@@ -1,6 +1,6 @@
 use convertor_model::client_profile::{ClientProfile, MihomoProfile};
 use convertor_model::profile::{
-    InlinePolicy, NativeBuiltinPolicy, PolicyRef, ProviderSource, ProxyProtocol, RuleCondition, RuleOption, RuleProvider, SectionEntry,
+    Entry, InlinePolicy, NativeBuiltinPolicy, PolicyRef, ProviderSource, ProxyProtocol, RuleCondition, RuleOption, RuleProvider,
 };
 
 const MOCK: &str = include_str!("../../convertor/test-assets/clash/mock_profile.yaml");
@@ -117,14 +117,14 @@ rule-providers:
     assert_eq!(layout.unmodeled_payload("proxy-providers", "A")[0].0, 1);
     assert_eq!(layout.unmodeled_payload("rule-providers", "C")[0].0, 1);
     let mut profile = doc.to_profile();
-    let ProviderSource::Inline { payload } = &mut profile.proxy_providers[0].provider.sources[0] else {
+    let ProviderSource::Inline { payload } = &mut profile.proxy_providers[0].sources[0] else {
         panic!()
     };
     let InlinePolicy::Definition(proxy) = &mut payload[0] else {
         panic!()
     };
     proxy.name = "new-local".into();
-    let RuleProvider::Classical(r) = &profile.rule_providers[0].provider else {
+    let RuleProvider::Classical(r) = &profile.rule_providers[0] else {
         panic!()
     };
     assert_eq!(r.sources[0].fallback().unwrap().len(), 2);
@@ -134,6 +134,27 @@ rule-providers:
     let updated = roundtrip(&doc.encode().unwrap());
     assert_eq!(updated.to_profile(), doc.to_profile());
     assert_eq!(updated.layout.unwrap().unmodeled("proxy-providers").len(), 1);
+}
+
+#[test]
+fn classical_payload_comments_do_not_become_yaml_rules() {
+    let input = "rule-providers:\n  A: {type: inline, behavior: classical, payload: ['DOMAIN,a.test']}\n  B: {type: file, path: b.yaml, behavior: classical, payload: ['DOMAIN,b.test']}\n";
+    let mut doc = roundtrip(input);
+    let mut fat = doc.to_profile();
+    for p in &mut fat.rule_providers {
+        let RuleProvider::Classical(rules) = p else { panic!() };
+        let (ProviderSource::Inline { payload }
+        | ProviderSource::File {
+            payload: Some(payload), ..
+        }) = &mut rules.sources[0]
+        else {
+            panic!()
+        };
+        payload.insert(0, Entry::Comment("# heading".into()));
+        payload.push(Entry::Comment(String::new()));
+    }
+    doc.apply_profile(fat).unwrap();
+    equal(input, &doc.encode().unwrap());
 }
 
 #[test]
@@ -261,33 +282,44 @@ fn both_existing_mihomo_files_are_lossless_and_structured() {
 }
 
 #[test]
+fn a_literal_anonymous_provider_name_stays_a_mapping_key() {
+    let input = "proxy-providers:\n  ANONYMOUS_PROVIDER: {type: inline, payload: [], name: custom}\nproxy-groups:\n  - {name: G, type: select, use: [ANONYMOUS_PROVIDER]}\nrule-providers:\n  ANONYMOUS_PROVIDER: {type: inline, behavior: domain, payload: ['+.example.org']}\nrules:\n  - RULE-SET,ANONYMOUS_PROVIDER,G\n";
+    let mut doc = roundtrip(input);
+    assert_eq!(doc.proxy_providers[0].name, doc.proxy_groups[0].providers[0]);
+    assert_eq!(doc.proxy_providers[0].extra["name"], "custom");
+    assert_eq!(doc.rule_providers[0].name(), "ANONYMOUS_PROVIDER");
+    doc.apply_profile(doc.to_profile()).unwrap();
+    equal(input, &doc.encode().unwrap());
+}
+
+#[test]
 fn providers_are_typed_and_edited_in_place() {
     let mut p = roundtrip(MOCK);
     assert_eq!(p.proxy_providers.len(), 4);
     assert_eq!(p.rule_providers.len(), 5);
     let remote = &mut p.proxy_providers[0];
     assert_eq!(remote.name, "remote");
-    assert_eq!(remote.provider.extra["custom"]["enabled"], true);
-    assert_eq!(remote.provider.health_check.as_ref().unwrap().interval, Some(300));
-    assert_eq!(remote.provider.overrides.as_ref().unwrap().udp, Some(true));
-    let ProviderSource::Http { interval, header, .. } = &mut remote.provider.sources[0] else {
+    assert_eq!(remote.extra["custom"]["enabled"], true);
+    assert_eq!(remote.health_check.as_ref().unwrap().interval, Some(300));
+    assert_eq!(remote.overrides.as_ref().unwrap().udp, Some(true));
+    let ProviderSource::Http { interval, header, .. } = &mut remote.sources[0] else {
         panic!()
     };
     assert_eq!(header["User-Agent"], ["Mihomo"]);
     *interval = Some(1234);
-    let ProviderSource::Inline { payload } = &p.proxy_providers[3].provider.sources[0] else {
+    let ProviderSource::Inline { payload } = &p.proxy_providers[3].sources[0] else {
         panic!()
     };
     assert!(matches!(&payload[0],InlinePolicy::Definition(proxy) if proxy.name=="local-socks"));
-    let RuleProvider::Classical(rules) = &p.rule_providers[2].provider else {
+    let RuleProvider::Classical(rules) = &p.rule_providers[2] else {
         panic!()
     };
     assert_eq!(
         rules.sources[0].inline_payload().unwrap()[1].item().unwrap().options,
         [RuleOption::NoResolve]
     );
-    assert!(matches!(p.rule_providers[3].provider, RuleProvider::Domain(_)));
-    assert!(matches!(p.rule_providers[4].provider, RuleProvider::IpCidr(_)));
+    assert!(matches!(p.rule_providers[3], RuleProvider::Domain(_)));
+    assert!(matches!(p.rule_providers[4], RuleProvider::IpCidr(_)));
     assert_eq!(p.proxy_groups[0].providers, ["remote", "local", "inline-nodes"]);
     let actual = p.encode().unwrap();
     equal(&MOCK.replacen("interval: 3600", "interval: 1234", 1), &actual);
@@ -298,14 +330,12 @@ fn providers_are_typed_and_edited_in_place() {
 fn modifying_a_scalar_leaves_unrelated_yaml_untouched() {
     let mut p = roundtrip(MOCK);
     let mut fat = p.to_profile();
-    let SectionEntry::Item(proxy) = &mut fat.proxies[0] else { panic!() };
+    let Entry::Item(proxy) = &mut fat.proxies[0] else { panic!() };
     let ProxyProtocol::Trojan(t) = &mut proxy.protocol else { panic!() };
     t.endpoint.port = 4444;
-    let SectionEntry::Item(group) = &mut fat.proxy_groups[0] else {
-        panic!()
-    };
+    let Entry::Item(group) = &mut fat.proxy_groups[0] else { panic!() };
     group.members[0] = PolicyRef::Native(NativeBuiltinPolicy::Pass);
-    let SectionEntry::Item(rule) = &mut fat.rules[0] else { panic!() };
+    let Entry::Item(rule) = &mut fat.rules[0] else { panic!() };
     rule.target = PolicyRef::Named("新组".into());
     p.apply_profile(fat).unwrap();
     let expected = MOCK

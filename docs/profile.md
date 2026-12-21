@@ -9,11 +9,11 @@
 保存该端的文档。客户端身份只在这一层声明。各端的宿主设置和 Surge 托管头在对应的客户端模块内定义，
 调用方可从 `convertor_model::client_profile` 直接导入这些类型。
 
-| 变体                                                                                 | 文件头与宿主设置                                                        | 区段布局                                                                |
-|--------------------------------------------------------------------------------------|-------------------------------------------------------------------------|-------------------------------------------------------------------------|
-| [Surge](../crates/convertor-model/src/client_profile/surge_profile.rs) | `Option<SurgeHeader>` 保存托管指令，`SurgeGeneral` 保存有序区段行 | 节点、组和主规则保留原位供应，`rulesets` 保存具名内嵌规则集 |
-| [Mihomo](../crates/convertor-model/src/client_profile/mihomo_profile.rs) | `Option<MihomoGeneral>` 保存已启用的混合端口 | 直接声明节点、组和主规则，另有 `proxy-providers`、`rule-providers` |
-| [Shadowrocket](../crates/convertor-model/src/client_profile/shadowrocket_profile.rs) | `Option<ShadowrocketGeneral>` 保存配置更新地址 | 本地配置可带节点。[API 1](architecture.md#43-逐项语义补充) 新建的远程配置只带组与主规则，节点走独立订阅 |
+| 变体                                                                                 | 文件头与宿主设置                                                  | 区段布局                                                                                                |
+|--------------------------------------------------------------------------------------|-------------------------------------------------------------------|---------------------------------------------------------------------------------------------------------|
+| [Surge](../crates/convertor-model/src/client_profile/surge_profile.rs)               | `Option<SurgeHeader>` 保存托管指令，`SurgeGeneral` 保存有序区段行 | 节点、组和主规则保留原位供应，`rule_providers` 保存具名内嵌规则集                                             |
+| [Mihomo](../crates/convertor-model/src/client_profile/mihomo_profile.rs)             | `Option<MihomoGeneral>` 保存已启用的混合端口                      | 直接声明节点、组和主规则，另有 `proxy-providers`、`rule-providers`                                      |
+| [Shadowrocket](../crates/convertor-model/src/client_profile/shadowrocket_profile.rs) | `Option<ShadowrocketGeneral>` 保存配置更新地址                    | 本地配置可带节点。[API 1](architecture.md#43-逐项语义补充) 新建的远程配置只带组与主规则，节点走独立订阅 |
 
 只有 Surge 托管文档会序列化 `document.header`。Mihomo 和 Shadowrocket 的文档 JSON 不接受该字段，
 旧 JSON 中的 `"header": {}` 需要移除。三端的 `document.general` 均直接使用各自的字段，无须再传入 `client`。
@@ -36,7 +36,8 @@ assert_eq!(expect.as_bytes(), document.encode()?.as_bytes());
 
 ### Surge 原生文本往返
 
-[`SurgeProfile::decode` 与 `encode`](../crates/convertor-model/src/client_profile/surge_profile/document.rs) 在内存中处理 UTF-8
+[`SurgeProfile::decode` 与 `encode`](../crates/convertor-model/src/client_profile/surge_profile/document.rs) 在内存中处理
+UTF-8
 文本。调用方保留原生文档，取出 Fat Profile 参与编排，再将已装配的策略写回。无修改时可以直接比较原始字节。
 
 ```rust
@@ -47,7 +48,12 @@ document.apply_profile(profile)?;
 assert_eq!(expect, document.encode()?);
 ```
 
-- `[Proxy]`、`[Proxy Group]`、`[Rule]` 和具名 `[Ruleset ...]` 使用类型化条目。主规则写目标策略，规则集条目只写条件和参数，目标由引用集合的主规则给出。修改引用的目标不改写载荷。
+- `[Proxy]`、`[Proxy Group]`、`[Rule]` 和具名 `[Ruleset ...]` 使用 Surge 专属的
+  [`SectionEntry`](../crates/convertor-model/src/client_profile/surge_profile/section.rs)。`Item` 和 `Provider`
+  表示实体行和就地供应，
+  `Comment` 和 `Blank` 分别保留独立注释和空行。空行中的制表符、空格也原样保存。
+- 具名规则集在 Rust 和文档 JSON 中使用 `rule_providers` 字段，旧 JSON 中的 `rulesets` 需要改名。Surge 原生文件仍使用
+  `[Ruleset <name>]`。主规则写目标策略，规则集条目只写条件和参数，目标由引用集合的主规则给出。修改引用的目标不改写载荷。
 - `general.lines` 保存宿主设置，`other_sections` 按原始名称和顺序保留 URL Rewrite 等区段。通用区段也将 [
   `#!include`](https://manual.nssurge.com/profile/format.html#detached-profile-section) 解析成当前位置的
   Provider。多文件次序、远程 URL、通配区段都留在文档里，解码不读取外部资源。
@@ -71,8 +77,11 @@ assert_eq!(expect, document.encode()?);
 - `proxies`、`proxy-groups`、`rules`、[`proxy-providers`](https://wiki.metacubex.one/config/proxy-providers/)
   和 [`rule-providers`](https://wiki.metacubex.one/config/rule-providers/) 进入相应的类型化字段。
   具名供应按声明顺序保存。一个原生供应对应一个来源，内联正文与外部来源的备用内容都从 `payload` 读取。多来源供应需先完成装配。
+- YAML 独立注释与空行由原生布局保存。写出时跳过 Fat Profile 的独立注释，包括 `classical` 规则供应的内联和备用正文中的注释。
+  从其他客户端写入节点和组时，`apply_profile` 会舍弃这两类声明的行尾备注。原有 YAML 无修改往返仍保留全部注释。
 - 其他顶层键（例如 `dns` 和 `tun`）保存在 `extra`。未识别的协议、策略组类型、规则和供应留在文档中，可通过
-  `layout.unmodeled(section)` 查看。供应中的未知条目按名称和原位置保留，可通过 `layout.unmodeled_payload(section, name)` 查看。
+  `layout.unmodeled(section)` 查看。供应中的未知条目按名称和原位置保留，可通过 `layout.unmodeled_payload(section, name)`
+  查看。
   已识别条目缺少必要参数、重复键或 YAML 语法错误会返回错误。
 - [YAML 布局](../crates/convertor-model/src/client_profile/mihomo_profile/yaml.rs) 保留流式和块式写法、键序、引号和标量原始拼写。
   节点、组和具名供应支持用 `<<: *defaults` 合并单个顶层映射模板，未实现任意嵌套模板的递归求值。
@@ -81,14 +90,17 @@ assert_eq!(expect, document.encode()?);
 
 ### Shadowrocket 原生文本往返
 
-[`ShadowrocketProfile::decode` 与 `encode`](../crates/convertor-model/src/client_profile/shadowrocket_profile/document.rs)
+[`ShadowrocketProfile::decode` 与
+`encode`](../crates/convertor-model/src/client_profile/shadowrocket_profile/document.rs)
 处理原生 `.conf`。与 Surge 共用行内引号、注释和空白处理，按 Shadowrocket 的策略名称解析组成员和规则目标。
 
 - `[General]` 的 `update-url` 对应 `general`。本地文件未设置地址时为 `None`，新建远程配置时由 `new(self_url)` 填入。
-- `[Proxy Group]` 和 `[Rule]` 进入类型化列表。原文显式声明的 [本地节点](https://github.com/LOWERTOP/Shadowrocket/blob/main/lazy_group.conf#L114-L150)
+- `[Proxy Group]` 和 `[Rule]`
+  进入类型化列表。原文显式声明的 [本地节点](https://github.com/LOWERTOP/Shadowrocket/blob/main/lazy_group.conf#L114-L150)
   保存在 `local_proxies`，可以通过 Fat Profile 修改。新建远程配置时，`apply_profile` 不把独立订阅节点写进 `.conf`。
-- 其他设置、区段、未建模的行和注释按位置保留，可通过 `layout.verbatim_lines()` 查看。
-  [往返测试](../crates/convertor-model/tests/shadowrocket_roundtrip.rs) 覆盖[配置样本](../crates/convertor-model/tests/fixtures/shadowrocket.conf)、
+- 本地节点、组和主规则中的独立注释和空行随条目列表读写。其他设置、区段及未建模的行按位置保留，可通过 `layout.verbatim_lines()` 查看。
+  [往返测试](../crates/convertor-model/tests/shadowrocket_roundtrip.rs)
+  覆盖[配置样本](../crates/convertor-model/tests/fixtures/shadowrocket.conf)、
   本地节点、远程配置和部分字段编辑。
 
 ### convertor-model 的 Fat Profile
@@ -97,22 +109,45 @@ assert_eq!(expect, document.encode()?);
 内部流转的完整策略数据结构，容纳各客户端需要的字段并集。文件头、宿主设置与原生排版留在各自的客户端文档中。[内部配置示例](profile-example.json)
 演示直接声明与嵌套引用，[多来源示例](provider-example.json) 同时使用具名区块和区段内供应。
 
-| 区段与直接条目                   | 独立具名声明       | 区段中 `provider` 的内容                     |
-|----------------------------------|--------------------|----------------------------------------------|
-| `proxies` 中的 `Proxy`           | `proxy_providers`  | 代理节点定义或策略引用                       |
-| `proxy_groups` 中的 `ProxyGroup` | `policy_providers` | 策略组定义或策略引用                         |
-| `rules` 中的 `Rule<PolicyRef>`   | `rule_providers`   | 有目标的主规则。具名规则集的目标由引用方指定 |
+三个有序列表和 classical 规则集正文共用 [`Entry<T, P>`](../crates/convertor-model/src/profile/entry.rs)。
+`Item(T)` 直接定义一项，`Provider(Box<P>)` 在同一位置引入一批同类内容，`Comment(String)` 保存一行独立注释或空白。
+[四个类型别名](../crates/convertor-model/src/profile.rs) 在使用处固定实体与供应的配对。例如 `Profile.proxies` 只接受 `ProxyEntry`。
 
+| 使用位置 | 条目别名 | 实体 `T` | 就地供应 `P` |
+|---|---|---|---|
+| `Profile.proxies` | `ProxyEntry` | `Proxy` | `ProxyProvider` |
+| `Profile.proxy_groups` | `ProxyGroupEntry` | `ProxyGroup` | `PolicyProvider` |
+| `Profile.rules` | `RuleEntry` | `Rule` | `RuleSource<Rule>` |
+| `RuleProvider::Classical` 的 `payload` | `RuleSetEntry` | `RuleSetItem` | `RuleSource<RuleSetItem>` |
+
+[`profile::Rule` 和 `profile::RuleSetItem`](../crates/convertor-model/src/profile/rule.rs) 分别表示带目标的主规则和无目标的规则集条目。
+主规则必须有 `profile::PolicyRef` 类型的目标。规则集条目在 JSON 中省略 `target`，显式传入 `"target": null` 也会被拒绝。
+规则集的 JSON 和原生文本读写均拒绝终结条件 `MatchAll`（`FINAL` / `MATCH`）。
+`Rule::into_rule_set_item()` 剥离目标，遇到终结规则返回 `None`。`RuleSetItem::with_target(target)` 使用引用方的策略还原主规则。
+两种转换都保留匹配条件、选项原序、重复选项和行尾备注。
+
+[`select_rules` 的结果](plan.md#规则选择) 可直接交给对应的列表。主规则用 `RuleEntry::Item(rule)` 放入 `Profile.rules`，
+规则集载荷用 `payload.into_iter().map(RuleSetEntry::Item).collect()` 放入 classical 供应的内联正文。
+
+三个独立具名列表 `proxy_providers`、`policy_providers` 和 `rule_providers` 分别直接保存 `ProxyProvider`、`PolicyProvider` 和 `RuleProvider`。
 六个列表均保留声明顺序，缺省为空。API 5、6 按[交付契约](architecture.md#43-逐项语义补充)
 从编排结果派生。它们的载荷不写回声明，也不加入 [Plan](plan.md)。
 
 #### 声明位置与来源
 
-- 独立区块用 `NamedProvider<P>` 注册资源，JSON 中的 `name` 与供应字段同级。资源名和策略名分开管理。例如 Mihomo 的 [
+- 独立列表中每个资源都必须有名称。节点和组直接读取 `ProxyProvider.name`、`PolicyProvider.name`。
+  规则的名称与来源一起保存在 `RuleSource.name`，三种规则供应都可以通过 `RuleProvider::name()` 读取。
+  JSON 中的 `name` 与 `sources` 同级。资源名和策略名分开管理。例如 Mihomo 的 [
   `use`](https://wiki.metacubex.one/config/proxy-groups/#use) 按名称使用节点供应。Fat Profile
   还支持具名的策略组供应，渲染器负责判断目标端的表达能力。
-- 区段的 `SectionEntry` 按原顺序保存 `item`、`provider` 和 `comment`
-  。就地供应无需名字。[Surge 分离配置](https://manual.nssurge.com/profile/format.html#detached-profile-section)中的一行
+- 声明的 JSON 使用 `{"item": ...}`、`{"provider": ...}` 和 `{"comment": "# 自建节点"}`。
+  独立注释按原位置参与读写，策略索引和实体提取跳过这些条目。空串或纯空白表示空行，行尾备注随实体或供应保存。
+  Surge 和 Shadowrocket 保留原有缩进及 `#`、`;`、`//` 标记，写出无标记正文时补上 `# `。换行符由原生布局管理。
+  `#!include` 等指令由原生文档单独处理，手写到 `Comment` 中只会作为注释输出。
+- 单个 Provider 的 `name` 字段由 Serde 处理。省略时使用 [`ANONYMOUS_PROVIDER_NAME`](../crates/convertor-model/src/profile/provider.rs)，
+  显式字符串按原值读取，`null` 会被拒绝。单独序列化或写回就地供应时省略匿名占位名。
+  独立列表仍要求显式名称，名为 `ANONYMOUS_PROVIDER` 的资源在列表中按真实名称保存和引用。
+  [Surge 分离配置](https://manual.nssurge.com/profile/format.html#detached-profile-section)中的一行
   `#!include A.dconf, B.dconf` 对应一个 `provider`，两份文件在同一个位置依次生效。组内的 [
   `policy-path`](https://manual.nssurge.com/policy-groups/policy-including.html) 属于该组，和在整个节点段引入资源的作用范围不同。
 - 每条供应的 `sources` 保存有序的获取声明。客户端本地文件路径按原文保留。读取模型不访问网络或文件系统，不执行过滤、覆写或备用策略。
@@ -144,7 +179,9 @@ assert_eq!(expect, document.encode()?);
   `exclude-filter`、`exclude-type` 与 `override`。健康检查的 `interval` 单位为秒，`timeout` 单位为毫秒。
 - [具名规则集](../crates/convertor-model/src/profile/provider/rule.rs)
   按 [Mihomo 规则供应](https://wiki.metacubex.one/config/rule-providers/)的 `behavior` 区分 `domain`、`ipcidr` 和
-  `classical`，保留 `format` 与 `path-in-bundle`。前两者的载荷为字符串列表，后者按原序保存无目标的 `RuleSetItem`、区段供应或注释。
+  `classical`，保留 `format` 与 `path-in-bundle`。前两者的载荷为字符串列表，后者使用 `Vec<RuleSetEntry>`。
+  例如 `[Ruleset Streaming]` 的两条规则间插入一行 `#!include` 时，内联正文依次为 `Item`、`Provider`、`Item`。
+  这保留了有序引入关系，也区分了从同名区段引入内容和直接读取外部规则列表两种用法。
 - `InlinePolicy<T>` 允许内联完整定义或用现有 `PolicyRef` 复用策略。需要读取对象时，`resolve(&index)`
   借用对应定义。就地内联的定义进入策略索引，引用不会产生同名副本。独立具名资源及外部备用内容不会被提前当作生效的节点或组。
 
@@ -154,7 +191,7 @@ assert_eq!(expect, document.encode()?);
 `PolicyRef`。读取 `reference.name()` 即可写出策略名，即使本次没有同名定义，也保留该引用。
 
 需要访问定义时，调用 [`Profile::resolve_policy(&reference)`](../crates/convertor-model/src/profile/resolution.rs)
-借用实际策略。内置动作由引用直接提供。`Named` 在节点段和组段的直接及就地内联定义中按原名精确查找，跳过注释和未展开的引用。改名后旧引用仍指向原名称。找不到定义返回
+借用实际策略。内置动作由引用直接提供。`Named` 在节点和组的直接及就地内联定义中按原名精确查找，跳过未展开的引用。改名后旧引用仍指向原名称。找不到定义返回
 `Missing`，同名定义超过一个返回 `Ambiguous`。这两个错误只影响查询该名称的操作。
 
 批量访问时可复用 `profile.policy_index()`。索引借用当前配置，不进入 JSON。以[示例](profile-example.json)

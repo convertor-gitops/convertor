@@ -11,47 +11,68 @@ pub use crate::http_url::InvalidHttpUrl as InvalidUpdateUrl;
 pub use mihomo_profile::{MihomoCodecError, MihomoGeneral, MihomoLayout, MihomoProfile};
 pub use shadowrocket_profile::{ShadowrocketCodecError, ShadowrocketGeneral, ShadowrocketLayout, ShadowrocketProfile};
 pub use surge_profile::{
-    SurgeCodecError, SurgeGeneral, SurgeHeader, SurgeLayout, SurgeLine, SurgeProfile, SurgeRuleSet, SurgeSection, SurgeSectionProvider,
+    SectionEntry, SurgeCodecError, SurgeGeneral, SurgeHeader, SurgeLayout, SurgeLine, SurgeProfile, SurgeRuleSet, SurgeSection,
+    SurgeSectionProvider,
 };
 
-use crate::profile::Profile;
+use crate::profile::{Entry, Profile};
 use serde::{Deserialize, Serialize};
-use std::fmt;
 
 /// 按客户端区分原生文档错误，保留各端的行号与原因。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ClientProfileError {
     /// Surge 文本错误。
-    Surge(SurgeCodecError),
+    #[error(transparent)]
+    Surge(#[from] SurgeCodecError),
     /// Mihomo YAML 错误。
-    Mihomo(MihomoCodecError),
+    #[error(transparent)]
+    Mihomo(#[from] MihomoCodecError),
     /// Shadowrocket 文本错误。
-    Shadowrocket(ShadowrocketCodecError),
+    #[error(transparent)]
+    Shadowrocket(#[from] ShadowrocketCodecError),
     /// Fat Profile 中仍有需要展开或转化的声明。
+    #[error("{0}")]
     Assembly(&'static str),
 }
 
-impl fmt::Display for ClientProfileError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Surge(e) => e.fmt(f),
-            Self::Mihomo(e) => e.fmt(f),
-            Self::Shadowrocket(e) => e.fmt(f),
-            Self::Assembly(reason) => f.write_str(reason),
-        }
+impl From<&'static str> for ClientProfileError {
+    fn from(reason: &'static str) -> Self {
+        Self::Assembly(reason)
     }
 }
-impl std::error::Error for ClientProfileError {}
 
-// 客户端列表只有实体项。原生注释留在文档布局中，不把未展开的供应静默丢弃。
-fn direct_items<T, P>(entries: Vec<crate::profile::SectionEntry<T, P>>) -> Result<Vec<T>, &'static str> {
-    use crate::profile::SectionEntry;
+// 只接受实体列表的客户端跳过独立注释，仍需先装配就地供应。
+fn direct_items<T, P>(entries: Vec<Entry<T, P>>) -> Result<Vec<T>, &'static str> {
     entries
         .into_iter()
         .filter_map(|entry| match entry {
-            SectionEntry::Item(item) => Some(Ok(item)),
-            SectionEntry::Comment(_) => None,
-            SectionEntry::Provider(_) => Some(Err("assemble positional providers before writing this client")),
+            Entry::Item(item) => Some(Ok(item)),
+            Entry::Comment(_) => None,
+            Entry::Provider(_) => Some(Err("assemble positional providers before writing this client")),
+        })
+        .collect()
+}
+
+// 列表缩短时按原序保留仍能匹配的声明。重复项优先保留首个匹配，
+// 避免删除前面的规则后，末尾的 FINAL/MATCH 占用它的位置并越过未建模的规则。
+fn removed_slots<'a, T: PartialEq + 'a>(
+    before: impl Iterator<Item = &'a T> + Clone,
+    after: impl Iterator<Item = &'a T> + Clone,
+) -> Vec<bool> {
+    let mut removed = before.clone().count().saturating_sub(after.clone().count());
+    if removed == 0 {
+        return Vec::new();
+    }
+    let mut next = after.peekable();
+    before
+        .map(|old| {
+            if removed > 0 && next.peek().copied() != Some(old) {
+                removed -= 1;
+                true
+            } else {
+                next.next();
+                false
+            }
         })
         .collect()
 }
@@ -71,22 +92,20 @@ pub enum ClientProfile {
 impl ClientProfile {
     /// 按调用方指定的客户端解析原文。两个 INI 客户端的语法有重叠，不按文本猜测。
     pub fn decode(client: ClientType, input: &str) -> Result<Self, ClientProfileError> {
-        match client {
-            ClientType::Surge => SurgeProfile::decode(input).map(Self::Surge).map_err(ClientProfileError::Surge),
-            ClientType::Mihomo => MihomoProfile::decode(input).map(Self::Mihomo).map_err(ClientProfileError::Mihomo),
-            ClientType::Shadowrocket => ShadowrocketProfile::decode(input)
-                .map(Self::Shadowrocket)
-                .map_err(ClientProfileError::Shadowrocket),
-        }
+        Ok(match client {
+            ClientType::Surge => Self::Surge(SurgeProfile::decode(input)?),
+            ClientType::Mihomo => Self::Mihomo(MihomoProfile::decode(input)?),
+            ClientType::Shadowrocket => Self::Shadowrocket(ShadowrocketProfile::decode(input)?),
+        })
     }
 
     /// 将当前文档写回原生文本。
     pub fn encode(&self) -> Result<String, ClientProfileError> {
-        match self {
-            Self::Surge(doc) => doc.encode().map_err(ClientProfileError::Surge),
-            Self::Mihomo(doc) => doc.encode().map_err(ClientProfileError::Mihomo),
-            Self::Shadowrocket(doc) => doc.encode().map_err(ClientProfileError::Shadowrocket),
-        }
+        Ok(match self {
+            Self::Surge(doc) => doc.encode()?,
+            Self::Mihomo(doc) => doc.encode()?,
+            Self::Shadowrocket(doc) => doc.encode()?,
+        })
     }
 
     /// 提取参与编排的策略声明。
@@ -101,10 +120,11 @@ impl ClientProfile {
     /// 将已装配的策略写回同一份文档，保留该端原有的宿主设置。
     pub fn apply_profile(&mut self, profile: Profile) -> Result<(), ClientProfileError> {
         match self {
-            Self::Surge(doc) => doc.apply_profile(profile).map_err(ClientProfileError::Assembly),
-            Self::Mihomo(doc) => doc.apply_profile(profile).map_err(ClientProfileError::Mihomo),
-            Self::Shadowrocket(doc) => doc.apply_profile(profile).map_err(ClientProfileError::Assembly),
+            Self::Surge(doc) => doc.apply_profile(profile)?,
+            Self::Mihomo(doc) => doc.apply_profile(profile)?,
+            Self::Shadowrocket(doc) => doc.apply_profile(profile)?,
         }
+        Ok(())
     }
 
     /// 初始化宿主设置，留待编排阶段装配具体区段和终结规则。

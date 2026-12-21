@@ -86,6 +86,16 @@ pub(super) fn is_comment(text: &str) -> bool {
     text.starts_with(['#', ';']) || text.starts_with("//")
 }
 
+/// 业务层可以直接给出注释正文。写回 INI 时保留原有标记，不让正文变成配置指令。
+pub(super) fn comment_line(text: String) -> String {
+    let body = text.trim_start();
+    if body.is_empty() || (is_comment(body) && !body.starts_with("#!")) {
+        text
+    } else {
+        format!("# {text}")
+    }
+}
+
 // 解码和写出共用边界判断，避免值内的 Tab 等空白让后半段被误读成注释。
 fn starts_comment_at(text: &str, index: usize) -> bool {
     (index == 0 || text[..index].ends_with(char::is_whitespace)) && is_comment(&text[index..])

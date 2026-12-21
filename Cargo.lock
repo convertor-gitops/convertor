@@ -688,6 +688,7 @@ dependencies = [
  "regex",
  "serde",
  "serde_json",
+ "thiserror",
  "url",
  "uuid",
  "yaml-rust2",

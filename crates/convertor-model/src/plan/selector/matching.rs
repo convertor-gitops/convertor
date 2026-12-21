@@ -3,7 +3,6 @@ use super::{
     TaggedNodeCondition,
 };
 use regex::{Regex, RegexBuilder};
-use std::fmt;
 
 /// 当前阶段可供筛选的节点信息。地区由预处理从原始名称识别，标签由打标阶段产生。
 #[derive(Debug, Clone, Copy)]
@@ -19,19 +18,12 @@ pub struct SelectorInput<'a> {
 }
 
 /// 无效正则所在的原子条件。路径相对于选择器根节点，不回显正则正文。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("invalid regular expression at selector{path}")]
 pub struct InvalidSelectorRegex {
     /// 指向 Atom 的 JSON Pointer，根节点用空字符串表示。
     pub path: String,
 }
-
-impl fmt::Display for InvalidSelectorRegex {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "invalid regular expression at selector{}", self.path)
-    }
-}
-
-impl std::error::Error for InvalidSelectorRegex {}
 
 /// 一次编译后可用于整个节点池。保留原树的逻辑结构，编译结果不进入 Plan。
 pub struct CompiledSelector<'a>(Selector<Condition<'a>>);

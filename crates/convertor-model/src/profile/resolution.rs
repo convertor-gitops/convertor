@@ -1,29 +1,21 @@
-use super::{InlinePolicy, Policy, PolicyRef, Profile, ProviderSource, Proxy, ProxyGroup, SectionEntry};
+use super::{Entry, InlinePolicy, Policy, PolicyRef, Profile, ProviderSource, Proxy, ProxyGroup};
 use std::collections::{HashMap, HashSet};
-use std::fmt;
 
 /// 访问实际策略定义时的错误。保留或输出策略名无需这一步。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ResolveError {
     /// 当前配置中找不到该名称。
+    #[error("unknown policy {0:?}")]
     Missing(String),
     /// 节点和组共享名称空间，同名定义无法唯一定位。
+    #[error("ambiguous policy {0:?}")]
     Ambiguous(String),
     /// 需要策略组，但该名称指向代理节点。
+    #[error("policy {0:?} is not a group")]
     NotGroup(String),
     /// 递归平铺时遇到的环，首尾为同一组。
+    #[error("policy group cycle: {}", .0.join(" -> "))]
     GroupCycle(Vec<String>),
-}
-
-impl fmt::Display for ResolveError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::Missing(name) => write!(f, "unknown policy {name:?}"),
-            Self::Ambiguous(name) => write!(f, "ambiguous policy {name:?}"),
-            Self::NotGroup(name) => write!(f, "policy {name:?} is not a group"),
-            Self::GroupCycle(path) => write!(f, "policy group cycle: {}", path.join(" -> ")),
-        }
-    }
 }
 
 impl PolicyRef {
@@ -43,13 +35,13 @@ impl PolicyRef {
 // 只有区段内的直接定义和就地内联定义进入名称空间。具名资源需要显式使用，
 // 外部来源的备用内容需要加载结果。重复引用同一个策略不会再次定义它。
 fn definitions<T: Policy, P>(
-    entries: &[SectionEntry<T, P>],
+    entries: &[Entry<T, P>],
     sources: fn(&P) -> &[ProviderSource<InlinePolicy<T>>],
 ) -> impl Iterator<Item = &dyn Policy> {
     entries.iter().flat_map(move |entry| {
         let inputs = match entry {
-            SectionEntry::Provider(provider) => sources(provider),
-            _ => &[],
+            Entry::Provider(provider) => sources(provider),
+            Entry::Item(_) | Entry::Comment(_) => &[],
         };
         let inline = inputs
             .iter()

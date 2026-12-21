@@ -1,11 +1,11 @@
 //! 原生文档的区段顺序、换行与字段排版。已识别的声明仅在 SurgeProfile 中持有语义值。
-use super::entries::{self, Detached, Native, boolean, directive};
+use super::detached::Detached;
+use super::entries::{Native, boolean};
+use super::section::{self, directive};
 use super::syntax::{Fields, Kind, Result as LineResult, Style, Tokens};
-use super::{SurgeHeader, SurgeLine, SurgeProfile, SurgeRuleSet};
-use crate::profile::SectionEntry;
+use super::{SectionEntry, SurgeHeader, SurgeLine, SurgeProfile, SurgeRuleSet};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
-use std::fmt;
 
 /// 未参与编排的命名区段，例如 URL Rewrite 或模块扩展。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -18,19 +18,14 @@ pub struct SurgeSection {
 }
 
 /// 原生格式错误。只报告行号和原因，不回显凭据或订阅地址。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("Surge line {line}: {reason}")]
 pub struct SurgeCodecError {
     /// 解码时为原文物理行号，编码时为待写行号，从 1 开始。
     pub line: usize,
     /// 不含输入内容的错误说明。
     pub reason: &'static str,
 }
-impl fmt::Display for SurgeCodecError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Surge line {}: {}", self.line, self.reason)
-    }
-}
-impl std::error::Error for SurgeCodecError {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 enum End {
@@ -58,7 +53,7 @@ impl End {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
-enum Section {
+pub(super) enum Section {
     Preamble,
     General,
     Proxy,
@@ -92,6 +87,79 @@ pub struct SurgeLayout {
 }
 
 impl SurgeLayout {
+    /// 规则集按名称匹配。只在具名区段之间调整排版，其他区段仍在原处。
+    pub(super) fn align_rulesets(&mut self, origins: &[Option<usize>]) {
+        let indices = self.blocks.iter().filter_map(|block| match block.section {
+            Section::Ruleset(index) => Some(index),
+            _ => None,
+        });
+        if indices.map(Some).eq(origins.iter().copied()) {
+            return;
+        }
+        let end = Output::new(Some(self)).default_end;
+        let retained: std::collections::HashSet<_> = origins.iter().flatten().copied().collect();
+        let mut old = BTreeMap::new();
+        let mut slots = Vec::new();
+        for block in std::mem::take(&mut self.blocks) {
+            if let Section::Ruleset(index) = block.section {
+                if retained.contains(&index) {
+                    slots.push(self.blocks.len());
+                    old.insert(index, block);
+                }
+            } else {
+                self.blocks.push(block);
+            }
+        }
+        // 尚无对应布局的新增区段由 encode 在末尾生成。
+        let Some(&last) = slots.last() else { return };
+        let mut others = std::mem::take(&mut self.blocks).into_iter();
+        let mut written = 0;
+        for (index, origin) in origins.iter().enumerate() {
+            let position = slots.get(index).copied().unwrap_or(last);
+            self.blocks.extend(others.by_ref().take(position - written));
+            written = position;
+            let mut block = origin.and_then(|key| old.remove(&key)).unwrap_or_else(|| Block {
+                section: Section::Ruleset(index),
+                heading: String::new(),
+                end,
+                rows: vec![],
+            });
+            block.section = Section::Ruleset(index);
+            self.blocks.push(block);
+        }
+        self.blocks.extend(others);
+    }
+
+    /// 注释增删不占用下一条实体的排版。未建模的原生语句不消耗 Entry。
+    pub(super) fn sync_entries(&mut self, section: Section, removed: Vec<bool>, content: impl Iterator<Item = bool>) {
+        let end = Output::new(Some(self)).default_end;
+        let mut removed = removed.into_iter();
+        let mut content = content.peekable();
+        for block in self.blocks.iter_mut().filter(|block| block.section == section) {
+            for row in std::mem::take(&mut block.rows) {
+                match &row.0 {
+                    Content::Entry(None) => {
+                        if content.next_if_eq(&false).is_some() {
+                            block.rows.push(row);
+                        }
+                    }
+                    Content::Entry(Some(_)) => {
+                        if removed.next().unwrap_or(false) {
+                            continue;
+                        }
+                        while content.next_if_eq(&false).is_some() {
+                            block.rows.push((Content::Entry(None), end));
+                        }
+                        if content.next().is_some() {
+                            block.rows.push(row);
+                        }
+                    }
+                    _ => block.rows.push(row),
+                }
+            }
+        }
+    }
+
     /// 位于序言或已知区段、当前模型没有解释的语句。
     pub fn verbatim_lines(&self) -> impl Iterator<Item = &str> {
         self.blocks.iter().flat_map(|b| &b.rows).filter_map(|(content, _)| match content {
@@ -130,7 +198,7 @@ impl SurgeHeader {
 
 fn parse_section<T: Native, P: Detached>(entries: &mut Vec<SectionEntry<T, P>>, line: &str) -> LineResult<Content> {
     let count = entries.len();
-    let style = entries::decode(entries, line)?;
+    let style = section::decode(entries, line)?;
     Ok(if count == entries.len() {
         Content::Verbatim(line.into())
     } else {
@@ -182,8 +250,8 @@ impl SurgeProfile {
             "rule" => Section::Rule,
             _ => {
                 if let Some(name) = ruleset_name(name) {
-                    let index = self.rulesets.len();
-                    self.rulesets.push(SurgeRuleSet {
+                    let index = self.rule_providers.len();
+                    self.rule_providers.push(SurgeRuleSet {
                         name: name.to_owned(),
                         rules: vec![],
                     });
@@ -217,7 +285,7 @@ impl SurgeProfile {
             Section::Proxy => parse_section(&mut self.proxies, line),
             Section::Group => parse_section(&mut self.proxy_groups, line),
             Section::Rule => parse_section(&mut self.rules, line),
-            Section::Ruleset(i) => parse_section(&mut self.rulesets[i].rules, line),
+            Section::Ruleset(i) => parse_section(&mut self.rule_providers[i].rules, line),
             Section::Other(i) => parse_section(&mut self.other_sections[i].lines, line),
         }
     }
@@ -301,7 +369,7 @@ impl SurgeProfile {
         }
         let sections = [Section::General, Section::Proxy, Section::Group, Section::Rule]
             .into_iter()
-            .chain((0..self.rulesets.len()).map(Section::Ruleset))
+            .chain((0..self.rule_providers.len()).map(Section::Ruleset))
             .chain((0..self.other_sections.len()).map(Section::Other));
         for section in sections {
             if last.contains_key(&section) {
@@ -312,7 +380,7 @@ impl SurgeProfile {
                 continue;
             }
             // 区段内的空行也会被解析成条目。只写用户给出的空行，避免新建文档
-            // 经过一次编码再解码后多出 Comment("")。
+            // 经过一次编码再解码后多出 Blank("")。
             out.line(Ok(section.heading(&name, "")), out.default_end)?;
             out.remaining(entries, 0)?;
         }
@@ -327,7 +395,7 @@ impl SurgeProfile {
             Section::Group => ("Proxy Group".into(), &self.proxy_groups),
             Section::Rule => ("Rule".into(), &self.rules),
             Section::Ruleset(i) => {
-                let set = self.rulesets.get(i)?;
+                let set = self.rule_providers.get(i)?;
                 (set.name.clone(), &set.rules)
             }
             Section::Other(i) => {
@@ -353,7 +421,7 @@ impl Rows for Empty {
 }
 impl<T: Native, P: Detached> Rows for Vec<SectionEntry<T, P>> {
     fn row(&self, index: usize, style: Option<&Style>) -> Option<LineResult<String>> {
-        self.get(index).map(|item| entries::encode(item, style))
+        self.get(index).map(|item| section::encode(item, style))
     }
     fn is_empty(&self) -> bool {
         self.is_empty()

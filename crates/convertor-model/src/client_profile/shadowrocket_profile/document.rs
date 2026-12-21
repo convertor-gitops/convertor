@@ -1,27 +1,22 @@
 use super::{ShadowrocketGeneral, ShadowrocketProfile, proxy};
 use crate::client::ClientType;
 use crate::client_profile::entries::{Native, group, main_rule};
-use crate::client_profile::ini::{Fields, Kind, Result as LineResult, Style, Tokens, is_comment};
+use crate::client_profile::ini::{Fields, Kind, Result as LineResult, Style, Tokens, comment_line, is_comment};
+use crate::profile::Entry;
 use serde::{Deserialize, Serialize};
-use std::fmt;
 
 /// 带物理行号的诊断，不回显更新 URL、规则或凭据。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("Shadowrocket line {line}: {reason}")]
 pub struct ShadowrocketCodecError {
     /// 从 1 开始的物理行号。
     pub line: usize,
     /// 错误原因。
     pub reason: &'static str,
 }
-impl fmt::Display for ShadowrocketCodecError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "Shadowrocket line {}: {}", self.line, self.reason)
-    }
-}
-impl std::error::Error for ShadowrocketCodecError {}
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-enum Section {
+pub(super) enum Section {
     General,
     Proxy,
     Group,
@@ -38,10 +33,51 @@ enum Row {
         style: Style,
         blank: bool,
     },
-    Group(Style),
-    Proxy(Style, proxy::Form),
-    Rule(Style),
+    Group(Option<Style>),
+    Proxy(Option<Style>, proxy::Form),
+    Rule(Option<Style>),
     Other(String),
+}
+
+impl Row {
+    fn comment(&self) -> Option<&str> {
+        let Self::Other(text) = self else { return None };
+        let line = text.trim_start();
+        (line.is_empty() || (is_comment(line) && !line.starts_with("#!"))).then_some(text)
+    }
+
+    fn is_item(&self) -> bool {
+        matches!(self, Self::Proxy(..) | Self::Group(_) | Self::Rule(_))
+    }
+}
+
+// 原生列表只持有实体。None 表示一条实体行，Some 表示该位置的独立注释或空行。
+pub(super) struct Update {
+    lines: Vec<Option<String>>,
+    removed: Vec<bool>,
+}
+
+impl Update {
+    pub(super) fn prepare<T: PartialEq, P>(before: &[T], entries: Vec<Entry<T, P>>) -> LineResult<(Vec<T>, Self)> {
+        let mut lines = Vec::with_capacity(entries.len());
+        let mut items = Vec::with_capacity(entries.len());
+        for entry in entries {
+            match entry {
+                Entry::Item(item) => {
+                    items.push(item);
+                    lines.push(None);
+                }
+                Entry::Comment(text) => lines.push(Some(comment_line(text))),
+                Entry::Provider(_) => return Err("assemble positional providers before writing this client"),
+            }
+        }
+        let removed = crate::client_profile::removed_slots(before.iter(), items.iter());
+        Ok((items, Self { lines, removed }))
+    }
+
+    pub(super) fn has_comments(&self) -> bool {
+        self.lines.iter().any(Option::is_some)
+    }
 }
 
 /// 未建模内容按行保留，已解析的行只保存排版与原位置。
@@ -52,6 +88,79 @@ pub struct ShadowrocketLayout {
 }
 
 impl ShadowrocketLayout {
+    pub(super) fn new(general: bool, local: bool) -> Self {
+        let mut layout = Self::default();
+        if general {
+            layout.rows.push((Row::Heading(Section::General, "[General]".into()), "\n".into()));
+        }
+        if local {
+            layout.rows.push((Row::Heading(Section::Proxy, "[Proxy]".into()), "\n".into()));
+        }
+        layout
+            .rows
+            .push((Row::Heading(Section::Group, "[Proxy Group]".into()), "\n".into()));
+        layout.rows.push((Row::Heading(Section::Rule, "[Rule]".into()), "\n".into()));
+        layout
+    }
+
+    /// 按原始行位置更新注释。未识别的语句不消耗条目，也不会被当作注释覆盖。
+    pub(super) fn apply(&mut self, section: Section, update: Update) {
+        let (heading, fresh) = match section {
+            Section::Proxy => ("[Proxy]", Row::Proxy(None, proxy::Form::default())),
+            Section::Group => ("[Proxy Group]", Row::Group(None)),
+            Section::Rule => ("[Rule]", Row::Rule(None)),
+            _ => unreachable!(),
+        };
+        let eol = self
+            .rows
+            .iter()
+            .find(|(_, e)| !e.is_empty())
+            .map_or_else(|| "\n".into(), |(_, e)| e.clone());
+        let mut pending = update.lines.into_iter().peekable();
+        let mut removed = update.removed.into_iter();
+        let mut active = false;
+        let mut end = None;
+        for (row, ending) in std::mem::take(&mut self.rows) {
+            if let Row::Heading(current, _) = row {
+                active = current == section;
+            }
+            if active {
+                if row.comment().is_some() {
+                    if let Some(Some(text)) = pending.next_if(Option::is_some) {
+                        self.rows.push((Row::Other(text), ending));
+                        end = Some(self.rows.len());
+                    }
+                    continue;
+                }
+                if row.is_item() {
+                    if removed.next().unwrap_or(false) {
+                        continue;
+                    }
+                    while let Some(Some(text)) = pending.next_if(Option::is_some) {
+                        self.rows.push((Row::Other(text), eol.clone()));
+                    }
+                    if pending.next().is_none() {
+                        continue;
+                    }
+                }
+            }
+            self.rows.push((row, ending));
+            if active {
+                end = Some(self.rows.len());
+            }
+        }
+        if pending.peek().is_some() {
+            let at = end.unwrap_or_else(|| {
+                self.rows.push((Row::Heading(section, heading.into()), eol.clone()));
+                self.rows.len()
+            });
+            self.rows.splice(
+                at..at,
+                pending.map(|line| (line.map_or_else(|| fresh.clone(), Row::Other), eol.clone())),
+            );
+        }
+    }
+
     pub(super) fn has_proxy_section(&self) -> bool {
         self.rows.iter().any(|(r, _)| matches!(r, Row::Heading(Section::Proxy, _)))
     }
@@ -79,6 +188,28 @@ fn heading(s: &str) -> Option<Section> {
 }
 
 impl ShadowrocketProfile {
+    pub(super) fn entries<T: Clone, P>(&self, section: Section, items: &[T]) -> Vec<Entry<T, P>> {
+        let mut entries = Vec::with_capacity(items.len());
+        let mut items = items.iter().cloned().map(Entry::Item);
+        let mut active = false;
+        if let Some(layout) = &self.layout {
+            for (row, _) in &layout.rows {
+                if let Row::Heading(current, _) = row {
+                    active = *current == section;
+                } else if active && let Some(text) = row.comment() {
+                    entries.push(Entry::Comment(text.to_owned()));
+                } else if active
+                    && row.is_item()
+                    && let Some(item) = items.next()
+                {
+                    entries.push(item);
+                }
+            }
+        }
+        entries.extend(items);
+        entries
+    }
+
     fn read_row(&mut self, section: Section, line: &str) -> LineResult<Row> {
         if !line.trim().is_empty() && !is_comment(line.trim_start()) {
             match section {
@@ -114,7 +245,7 @@ impl ShadowrocketProfile {
                     if let Some((node, form)) = proxy::read(&tokens.fields)? {
                         let style = tokens.style(&proxy::write(&node, &form)?)?;
                         self.local_proxies.push(node);
-                        return Ok(Row::Proxy(style, form));
+                        return Ok(Row::Proxy(Some(style), form));
                     }
                 }
                 Section::Group => {
@@ -122,7 +253,7 @@ impl ShadowrocketProfile {
                     if let Some(g) = group(&tokens.fields, ClientType::Shadowrocket)? {
                         let style = tokens.style(&g.fields()?)?;
                         self.proxy_groups.push(g);
-                        return Ok(Row::Group(style));
+                        return Ok(Row::Group(Some(style)));
                     }
                 }
                 Section::Rule => {
@@ -130,7 +261,7 @@ impl ShadowrocketProfile {
                     if let Some(rule) = main_rule(&tokens.fields, ClientType::Shadowrocket)? {
                         let style = tokens.style(&rule.fields()?)?;
                         self.rules.push(rule);
-                        return Ok(Row::Rule(style));
+                        return Ok(Row::Rule(Some(style)));
                     }
                 }
                 _ => {}
@@ -227,7 +358,7 @@ impl ShadowrocketProfile {
                 Row::Other(line) | Row::Heading(_, line) => write(Ok(line.clone()), end)?,
                 Row::Proxy(style, form) => {
                     if let Some(p) = proxies.next() {
-                        write(render(proxy::write(p, form), Some(style)), end)?;
+                        write(render(proxy::write(p, form), style.as_ref()), end)?;
                     }
                 }
                 Row::Update {
@@ -247,12 +378,12 @@ impl ShadowrocketProfile {
                 }
                 Row::Group(style) => {
                     if let Some(g) = groups.next() {
-                        write(render(g.fields(), Some(style)), end)?;
+                        write(render(g.fields(), style.as_ref()), end)?;
                     }
                 }
                 Row::Rule(style) => {
                     if let Some(r) = rules.next() {
-                        write(render(r.fields(), Some(style)), end)?;
+                        write(render(r.fields(), style.as_ref()), end)?;
                     }
                 }
             }

@@ -86,13 +86,6 @@ impl Serialize for Host {
 }
 
 /// 输入不是独立的主机名或 IP 地址。错误信息不回显输入。
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("expected a hostname or IP address without a port")]
 pub struct InvalidHost;
-
-impl fmt::Display for InvalidHost {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("expected a hostname or IP address without a port")
-    }
-}
-
-impl std::error::Error for InvalidHost {}

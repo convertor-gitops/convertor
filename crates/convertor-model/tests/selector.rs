@@ -124,6 +124,7 @@ fn regex_is_prepared_before_matching_even_in_short_circuited_branches() {
         panic!("invalid regex accepted")
     };
     assert_eq!(error.path, "/args/1/args");
+    assert_eq!(error.to_string(), "invalid regular expression at selector/args/1/args");
     assert!(!error.to_string().contains("private"));
     let json = to_value(&invalid).unwrap();
     assert_eq!(json.pointer(&error.path).unwrap()["op"], "atom");

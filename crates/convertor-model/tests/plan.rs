@@ -137,11 +137,11 @@ fn rule_projection_preserves_targets_without_a_policy_snapshot() {
         panic!("expected both rules even without any policy declarations");
     };
     assert_eq!(first.condition, RuleCondition::DomainSuffix("example.com".into()));
-    assert_eq!(first.target, Some(profile::PolicyRef::Named("新加坡组".into())));
+    assert_eq!(first.target, profile::PolicyRef::Named("新加坡组".into()));
     assert_eq!(first.options, [RuleOption::ExtendedMatching]);
     assert_eq!(first.comment.as_deref(), Some("保留目标"));
     assert_eq!(last.condition, RuleCondition::MatchAll);
-    assert_eq!(last.target, Some(profile::PolicyRef::Builtin(BuiltinPolicy::Direct)));
+    assert_eq!(last.target, profile::PolicyRef::Builtin(BuiltinPolicy::Direct));
 }
 
 #[test]

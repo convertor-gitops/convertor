@@ -1,7 +1,7 @@
 use convertor_model::plan::Plan;
 use convertor_model::profile::{
-    ClientType, GroupOptions, HealthCheck, InlinePolicy, Profile, ProviderSource, Proxy, ProxyProtocol, ProxyProtocolKind as Kind,
-    ProxyRelay, SectionEntry,
+    ClientType, Entry, GroupOptions, HealthCheck, InlinePolicy, Profile, ProviderSource, Proxy, ProxyProtocol, ProxyProtocolKind as Kind,
+    ProxyRelay,
 };
 use serde_json::{Value, from_value, json, to_value};
 use std::collections::BTreeSet;
@@ -104,7 +104,7 @@ fn relay_probe_and_protocol_extensions_survive_all_node_locations() {
     let inline: ProviderSource<InlinePolicy<Proxy>> = from_value(json!({"type":"inline","payload":[value]})).unwrap();
     assert_eq!(inline.inline_payload().unwrap(), &[InlinePolicy::Definition(proxy.clone())]);
     let mut profile = Profile::default();
-    profile.proxies.push(SectionEntry::Item(proxy.clone()));
+    profile.proxies.push(Entry::Item(proxy.clone()));
     assert_eq!(from_value::<Profile>(to_value(&profile).unwrap()).unwrap(), profile);
     assert_eq!(from_value::<Plan>(to_value(&plan).unwrap()).unwrap(), plan);
 }

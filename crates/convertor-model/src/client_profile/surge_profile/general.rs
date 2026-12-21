@@ -1,10 +1,17 @@
-use crate::profile::{ExternalResource, SectionEntry};
+use super::SectionEntry;
+use crate::profile::ExternalResource;
 use serde::{Deserialize, Serialize};
 
 /// 不参与策略编排的区段也可以在任意位置引入外部文件。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct SurgeSectionProvider {
+    /// 就地引入的区段使用 [`crate::profile::ANONYMOUS_PROVIDER_NAME`]。
+    #[serde(
+        default = "crate::profile::anonymous_provider_name",
+        skip_serializing_if = "crate::profile::is_anonymous_provider_name"
+    )]
+    pub name: String,
     /// 一行指令中的多个来源，按出现顺序保留。
     pub sources: Vec<ExternalResource>,
     /// 保留注释引导符。

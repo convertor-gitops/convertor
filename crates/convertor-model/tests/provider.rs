@@ -1,6 +1,6 @@
 use convertor_model::profile::{
-    BuiltinPolicy, ExpectedStatus, InlinePolicy, PolicyRef, Profile, ProviderSource, ResolveError, RuleCondition, RuleOption, RuleProvider,
-    SectionEntry,
+    ANONYMOUS_PROVIDER_NAME, BuiltinPolicy, Entry, ExpectedStatus, InlinePolicy, PolicyRef, Profile, ProviderSource, ProxyEntry,
+    ProxyGroupEntry, ResolveError, RuleCondition, RuleEntry, RuleOption, RuleProvider, RuleSetEntry,
 };
 use serde_json::{from_value, json, to_value};
 use std::ptr;
@@ -19,6 +19,60 @@ fn provider_example_preserves_named_and_positional_declarations() {
 }
 
 #[test]
+fn provider_names_default_only_when_omitted() {
+    use convertor_model::client_profile::SurgeSectionProvider;
+    use convertor_model::profile::{PolicyProvider, ProxyProvider, Rule, RuleSource};
+
+    let anonymous = json!({"sources":[], "comment":"# shared"});
+    let proxy: ProxyProvider = from_value(anonymous.clone()).unwrap();
+    let group: PolicyProvider = from_value(anonymous.clone()).unwrap();
+    let rules: RuleSource<Rule> = from_value(anonymous.clone()).unwrap();
+    let section: SurgeSectionProvider = from_value(anonymous.clone()).unwrap();
+    for name in [&proxy.name, &group.name, &rules.name, &section.name] {
+        assert_eq!(name, ANONYMOUS_PROVIDER_NAME);
+    }
+    for value in [to_value(proxy), to_value(group), to_value(rules), to_value(section)] {
+        assert_eq!(value.unwrap(), anonymous);
+    }
+    let explicit = json!({"name":"airport", "sources":[]});
+    let proxy: ProxyProvider = from_value(explicit.clone()).unwrap();
+    assert_eq!(to_value(proxy).unwrap(), explicit);
+    assert!(from_value::<ProxyProvider>(json!({"name":null, "sources":[]})).is_err());
+}
+
+#[test]
+fn only_positional_providers_default_to_anonymous_names() {
+    let profile = example();
+    let ProxyEntry::Provider(proxy) = &profile.proxies[1] else {
+        panic!()
+    };
+    let ProxyGroupEntry::Provider(group) = &profile.proxy_groups[0] else {
+        panic!()
+    };
+    let RuleEntry::Provider(rules) = &profile.rules[1] else { panic!() };
+    assert_eq!(proxy.name, ANONYMOUS_PROVIDER_NAME);
+    assert_eq!(group.name, ANONYMOUS_PROVIDER_NAME);
+    assert_eq!(rules.name, ANONYMOUS_PROVIDER_NAME);
+    assert_eq!(profile.proxy_providers[0].name, "airport-a");
+    assert_eq!(profile.policy_providers[0].name, "备用组");
+    assert_eq!(profile.rule_providers[0].name(), "private");
+
+    let wire = to_value(&profile).unwrap();
+    for (list, index) in [("proxies", 1), ("proxy_groups", 0), ("rules", 1)] {
+        assert!(wire[list][index]["provider"].get("name").is_none());
+    }
+    for list in ["proxy_providers", "policy_providers", "rule_providers"] {
+        let mut invalid = wire.clone();
+        invalid[list][0].as_object_mut().unwrap().remove("name");
+        assert!(from_value::<Profile>(invalid).is_err(), "{list}");
+        let mut named = wire.clone();
+        named[list][0]["name"] = json!(ANONYMOUS_PROVIDER_NAME);
+        let decoded: Profile = from_value(named.clone()).unwrap();
+        assert_eq!(to_value(decoded).unwrap(), named);
+    }
+}
+
+#[test]
 fn certificate_name_override_is_a_name_and_skip_verification_is_a_switch() {
     let wire = json!({"name-cert-verify":"edge.example", "skip-cert-verify":false});
     let options: convertor_model::profile::ProxyOverrides = from_value(wire.clone()).unwrap();
@@ -30,9 +84,8 @@ fn certificate_name_override_is_a_name_and_skip_verification_is_a_switch() {
 #[test]
 fn named_proxy_sources_use_native_field_names_and_keep_order_and_fallback() {
     let profile = example();
-    let named = &profile.proxy_providers[0];
-    assert_eq!(named.name, "airport-a");
-    let provider = &named.provider;
+    let provider = &profile.proxy_providers[0];
+    assert_eq!(provider.name, "airport-a");
     let [remote, local] = &provider.sources[..] else { panic!() };
     let ProviderSource::Http {
         url,
@@ -64,7 +117,7 @@ fn named_proxy_sources_use_native_field_names_and_keep_order_and_fallback() {
         Some(ExpectedStatus::Code(204))
     );
     assert_eq!(provider.overrides.as_ref().unwrap().udp, Some(false));
-    let wire = to_value(named).unwrap();
+    let wire = to_value(provider).unwrap();
     assert_eq!(wire["sources"][0]["type"], "http");
     assert_eq!(wire["sources"][0]["payload"][0]["named"], "入口");
     assert_eq!(wire["sources"][1]["type"], "inline");
@@ -77,9 +130,7 @@ fn named_proxy_sources_use_native_field_names_and_keep_order_and_fallback() {
 #[test]
 fn positional_providers_can_borrow_inline_definitions_by_policy_reference() {
     let profile = example();
-    let SectionEntry::Provider(provider) = &profile.proxies[1] else {
-        panic!()
-    };
+    let Entry::Provider(provider) = &profile.proxies[1] else { panic!() };
     assert!(matches!(&provider.sources[0], ProviderSource::File { path, .. } if path == "shared.dconf"));
     assert!(provider.sources[0].fallback().is_none());
     assert_eq!(provider.comment.as_deref(), Some("按原位置引入节点"));
@@ -99,7 +150,7 @@ fn positional_providers_can_borrow_inline_definitions_by_policy_reference() {
     ));
     assert_eq!(index.direct_proxies("常用").unwrap(), [entry]);
     assert_eq!(index.flatten_proxies("常用").unwrap(), [tokyo, entry]);
-    let fallback = profile.policy_providers[0].provider.sources[0].fallback().unwrap();
+    let fallback = profile.policy_providers[0].sources[0].fallback().unwrap();
     assert_eq!(fallback[0].resolve(&index).unwrap().as_group().unwrap().name, "地区");
 }
 
@@ -122,10 +173,10 @@ fn an_unselected_named_supply_and_a_fallback_do_not_define_nodes_in_the_main_sec
 fn rule_insertion_preserves_order_and_keeps_the_target_only_on_main_rules() {
     let p = example();
     let [
-        SectionEntry::Item(first),
-        SectionEntry::Provider(provider),
-        SectionEntry::Item(reference),
-        SectionEntry::Item(last),
+        Entry::Item(first),
+        Entry::Provider(provider),
+        Entry::Item(reference),
+        Entry::Item(last),
     ] = &p.rules[..]
     else {
         panic!()
@@ -134,14 +185,14 @@ fn rule_insertion_preserves_order_and_keeps_the_target_only_on_main_rules() {
     assert_eq!(provider.sources[1].inline_payload().unwrap()[0].target.name(), "常用");
     assert_eq!(reference.condition, RuleCondition::RuleSet("private".into()));
     assert_eq!(last.condition, RuleCondition::MatchAll);
-    let RuleProvider::Classical(set) = &p.rule_providers[0].provider else {
+    let RuleProvider::Classical(set) = &p.rule_providers[0] else {
         panic!()
     };
     assert_eq!(set.sources[0].fallback(), Some([].as_slice()));
-    assert_eq!(
-        set.sources[1].inline_payload().unwrap()[0].item().unwrap().options,
-        [RuleOption::NoResolve]
-    );
+    let RuleSetEntry::Item(item) = &set.sources[1].inline_payload().unwrap()[0] else {
+        panic!()
+    };
+    assert_eq!(item.options, [RuleOption::NoResolve]);
     let mut wire = to_value(&p).unwrap();
     wire["rules"][1]["provider"]["sources"][1]["payload"][0]
         .as_object_mut()
@@ -162,12 +213,12 @@ fn domain_and_ipcidr_resources_keep_their_formats_and_each_sources_payload() {
     ]});
     let profile: Profile = from_value(document.clone()).unwrap();
     assert_eq!(to_value(&profile).unwrap()["rule_providers"], document["rule_providers"]);
-    let RuleProvider::Domain(domains) = &profile.rule_providers[0].provider else {
+    let RuleProvider::Domain(domains) = &profile.rule_providers[0] else {
         panic!()
     };
     assert_eq!(domains.sources[0].fallback().unwrap(), ["+.backup.example"]);
     assert_eq!(domains.sources[1].inline_payload().unwrap(), ["+.local.example"]);
-    let RuleProvider::IpCidr(networks) = &profile.rule_providers[1].provider else {
+    let RuleProvider::IpCidr(networks) = &profile.rule_providers[1] else {
         panic!()
     };
     assert_eq!(networks.path_in_bundle.as_deref(), Some("assets/networks.mrs"));
@@ -208,7 +259,7 @@ fn invalid_or_cross_section_sources_are_rejected() {
 #[test]
 fn provider_fields_survive_serialization_and_show_up_in_debug() {
     let mut p = example();
-    let provider = &mut p.proxy_providers[0].provider;
+    let provider = &mut p.proxy_providers[0];
     provider.age_secret_key = Some("test-key".into());
     let ProviderSource::Http { header, .. } = &mut provider.sources[0] else {
         panic!()

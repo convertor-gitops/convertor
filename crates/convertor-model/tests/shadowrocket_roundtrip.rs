@@ -1,5 +1,5 @@
 use convertor_model::client_profile::{ClientProfile, ShadowrocketProfile};
-use convertor_model::profile::{NativeBuiltinPolicy, PolicyRef, RuleCondition, RuleOption, SectionEntry};
+use convertor_model::profile::{Entry, NativeBuiltinPolicy, PolicyRef, RuleCondition, RuleOption};
 const EXAMPLE: &str = include_str!("fixtures/shadowrocket.conf");
 
 #[test]
@@ -9,7 +9,7 @@ fn local_proxy_section_is_structured_but_not_added_to_new_remote_profiles() {
     let mut doc = roundtrip(input);
     assert_eq!(doc.local_proxies.len(), 3);
     let mut p = doc.to_profile();
-    let SectionEntry::Item(proxy) = &mut p.proxies[0] else { panic!() };
+    let Entry::Item(proxy) = &mut p.proxies[0] else { panic!() };
     let ProxyProtocol::Trojan(t) = &mut proxy.protocol else { panic!() };
     assert_eq!(t.password, "a, b");
     assert_eq!(t.tls.as_ref().unwrap().skip_cert_verify, Some(true));
@@ -51,11 +51,10 @@ fn sections_and_native_policies_are_structured() {
     let mut fat = p.to_profile();
     p.apply_profile(fat.clone()).unwrap();
     assert_eq!(p.encode().unwrap(), EXAMPLE);
-    let SectionEntry::Item(group) = &mut fat.proxy_groups[0] else {
-        panic!()
-    };
+    assert_eq!(fat.proxy_groups[0], Entry::Comment("# 初始组".into()));
+    let Entry::Item(group) = &mut fat.proxy_groups[1] else { panic!() };
     group.members[2] = PolicyRef::Named("东京,02".into());
-    let SectionEntry::Item(rule) = &mut fat.rules[0] else { panic!() };
+    let Entry::Item(rule) = &mut fat.rules[0] else { panic!() };
     rule.target = PolicyRef::Named("另一个组".into());
     p.apply_profile(fat).unwrap();
     p.general.as_mut().unwrap().update_url = "https://b.example/abc?id=123".to_string().try_into().unwrap();

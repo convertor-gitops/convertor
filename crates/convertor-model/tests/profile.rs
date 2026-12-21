@@ -37,6 +37,21 @@ fn common_profile_has_no_host_settings_or_payload_wrappers() {
 }
 
 #[test]
+fn entry_comments_keep_single_lines_and_whitespace_in_all_ordered_lists() {
+    let lines = json!([{"comment":"  # note"},{"comment":""},{"comment":" \t "}]);
+    for list in ["proxies", "proxy_groups", "rules"] {
+        let profile = from_value::<Profile>(json!({(list):lines})).unwrap();
+        assert_eq!(to_value(profile).unwrap()[list], lines);
+        assert!(from_value::<Profile>(json!({(list):[{"blank":"  "}]})).is_err());
+    }
+    let profile = from_value::<Profile>(json!({"rule_providers":[{
+        "name":"A","behavior":"classical","sources":[{"type":"inline","payload":lines}]
+    }]}))
+    .unwrap();
+    assert_eq!(to_value(profile).unwrap()["rule_providers"][0]["sources"][0]["payload"], lines);
+}
+
+#[test]
 fn main_rules_require_a_target_but_never_require_a_matching_policy() {
     let mut wire = to_value(example()).unwrap();
     let mut row = json!({"condition":{"domain":"video.example"},"options":["extended-matching"]});
@@ -47,6 +62,9 @@ fn main_rules_require_a_target_but_never_require_a_matching_policy() {
     wire["rules"] = json!([{"item":row}]);
     let profile: Profile = from_value(wire.clone()).unwrap();
     assert_eq!(profile.rules[0].item().unwrap().target.name(), "未声明的策略");
+    let mut with_null = wire.clone();
+    with_null["rule_providers"][0]["sources"][0]["payload"][0]["item"]["target"] = json!(null);
+    assert!(from_value::<Profile>(with_null).is_err());
     wire["rule_providers"][0]["sources"][0]["payload"][0]["item"] = row;
     assert!(from_value::<Profile>(wire).is_err());
 }

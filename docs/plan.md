@@ -41,7 +41,7 @@ Plan
 │   └── exclude: Vec<RuleMatch>                 哪些上游规则不进桶
 └── rules: RulePlan                             整张有序规则表
     └── members: Vec<RuleMember>
-        ├── Rule(Rule)                          手写一条规则
+        ├── Rule(ExplicitRule)                  手写一条规则
         └── Select
             ├── selector: RuleSelector          从上游取规则或规则集
             └── override_target: Option<PolicyRef>
@@ -379,12 +379,12 @@ RuleSetKey
 
 ## RulePlan
 
-[规则编排声明](../crates/convertor-model/src/plan/rule.rs) · [共享规则结构](../crates/convertor-model/src/profile/rule.rs)
+[规则编排声明](../crates/convertor-model/src/plan/rule.rs) · [配置主规则和规则集条目](../crates/convertor-model/src/profile/rule.rs)
 
 ```text
 RulePlan
 └── members: Vec<RuleMember>
-    ├── Rule(Rule)
+    ├── Rule(ExplicitRule)
     │   ├── condition: RuleCondition
     │   ├── target: PolicyRef
     │   ├── options: Vec<RuleOption>
@@ -421,7 +421,12 @@ RuleCondition
 └── MatchAll
 ```
 
-`RulePlan` 表示整张规则表。每条手写规则占一个成员位置，动态选择可在该位置展开为零到多项。`plan::Rule` 复用 `profile::Rule<plan::PolicyRef>`，要求填写目标。Fat Profile 中主规则使用 `profile::Rule<profile::PolicyRef>`，规则集条目使用无目标的 `RuleSetItem`。当前选择器的输入输出仍使用默认泛型 `profile::Rule<Option<profile::PolicyRef>>`，详见下文的求值边界。
+`RulePlan` 表示整张规则表。每条手写规则占一个成员位置，动态选择可在该位置展开为零到多项。
+`RuleMember::Rule(ExplicitRule)` 在 JSON 中仍使用 `rule` 键。
+[`plan::ExplicitRule`](../crates/convertor-model/src/plan/rule.rs) 和 [`profile::Rule`](../crates/convertor-model/src/profile/rule.rs)
+各自定义主规则，共用 `RuleCondition` 和 `RuleOption`。两者都要求填写目标。手写规则使用跨客户端的 `plan::PolicyRef`，
+求值时通过 `From<plan::ExplicitRule>` 转为配置主规则。上游配置使用 `profile::PolicyRef`，可以保留客户端专属的原生动作。
+规则集中的条目使用 `profile::RuleSetItem`，目标由引用该集合的主规则指定。
 
 [`RuleOption`](../crates/convertor-model/src/profile/rule_option.rs) 在 JSON 中仍写作字符串。仅精确识别 `no-resolve`、`extended-matching`、`pre-matching`、`dns-failed` 和 `src`。带值参数、大小写变体及其他未知参数通过 `Other` 原样保留。编码主规则和规则集条目时使用各行自身的参数列表，不能从桶键还原。
 
@@ -498,7 +503,10 @@ InvalidSelectorRegex
 
 ### 规则选择
 
-[`Plan::select_rules`](../crates/convertor-model/src/plan/rule/selection.rs) 接受 `ClientType` 和按 `SourceId` 索引的主规则快照。它只读取当前规则表引用的来源，不执行网络请求或解析外部依赖。下列结果不序列化进 Plan。
+[`Plan::select_rules`](../crates/convertor-model/src/plan/rule/selection.rs) 接受 `ClientType` 和主规则快照
+`&BTreeMap<SourceId, &[profile::Rule]>`。例如 Mihomo 和 Shadowrocket 可以直接提供 `rules.as_slice()`。
+从 Fat Profile 取快照时，调用方先装配就地供应，跳过独立注释，按原序提供主规则。
+选择器只读取当前规则表引用的来源，不执行网络请求或解析外部依赖。下列结果不序列化进 Plan。
 
 ```text
 Result<Vec<SelectedRule>, RuleSelectionError>
@@ -508,13 +516,12 @@ Result<Vec<SelectedRule>, RuleSelectionError>
 │       ├── from: AutomaticRuleSetId
 │       ├── key: RuleSetKey
 │       ├── target: profile::PolicyRef
-│       └── payload: Vec<profile::Rule>       每条 target 为 None
+│       └── payload: Vec<profile::RuleSetItem>    条目没有 target 字段
 └── RuleSelectionError
     ├── DuplicateSource(SourceId)
     ├── UnknownSource(SourceId)
     ├── MissingRules(SourceId)
     ├── InvalidSubscriptionHost(SourceId)
-    ├── MissingTarget(SourceId, usize)
     ├── DuplicateGrouping(AutomaticRuleSetId)
     ├── UnknownGrouping(AutomaticRuleSetId)
     └── InvalidBucketSource(AutomaticRuleSetId)
@@ -525,7 +532,7 @@ Result<Vec<SelectedRule>, RuleSelectionError>
 | 来源未配置当前端入口 | 该来源贡献零条规则 |
 | 已配置入口且需要这个来源，但缺少快照 | `MissingRules` |
 | 快照明确为空，或合法桶键本次未命中 | 贡献零条规则 |
-| 上游普通主规则缺少目标字段 | `MissingTarget`，附来源 ID 和从零开始的行下标 |
+| 主规则缺少目标或目标为 `null` | 读取时拒绝，无法构造主规则快照 |
 | 主规则写了目标名称，但没有同名策略 | 保留名称，选择阶段不查找策略定义 |
 | `One` 的来源与分桶方式或范围不符 | `InvalidBucketSource` |
 

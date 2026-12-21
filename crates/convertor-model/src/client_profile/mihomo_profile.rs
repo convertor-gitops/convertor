@@ -7,12 +7,9 @@ pub use general::MihomoGeneral;
 
 use super::entries::{Native, main_rule};
 use super::ini::{Kind, Style, Tokens};
-use crate::profile::{
-    ClientType, ExtraFields, NamedProvider, PolicyRef, Profile, Proxy, ProxyGroup, ProxyProvider, Rule, RuleProvider, SectionEntry,
-};
+use crate::profile::{ClientType, Entry, ExtraFields, PolicyRef, Profile, Proxy, ProxyGroup, ProxyProvider, Rule, RuleProvider};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::fmt;
 
 /// Mihomo 文档。具名供应和直接定义分开保存，保持各自的声明顺序。
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -25,17 +22,17 @@ pub struct MihomoProfile {
     #[serde(default)]
     pub proxies: Vec<Proxy>,
     /// 独立的 `proxy-providers`，通过组的 `use` 引用。
-    #[serde(default)]
-    pub proxy_providers: Vec<NamedProvider<ProxyProvider>>,
+    #[serde(default, with = "crate::profile::named_providers")]
+    pub proxy_providers: Vec<ProxyProvider>,
     /// 直接声明的策略组。
     #[serde(default)]
     pub proxy_groups: Vec<ProxyGroup>,
     /// 独立的 `rule-providers`，通过主规则的 `RULE-SET` 引用。
-    #[serde(default)]
-    pub rule_providers: Vec<NamedProvider<RuleProvider>>,
+    #[serde(default, with = "crate::profile::named_providers")]
+    pub rule_providers: Vec<RuleProvider>,
     /// 有目标的主规则，按匹配顺序排列。
     #[serde(default)]
-    pub rules: Vec<Rule<PolicyRef>>,
+    pub rules: Vec<Rule>,
     /// 未参与编排的 YAML 顶层键（包括 DNS、TUN 和控制器设置）。
     #[serde(default, skip_serializing_if = "ExtraFields::is_empty")]
     pub extra: ExtraFields,
@@ -63,47 +60,44 @@ type Object = serde_json::Map<String, Value>;
 type Result<T> = std::result::Result<T, MihomoCodecError>;
 
 /// 原生 YAML 错误，错误内容不包含凭据、URL 或节点原文。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("{prefix}{reason}", prefix = .line.map(|n| format!("Mihomo line {n}: ")).unwrap_or_default())]
 pub struct MihomoCodecError {
     /// YAML 解析阶段可用的物理行号，从 1 开始。
     pub line: Option<usize>,
     /// 失败原因。
     pub reason: &'static str,
 }
+
 impl MihomoCodecError {
     fn at(line: usize, reason: &'static str) -> Self {
         Self { line: Some(line), reason }
     }
 }
-impl fmt::Display for MihomoCodecError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        if let Some(line) = self.line {
-            write!(f, "Mihomo line {line}: ")?;
-        }
-        f.write_str(self.reason)
+
+impl From<&'static str> for MihomoCodecError {
+    fn from(reason: &'static str) -> Self {
+        Self { line: None, reason }
     }
 }
-impl std::error::Error for MihomoCodecError {}
-fn invalid(reason: &'static str) -> MihomoCodecError {
-    MihomoCodecError { line: None, reason }
-}
+
 fn read_value<T: serde::de::DeserializeOwned>(value: Value, reason: &'static str) -> Result<T> {
-    serde_json::from_value(value).map_err(|_| invalid(reason))
+    serde_json::from_value(value).map_err(|_| reason.into())
 }
 fn write_value<T: Serialize>(value: &T) -> Result<Value> {
-    serde_json::to_value(value).map_err(|_| invalid("unable to map model fields"))
+    serde_json::to_value(value).map_err(|_| "unable to map model fields".into())
 }
 fn take_string(map: &mut Object, key: &str) -> Result<String> {
     match map.remove(key) {
         Some(Value::String(text)) => Ok(text),
         Some(Value::Number(number)) => Ok(number.to_string()),
-        _ => Err(invalid("missing or invalid name")),
+        _ => Err("missing or invalid name".into()),
     }
 }
 fn policy(value: &Value) -> Result<PolicyRef> {
     Ok(PolicyRef::from_name(
         ClientType::Mihomo,
-        value.as_str().ok_or_else(|| invalid("invalid policy reference"))?,
+        value.as_str().ok_or("invalid policy reference")?,
     ))
 }
 
@@ -116,6 +110,22 @@ pub struct MihomoLayout {
 }
 
 impl MihomoLayout {
+    fn remove_rule_slots(&mut self, removed: &[bool]) {
+        let mut slots = removed.iter().copied();
+        self.rule_styles.retain(|_| !slots.next().unwrap_or(false));
+        // 原生索引含未识别规则，Fat Profile 的索引只计入已解析的声明。
+        if let Some(entries) = self.unknown.get_mut("rules") {
+            let mut skipped = 0;
+            let mut slots = removed.iter().enumerate().peekable();
+            for (unknown_before, (index, _)) in entries.iter_mut().enumerate() {
+                while let Some((_, deleted)) = slots.next_if(|(i, _)| *i < index.saturating_sub(unknown_before)) {
+                    skipped += usize::from(*deleted);
+                }
+                *index = index.saturating_sub(skipped);
+            }
+        }
+    }
+
     /// 查看未参与编排的原生条目，索引对应原始列表或具名供应的声明顺序。
     pub fn unmodeled(&self, section: &str) -> &[(usize, Value)] {
         self.unknown.get(section).map_or(&[], Vec::as_slice)
@@ -133,7 +143,7 @@ impl MihomoLayout {
             return Ok(result);
         }
         let Value::Array(list) = list else {
-            return Err(invalid("expected a sequence"));
+            return Err("expected a sequence".into());
         };
         for (index, row) in list.into_iter().enumerate() {
             match read(&row)? {
@@ -144,18 +154,18 @@ impl MihomoLayout {
         Ok(result)
     }
 
-    fn named<T: serde::de::DeserializeOwned>(&mut self, map: &mut Object, key: &str, is_rule: bool) -> Result<Vec<NamedProvider<T>>> {
+    fn named<T: serde::de::DeserializeOwned>(&mut self, map: &mut Object, key: &str, is_rule: bool) -> Result<Vec<T>> {
         let mut result = Vec::new();
         let Some(entries) = map.remove(key) else { return Ok(result) };
         if entries.is_null() {
             return Ok(result);
         }
         let Value::Object(mut entries) = entries else {
-            return Err(invalid("expected a provider mapping"));
+            return Err("expected a provider mapping".into());
         };
         for (index, name) in self.document.keys(key).into_iter().enumerate() {
             let Some(Value::Object(resource)) = entries.remove(&name) else {
-                return Err(invalid("invalid provider"));
+                return Err("invalid provider".into());
             };
             let unsupported =
                 |field: &str, known: &[&str]| resource.get(field).and_then(Value::as_str).is_some_and(|s| !known.contains(&s));
@@ -164,9 +174,9 @@ impl MihomoLayout {
                 continue;
             }
             let mut unknown = vec![];
-            let provider = provider::decode(name, resource, is_rule, &mut unknown)?;
+            let provider = provider::decode(&name, resource, is_rule, &mut unknown)?;
             if !unknown.is_empty() {
-                self.unknown.insert(format!("{key}/{}/payload", provider.name), unknown);
+                self.unknown.insert(format!("{key}/{name}/payload"), unknown);
             }
             result.push(provider);
         }
@@ -184,27 +194,27 @@ impl MihomoLayout {
         }
         let keys = self.document.keys(field);
         for (index, entry) in self.unmodeled(field) {
-            let name = keys.get(*index).ok_or_else(|| invalid("invalid provider position"))?;
+            let name = keys.get(*index).ok_or("invalid provider position")?;
             if map.insert(name.clone(), entry.clone()).is_some() {
-                return Err(invalid("duplicate provider name"));
+                return Err("duplicate provider name".into());
             }
         }
         Ok(())
     }
 }
 
-fn read_rule(value: &Value) -> Result<Option<(Rule<PolicyRef>, Style)>> {
+fn read_rule(value: &Value) -> Result<Option<(Rule, Style)>> {
     let Some(text) = value.as_str() else { return Ok(None) };
-    let tokens = Tokens::parse(text, Kind::Rule).map_err(invalid)?;
-    let Some(rule) = main_rule(&tokens.fields, ClientType::Mihomo).map_err(invalid)? else {
+    let tokens = Tokens::parse(text, Kind::Rule)?;
+    let Some(rule) = main_rule(&tokens.fields, ClientType::Mihomo)? else {
         return Ok(None);
     };
-    let style = tokens.style(&rule.fields().map_err(invalid)?).map_err(invalid)?;
+    let style = tokens.style(&rule.fields()?)?;
     Ok(Some((rule, style)))
 }
 
-fn encode_rule(rule: &Rule<PolicyRef>, style: Option<&Style>) -> Result<Value> {
-    let mut fields = rule.fields().map_err(invalid)?;
+fn encode_rule(rule: &Rule, style: Option<&Style>) -> Result<Value> {
+    let mut fields = rule.fields()?;
     if fields.args[0] == "FINAL" {
         fields.args[0] = "MATCH".into();
     }
@@ -227,7 +237,7 @@ impl MihomoProfile {
             rule_styles: vec![],
         };
         let Value::Object(mut map) = value else {
-            return Err(invalid("expected mapping"));
+            return Err("expected mapping".into());
         };
         let general = if let Some(port) = map.remove("mixed-port").filter(|v| !v.is_null()) {
             let port = port
@@ -235,7 +245,7 @@ impl MihomoProfile {
                 .map(str::to_owned)
                 .unwrap_or_else(|| port.to_string())
                 .parse::<u16>()
-                .map_err(|_| invalid("invalid mixed-port"))?;
+                .map_err(|_| "invalid mixed-port")?;
             std::num::NonZeroU16::new(port).map(|mixed_port| MihomoGeneral { mixed_port })
         } else {
             None
@@ -293,10 +303,10 @@ impl MihomoProfile {
                 .collect::<Result<_>>()?,
         );
         if !self.proxy_providers.is_empty() || has("proxy-providers") {
-            map.insert("proxy-providers".into(), provider::proxies(&self.proxy_providers)?);
+            map.insert("proxy-providers".into(), provider::named(&self.proxy_providers, |p| &p.name)?);
         }
         if !self.rule_providers.is_empty() || has("rule-providers") {
-            map.insert("rule-providers".into(), provider::rules(&self.rule_providers)?);
+            map.insert("rule-providers".into(), provider::named(&self.rule_providers, RuleProvider::name)?);
         }
         let mut projected = Value::Object(map);
         if let Some(layout) = &self.layout {
@@ -321,7 +331,7 @@ impl MihomoProfile {
                     "proxy-providers",
                     self.proxy_providers.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(),
                 ),
-                ("rule-providers", self.rule_providers.iter().map(|p| p.name.as_str()).collect()),
+                ("rule-providers", self.rule_providers.iter().map(RuleProvider::name).collect()),
             ] {
                 let keys = layout.document.keys(field);
                 for (index, _) in layout.unmodeled(field) {
@@ -346,7 +356,7 @@ impl MihomoProfile {
                 let names = if k == "proxy-providers" {
                     self.proxy_providers.iter().map(|p| p.name.as_str()).collect::<Vec<_>>()
                 } else {
-                    self.rule_providers.iter().map(|p| p.name.as_str()).collect()
+                    self.rule_providers.iter().map(RuleProvider::name).collect()
                 };
                 for name in names {
                     out.push_str(&format!("  {}: {}\n", json!(name), v[name]));
@@ -368,23 +378,35 @@ impl MihomoProfile {
     /// 提取本次文档中 Convertor 参与编排的所有声明，不包含宿主设置。
     pub fn to_profile(&self) -> Profile {
         Profile {
-            proxies: self.proxies.iter().cloned().map(SectionEntry::Item).collect(),
-            proxy_groups: self.proxy_groups.iter().cloned().map(SectionEntry::Item).collect(),
-            rules: self.rules.iter().cloned().map(SectionEntry::Item).collect(),
+            proxies: self.proxies.iter().cloned().map(Entry::Item).collect(),
+            proxy_groups: self.proxy_groups.iter().cloned().map(Entry::Item).collect(),
+            rules: self.rules.iter().cloned().map(Entry::Item).collect(),
             proxy_providers: self.proxy_providers.clone(),
             rule_providers: self.rule_providers.clone(),
             policy_providers: vec![],
         }
     }
 
-    /// 将已装配的 Fat Profile 写回本份 YAML，保留原始宿主信息。
+    /// 写回已装配的声明，保留此文档的宿主信息和 YAML 注释。
+    /// 来自其他格式的节点和组行尾注释没有对应的 YAML 字段。
     pub fn apply_profile(&mut self, profile: Profile) -> Result<()> {
         if !profile.policy_providers.is_empty() {
-            return Err(invalid("assemble group providers before writing Mihomo"));
+            return Err("assemble group providers before writing Mihomo".into());
         }
-        let proxies = super::direct_items(profile.proxies).map_err(invalid)?;
-        let proxy_groups = super::direct_items(profile.proxy_groups).map_err(invalid)?;
-        let rules = super::direct_items(profile.rules).map_err(invalid)?;
+        let mut proxies = super::direct_items(profile.proxies)?;
+        let mut proxy_groups = super::direct_items(profile.proxy_groups)?;
+        let rules = super::direct_items(profile.rules)?;
+        for node in &mut proxies {
+            node.comment = None;
+        }
+        for group in &mut proxy_groups {
+            group.comment = None;
+        }
+        if let Some(layout) = &mut self.layout
+            && self.rules.len() > rules.len()
+        {
+            layout.remove_rule_slots(&super::removed_slots(self.rules.iter(), rules.iter()));
+        }
         self.proxies = proxies;
         self.proxy_groups = proxy_groups;
         self.rules = rules;

@@ -1,7 +1,6 @@
 //! 订阅地址与测速地址共用的单行 HTTP(S) URL。
 
 use serde::{Deserialize, Serialize};
-use std::fmt;
 use url::Url;
 
 /// 保留原始 URL 和查询参数。
@@ -36,13 +35,6 @@ impl TryFrom<String> for HttpUrl {
 }
 
 /// 地址不能写入客户端配置。错误信息不包含 URL 或凭据。
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
+#[error("expected a single-line HTTP(S) URL")]
 pub struct InvalidHttpUrl;
-
-impl fmt::Display for InvalidHttpUrl {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("expected a single-line HTTP(S) URL")
-    }
-}
-
-impl std::error::Error for InvalidHttpUrl {}

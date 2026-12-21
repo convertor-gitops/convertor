@@ -1,4 +1,4 @@
-use super::{Row, RuleSelectionError, RuleSetSelector, SelectedRule, SourceRules};
+use super::{RuleSelectionError, RuleSetSelector, SelectedRule, SourceRules, inline, selected_target};
 use crate::plan::{AutomaticRuleSetPlan, PolicyRef, RuleGrouping, RuleSetKey, SourceId, SourceScope};
 use crate::profile;
 use std::collections::HashMap;
@@ -14,12 +14,13 @@ impl SourceScope {
 
 struct Bucket<'a> {
     key: RuleSetKey,
-    rows: Vec<Row<'a>>,
+    target: &'a profile::PolicyRef,
+    rules: Vec<&'a profile::Rule>,
 }
 
 // 桶列表按首次出现排序。单独保留原序，让 Flatten(All) 能还原 A、B、A 的交错顺序。
 pub(super) struct Buckets<'a> {
-    ordered: Vec<Row<'a>>,
+    ordered: Vec<&'a profile::Rule>,
     groups: Vec<Bucket<'a>>,
     indices: HashMap<RuleSetKey, usize>,
 }
@@ -39,11 +40,11 @@ impl AutomaticRuleSetPlan {
         let mut ordered = Vec::new();
         for input in sources.iter().filter(|s| self.scope.contains(s.id)) {
             let source = (self.grouping == RuleGrouping::PerSource).then_some(input.id);
-            for &row in &input.rows {
-                if self.exclude.iter().any(|matcher| matcher.matches(&row.rule.condition, &input.host)) {
+            for rule in input.ordinary_rules() {
+                if self.exclude.iter().any(|matcher| matcher.matches(&rule.condition, &input.host)) {
                     continue;
                 }
-                let policy = match row.original {
+                let policy = match &rule.target {
                     profile::PolicyRef::Builtin(action) => PolicyRef::Builtin(*action),
                     profile::PolicyRef::Named(name) => PolicyRef::Named(name.clone()),
                     profile::PolicyRef::Native(action) => PolicyRef::Named(action.name().into()),
@@ -51,17 +52,18 @@ impl AutomaticRuleSetPlan {
                 let key = RuleSetKey {
                     source,
                     policy,
-                    options: row.rule.options.iter().cloned().collect(),
+                    options: rule.options.iter().cloned().collect(),
                 };
                 let index = *indices.entry(key).or_insert_with_key(|key| {
                     groups.push(Bucket {
                         key: key.clone(),
-                        rows: Vec::new(),
+                        target: &rule.target,
+                        rules: Vec::new(),
                     });
                     groups.len() - 1
                 });
-                groups[index].rows.push(row);
-                ordered.push(row);
+                groups[index].rules.push(rule);
+                ordered.push(rule);
             }
         }
         Buckets { ordered, groups, indices }
@@ -78,7 +80,7 @@ impl Buckets<'_> {
     ) {
         let groups = match selection {
             RuleSetSelector::All(_) if flatten => {
-                output.extend(self.ordered.iter().map(|row| row.inline(override_target)));
+                output.extend(self.ordered.iter().map(|rule| inline(rule, override_target)));
                 return;
             }
             RuleSetSelector::All(_) => &self.groups[..],
@@ -90,13 +92,13 @@ impl Buckets<'_> {
         };
         for bucket in groups {
             if flatten {
-                output.extend(bucket.rows.iter().map(|row| row.inline(override_target)));
+                output.extend(bucket.rules.iter().map(|rule| inline(rule, override_target)));
             } else {
                 output.push(SelectedRule::RuleSet {
                     from: selection.grouping_id(),
                     key: bucket.key.clone(),
-                    target: bucket.rows[0].target(override_target),
-                    payload: bucket.rows.iter().map(|row| row.with_target(None)).collect(),
+                    target: selected_target(bucket.target, override_target),
+                    payload: bucket.rules.iter().filter_map(|&rule| rule.clone().into_rule_set_item()).collect(),
                 });
             }
         }

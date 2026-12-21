@@ -2,12 +2,24 @@ mod selection;
 
 pub use selection::{RuleSelectionError, SelectedRule};
 
-use super::{AutomaticRuleSetId, PolicyRef, RuleCondition, RuleSetKey, SourceId};
+use super::{AutomaticRuleSetId, PolicyRef, RuleCondition, RuleOption, RuleSetKey, SourceId};
 use crate::profile;
 use serde::{Deserialize, Serialize};
 
-/// 用户手写的一条主规则，必须指定目标。可以直接写规则集引用和 [`RuleCondition::MatchAll`]。
-pub type Rule = profile::Rule<PolicyRef>;
+/// 用户在方案中手写的分流规则，目标使用 Plan 的跨客户端策略引用。
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExplicitRule {
+    /// 匹配条件，也可以引用规则集或声明终结规则。
+    pub condition: RuleCondition,
+    /// 明确指定的目标，不要求当前快照中存在同名定义。
+    pub target: PolicyRef,
+    /// 按用户填写的顺序保留选项。
+    #[serde(default)]
+    pub options: Vec<RuleOption>,
+    /// 规则行尾注释。
+    pub comment: Option<String>,
+}
 
 /// 整张规则表的静态编排。未编写规则时也可以保存方案。
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -22,7 +34,7 @@ pub struct RulePlan {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum RuleMember {
     /// 原样使用一条手写规则，即使当前没有同名策略也保留目标。
-    Rule(Rule),
+    Rule(ExplicitRule),
     /// 从本次取源结果中选择规则。
     Select {
         /// 决定取得哪些规则，以及是否平铺规则集。
@@ -76,11 +88,11 @@ pub enum RuleSetSelector {
 }
 
 /// 将用户声明直接投影为带目标的主规则，无需查找策略定义。
-impl From<Rule> for profile::Rule {
-    fn from(rule: Rule) -> Self {
+impl From<ExplicitRule> for profile::Rule {
+    fn from(rule: ExplicitRule) -> Self {
         Self {
             condition: rule.condition,
-            target: Some(rule.target.into()),
+            target: rule.target.into(),
             options: rule.options,
             comment: rule.comment,
         }

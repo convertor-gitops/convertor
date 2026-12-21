@@ -40,6 +40,132 @@ fn named(name: &str) -> profile::PolicyRef {
 }
 
 #[test]
+fn plan_and_profile_require_their_own_target_types() {
+    use convertor_model::plan;
+    let wire = json!({
+        "condition":{"domain":"example.org"}, "target":{"named":"未声明"},
+        "options":["src", "future=1", "src"], "comment":"保留"
+    });
+    let manual: plan::ExplicitRule = from_value(wire.clone()).unwrap();
+    assert_eq!(to_value(RuleMember::Rule(manual.clone())).unwrap(), json!({"rule": wire}));
+    let main: profile::Rule = manual.into();
+    assert_eq!(to_value(&main).unwrap(), wire);
+    let mut native = wire.clone();
+    native["target"] = json!({"native":"CELLULAR"});
+    assert!(from_value::<plan::ExplicitRule>(native.clone()).is_err());
+    let upstream: profile::Rule = from_value(native).unwrap();
+    assert_eq!(upstream.target, profile::PolicyRef::Native(NativeBuiltinPolicy::Cellular));
+
+    let item = main.clone().into_rule_set_item().unwrap();
+    let mut body = wire.clone();
+    body.as_object_mut().unwrap().remove("target");
+    assert_eq!(to_value(&item).unwrap(), body);
+    assert_eq!(item.with_target(main.target.clone()), main);
+    assert!(from_value::<plan::ExplicitRule>(body.clone()).is_err());
+    assert!(from_value::<profile::Rule>(body.clone()).is_err());
+    assert!(from_value::<profile::RuleSetItem>(wire).is_err());
+    body["target"] = json!(null);
+    assert!(from_value::<plan::ExplicitRule>(body.clone()).is_err());
+    assert!(from_value::<profile::Rule>(body.clone()).is_err());
+    assert!(from_value::<profile::RuleSetItem>(body).is_err());
+}
+
+#[test]
+fn terminal_rules_are_excluded_from_rule_set_payloads() {
+    let terminal: profile::Rule = from_value(json!({"condition":"match_all","target":{"builtin":"DIRECT"}})).unwrap();
+    assert!(terminal.into_rule_set_item().is_none());
+    assert!(from_value::<profile::RuleSetItem>(json!({"condition":"match_all"})).is_err());
+    let invalid = profile::RuleSetItem {
+        condition: RuleCondition::MatchAll,
+        options: vec![],
+        comment: None,
+    };
+    assert!(to_value(invalid).is_err());
+}
+
+#[test]
+fn selected_rules_and_bucket_items_flow_directly_into_profile_and_clients() {
+    use convertor_model::client_profile::{MihomoProfile, SurgeProfile};
+    use profile::{Profile, ProviderSource, RuleEntry, RuleProvider, RuleSetEntry, RuleSetItem, RuleSource};
+
+    let input =
+        MihomoProfile::decode("rules:\n  - DOMAIN,meta.a.example,DIRECT\n  - IP-CIDR,192.0.2.0/24,Original,no-resolve\n  - MATCH,REJECT\n")
+            .unwrap();
+    let mut plan = plan();
+    plan.rules.members = vec![
+        select(
+            RuleSelector::Rule {
+                source: A,
+                matcher: RuleMatch::SubscriptionHost,
+            },
+            None,
+        ),
+        select(
+            RuleSelector::RuleSet(RuleSetSelector::All(AutomaticRuleSetId(10))),
+            Some(PolicyRef::Named("目标组".into())),
+        ),
+        select(
+            RuleSelector::Rule {
+                source: A,
+                matcher: RuleMatch::Exact(RuleCondition::MatchAll),
+            },
+            None,
+        ),
+    ];
+    let snapshots = BTreeMap::from([(A, input.rules.as_slice())]);
+    let mut selected = plan.select_rules(ClientType::Mihomo, &snapshots).unwrap().into_iter();
+    let Some(SelectedRule::Rule(main)) = selected.next() else {
+        panic!()
+    };
+    let Some(SelectedRule::RuleSet { target, payload, .. }) = selected.next() else {
+        panic!()
+    };
+    assert!(selected.next().is_none());
+    assert_eq!(main, input.rules[0]);
+    assert_eq!(input.rules[1].target, named("Original"));
+    assert_eq!(target, named("目标组"));
+    let payload: Vec<RuleSetItem> = payload;
+    assert_eq!(payload, [input.rules[1].clone().into_rule_set_item().unwrap()]);
+    assert!(input.rules[2].clone().into_rule_set_item().is_none());
+
+    // 资源名由交付端决定。主规则和无目标载荷都直接进入相应条目，不经过 JSON。
+    let profile = Profile {
+        rules: vec![
+            RuleEntry::Item(main),
+            RuleEntry::Item(profile::Rule {
+                condition: RuleCondition::RuleSet("Video".into()),
+                target,
+                options: vec![],
+                comment: None,
+            }),
+        ],
+        rule_providers: vec![RuleProvider::Classical(RuleSource {
+            name: "Video".into(),
+            sources: vec![ProviderSource::Inline {
+                payload: payload.into_iter().map(RuleSetEntry::Item).collect(),
+            }],
+            format: None,
+            path_in_bundle: None,
+            extra: Default::default(),
+            comment: None,
+        })],
+        ..Default::default()
+    };
+    let mut mihomo = MihomoProfile::default();
+    mihomo.apply_profile(profile.clone()).unwrap();
+    let yaml = mihomo.encode().unwrap();
+    assert!(yaml.contains("IP-CIDR,192.0.2.0/24,no-resolve"));
+    assert!(yaml.contains("RULE-SET,Video,目标组"));
+    assert_eq!(MihomoProfile::decode(&yaml).unwrap().to_profile(), profile);
+    let mut surge = SurgeProfile::default();
+    surge.apply_profile(profile.clone()).unwrap();
+    let conf = surge.encode().unwrap();
+    assert!(conf.contains("[Ruleset Video]\nIP-CIDR, 192.0.2.0/24, no-resolve\n"));
+    assert!(conf.contains("RULE-SET, Video, 目标组"));
+    assert_eq!(SurgeProfile::decode(&conf).unwrap().to_profile(), profile);
+}
+
+#[test]
 fn documented_plan_round_trips_and_reproduces_the_rule_example() {
     let plan: Plan = serde_json::from_str(include_str!("../../../docs/plan-example.json")).unwrap();
     assert_eq!(from_value::<Plan>(to_value(&plan).unwrap()).unwrap(), plan);
@@ -70,7 +196,7 @@ fn documented_plan_round_trips_and_reproduces_the_rule_example() {
         assert_eq!(payload.len(), 1);
         assert_eq!(payload[0].condition, a[1].condition);
         let mut flattened = b[0].clone();
-        flattened.target = Some(named("B-美国"));
+        flattened.target = named("B-美国");
         assert_eq!(output[3], SelectedRule::Rule(flattened));
         let SelectedRule::RuleSet { key, target, payload, .. } = &output[4] else {
             panic!("expected the merged DIRECT bucket");
@@ -80,13 +206,10 @@ fn documented_plan_round_trips_and_reproduces_the_rule_example() {
         assert_eq!(payload.len(), 2);
         assert_eq!(payload[0].condition, a[2].condition);
         assert_eq!(payload[1].condition, b[1].condition);
+        assert!(payload.iter().all(|rule| rule.options == [RuleOption::NoResolve]));
+        assert!(payload.iter().all(|item| to_value(item).unwrap().get("target").is_none()));
         assert!(
-            payload
-                .iter()
-                .all(|rule| rule.target.is_none() && rule.options == [RuleOption::NoResolve])
-        );
-        assert!(
-            matches!(&output[5], SelectedRule::Rule(rule) if rule.condition == RuleCondition::MatchAll && rule.target == Some(named("常用")))
+            matches!(&output[5], SelectedRule::Rule(rule) if rule.condition == RuleCondition::MatchAll && rule.target == named("常用"))
         );
     }
 }
@@ -109,7 +232,7 @@ fn exact_and_subscription_matches_share_the_same_optional_override() {
             select(selector, Some(PolicyRef::Builtin(BuiltinPolicy::Reject))),
         ];
         let mut replaced = rules[0].clone();
-        replaced.target = Some(profile::PolicyRef::Builtin(BuiltinPolicy::Reject));
+        replaced.target = profile::PolicyRef::Builtin(BuiltinPolicy::Reject);
         assert_eq!(
             plan.select_rules(ClientType::Surge, &sources).unwrap(),
             [SelectedRule::Rule(rules[0].clone()), SelectedRule::Rule(replaced)]
@@ -191,7 +314,8 @@ fn same_named_buckets_can_be_merged_or_independently_retargeted() {
     assert_eq!(payload[0].condition, a[0].condition);
     assert_eq!(payload[1].condition, b[0].condition);
     assert_eq!(payload[0].comment.as_deref(), Some("A"));
-    assert!(payload.iter().all(|rule| rule.target.is_none()));
+    assert_eq!(payload[0].clone().with_target(target.clone()), a[0]);
+    assert_eq!(payload[1].clone().with_target(target.clone()), b[0]);
     assert_eq!(pa, &payload[..1]);
     assert_eq!(pb, &payload[1..]);
 }
@@ -241,7 +365,7 @@ fn bucket_identity_uses_original_options_and_flatten_all_keeps_interleaving() {
         assert_eq!(row, &SelectedRule::Rule(original.clone()));
     }
     let mut replaced = rules[3].clone();
-    replaced.target = Some(named("新策略"));
+    replaced.target = named("新策略");
     assert_eq!(output[7], SelectedRule::Rule(replaced));
 }
 

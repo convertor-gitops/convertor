@@ -7,9 +7,9 @@
 <script src="./_runtime/react.js"></script>
 <script src="./_runtime/react-dom.js"></script>
 <script src="./_runtime/support.js"></script>
-<link rel="stylesheet" href="ds/convertor/tokens.css?v=flex3">
-<link rel="stylesheet" href="ds/convertor/components/bundle.css?v=flex3">
-<script src="ds/convertor/components/bundle.js?v=flex3"></script>
+<link rel="stylesheet" href="ds/convertor/tokens.css?v=flex5">
+<link rel="stylesheet" href="ds/convertor/components/bundle.css?v=flex5">
+<script src="ds/convertor/components/bundle.js?v=flex5"></script>
 </head>
 <body>
 <x-dc>
@@ -630,8 +630,8 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
    (or the panel edge), and a soft shade appears at the top of the scroll area only once content has scrolled under it */
 /* the shade stops short of the 10px scrollbar gutter: the panel-coloured cover scrolls with the content and cannot paint
    into the gutter, so a full-width shade would show there as a dark corner even before anything has scrolled */
-.col-mid .scroll,.col-right .scroll{--shade:color-mix(in oklab,#000 10%,transparent);background:linear-gradient(var(--panel),var(--panel)) 0 0/100% 10px no-repeat local,linear-gradient(var(--shade),transparent) 0 0/calc(100% - 10px) 10px no-repeat scroll}
-[data-theme="dark"] .col-mid .scroll,[data-theme="dark"] .col-right .scroll{--shade:color-mix(in oklab,#000 28%,transparent)}
+.col-mid .scroll{--shade:color-mix(in oklab,#000 10%,transparent);background:linear-gradient(var(--panel),var(--panel)) 0 0/100% 10px no-repeat local,linear-gradient(var(--shade),transparent) 0 0/calc(100% - 10px) 10px no-repeat scroll}
+[data-theme="dark"] .col-mid .scroll{--shade:color-mix(in oklab,#000 28%,transparent)}
 /* the left column is two panels of equal height — subscriptions above, my nodes below — framed like the middle and right
    columns, each scrolling on its own with the scrollbar hidden */
 .col-left{gap:12px}
@@ -681,7 +681,12 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
 @container (max-width:262px){.res-bar .cv-tab{padding:0 2px;font-size:11px}}
 /* narrow, the bar tabs size to their words instead of sharing the width equally, so the long ones never run together */
 @container (max-width:320px){.res-bar .cv-tabs--bar{padding-left:4px;padding-right:4px}.res-bar .cv-tabs--bar .cv-tab{flex:1 1 auto}}
-.res-body{padding:14px 6px 28px 16px;display:flex;flex-direction:column;gap:10px} /* right: 6px + the 10px gutter = 16px */
+.res-stage{position:relative;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;padding:14px 6px 14px 16px;overflow:hidden}
+.res-stage>.scroll{flex:1 1 auto;min-height:0;border-radius:var(--radius-lg) 0 0 var(--radius-lg)}
+.res-stage::before,.res-stage::after{content:'';position:absolute;right:16px;width:12px;height:12px;pointer-events:none;z-index:6;background:var(--panel)}
+.res-stage::before{top:14px;-webkit-mask-image:radial-gradient(circle at 0 100%,transparent 12px,#000 12.5px);mask-image:radial-gradient(circle at 0 100%,transparent 12px,#000 12.5px)}
+.res-stage::after{bottom:14px;-webkit-mask-image:radial-gradient(circle at 0 0,transparent 12px,#000 12.5px);mask-image:radial-gradient(circle at 0 0,transparent 12px,#000 12.5px)}
+.res-body{padding:0 0 2px 0;display:flex;flex-direction:column;gap:10px}
 .res-body.busy{opacity:.55;transition:opacity .2s}
 /* ---- tab content: a tab switch reads as turning a page sideways, so the new tab's items slide in one after another from the
    side the tab is on — from the right when moving to a later tab (dir-fwd), from the left when moving back (dir-back) — each
@@ -762,9 +767,6 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
 .app-nav{flex:1;min-height:0}
 .app-nav .cv-snav__list{flex:1;padding:0}
 .app-nav .cv-snav__item{min-height:28px;padding-top:3px;padding-bottom:3px}
-.app-nav .cv-snav__img--tint{opacity:.5;transition:opacity .18s}
-.app-nav .cv-snav__item:hover .cv-snav__img--tint{opacity:.75}
-.app-nav .cv-snav__item.cv-on .cv-snav__img--tint{opacity:.82}
 /* the middle column's head names the section the side nav has open (the tab bar used to be here), as tall as the result's tab bar */
 .mid-ttl{display:flex;align-items:center;gap:8px;flex:none;box-sizing:border-box;height:calc(var(--control) + 13px);padding:0 16px;border-bottom:1px solid var(--line)}
 .mid-ttl .t{flex:none;white-space:nowrap;font-size:var(--fs-title);font-weight:600;letter-spacing:-.015em;color:var(--text)}
@@ -810,16 +812,11 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
 .set-sec{display:flex;flex-direction:column;gap:8px}
 .set-sec-h{display:flex;align-items:center;gap:8px;padding:0 4px;font-size:var(--fs-badge);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
 .set-card{display:flex;flex-direction:column}
-/* the result column has no tabs: it follows the side nav (订阅 / 标签 → 节点, 策略组 → 策略组, 规则 → 规则 + 规则供应); the update bar rides on the top row */
+/* the result column has no tabs: it follows the side nav (订阅 / 标签 → 节点, 策略组 → 策略组, 分流规则 → 分流规则 + 规则供应); the update bar rides on the top row */
 .res-ttl{position:relative;padding-right:12px}
-/* the nodes search sits in the title bar, between the title and the client switch; only while nodes are listed */
-.res-srch{position:relative;flex:0 1 240px;min-width:34px;margin-left:6px}
-/* a narrow column: the title and the client switch keep their one line; only the search gives up width (to its icon) */
-.res-ttl .cv-dd{flex:none;white-space:nowrap;width:calc(12ch + 32px);max-width:none} /* one width for every client: room for the longest, Shadowrocket, so switching never resizes the bar */
+/* the client switch keeps one width for every client: room for the longest, Shadowrocket, so switching never resizes the bar */
+.res-ttl .cv-dd{flex:none;white-space:nowrap;width:calc(12ch + 32px);max-width:none}
 @media (max-width:960px){.res-ttl .cv-dd{width:auto;min-width:80px;max-width:110px}}
-.res-srch .cv-input{min-width:0;width:100%;text-overflow:ellipsis}
-.res-srch .res-srch-i{position:absolute;left:8px;top:50%;translate:0 -50%;color:var(--text-3);pointer-events:none}
-.res-srch .cv-input{padding-left:26px}
 .res-h{display:flex;align-items:center;gap:8px;padding:8px 4px 0;font-size:var(--fs-badge);font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--text-2)}
 .res-h .n{font-family:var(--font-mono);font-size:var(--fs-label);font-weight:500;letter-spacing:0;color:var(--text-3)}
 .set-row{display:flex;align-items:center;gap:16px;min-height:calc(var(--row) + 10px);padding:8px 14px;border-top:1px solid var(--line)}
@@ -1005,10 +1002,11 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
 <div class="divider {{dragRCls}}" onPointerDown="{{dragRDown}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragUp}}" onPointerCancel="{{dragUp}}"></div>
 
 <aside class="col col-right">
-  <div class="mid-ttl res-ttl"><sc-if value="{{res.updating}}" hint-placeholder-val="{{false}}"><div class="upd"></div></sc-if><span class="t">预览<sc-if value="{{res.tabNodes}}" hint-placeholder-val="{{true}}">节点</sc-if><sc-if value="{{res.tabGroups}}" hint-placeholder-val="{{false}}">策略组</sc-if><sc-if value="{{res.tabRules}}" hint-placeholder-val="{{false}}">分流规则</sc-if><sc-if value="{{res.ttlRps}}" hint-placeholder-val="{{false}}">规则供应</sc-if></span><sc-if value="{{res.tabNodes}}" hint-placeholder-val="{{true}}"><div class="res-srch"><x-import component-from-global-scope="Convertor.Icon" name="search" size="sm" className="res-srch-i"></x-import><x-import component-from-global-scope="Convertor.Input" size="sm" aria-label="搜索节点" placeholder="搜索名字或地址" value="{{res.search}}" on-change="{{res.searchChange}}"></x-import></div></sc-if><div class="grow"></div><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{res.pvDd}}" size="sm" aria-label="预览的客户端"></x-import></div>
+  <div class="mid-ttl res-ttl"><sc-if value="{{res.updating}}" hint-placeholder-val="{{false}}"><div class="upd"></div></sc-if><span class="t">预览<sc-if value="{{res.tabNodes}}" hint-placeholder-val="{{true}}">节点</sc-if><sc-if value="{{res.tabGroups}}" hint-placeholder-val="{{false}}">策略组</sc-if><sc-if value="{{res.tabRules}}" hint-placeholder-val="{{false}}">分流规则</sc-if><sc-if value="{{res.ttlRps}}" hint-placeholder-val="{{false}}">规则供应</sc-if></span><div class="grow"></div><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{res.pvDd}}" size="sm" aria-label="预览的客户端"></x-import></div>
   <sc-if value="{{res.hasIssues}}" hint-placeholder-val="{{false}}"><div class="health res-issues">
     <sc-for list="{{res.issues}}" as="i" hint-placeholder-count="0"><dc-import name="S-Issue" dc-props="{{i}}" hint-size="100%,32px" lib-mode="inst"></dc-import></sc-for>
   </div></sc-if>
+  <div class="res-stage" onWheel="{{res.wheel}}">
   <div class="scroll grow" onScroll="{{closeMenu}}">
     <div class="res-body {{res.bodyCls}} {{res.bodyFx}} {{res.bodyDir}}">
       <sc-if value="{{res.tabNodes}}" hint-placeholder-val="{{true}}">
@@ -1020,7 +1018,6 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
 <!-- SelectionBar -->
 <div class="cv-card bar bar-sel"><span class="n">{{res.sel.n}}</span><x-import component-from-global-scope="Convertor.Input" value="{{res.sel.name}}" on-change="{{res.sel.change}}" size="sm" aria-label="新标签或组的名称" placeholder="名称"></x-import><x-import component-from-global-scope="Convertor.Button" size="sm" tone="violet" on-click="{{res.sel.makeTag}}">打成标签</x-import><x-import component-from-global-scope="Convertor.Button" size="sm" tone="green" on-click="{{res.sel.makeGroup}}">建成组</x-import><x-import component-from-global-scope="Convertor.IconButton" icon="x" label="清除选择" on-click="{{res.sel.clear}}"></x-import></div>
 </sc-if>
-        <sc-if value="{{res.noMatch}}" hint-placeholder-val="{{false}}"><div class="empty">没有名字或地址含「{{res.searchText}}」的节点</div></sc-if>
         <div class="sections {{res.dimCls}}">
           <sc-for list="{{res.sections}}" as="sec" hint-placeholder-count="2"><dc-import name="S-Section" dc-props="{{sec}}" hint-size="100%,200px" lib-mode="inst"></dc-import></sc-for>
         </div>
@@ -1042,6 +1039,7 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
         <sc-if value="{{res.noRps}}" hint-placeholder-val="{{false}}"><div class="empty">没有规则供应</div></sc-if>
       </sc-if>
     </div>
+  </div>
   </div>
 </aside>
 </sc-if>
@@ -1074,7 +1072,7 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
 <main class="col col-mid set-main"><div class="scroll grow" onScroll="{{closeMenu}}"><div class="set-page">
 <div class="set-top"><h1>设置</h1><p>外观两项已经能用；下面带「候选」的是可以考虑放进来的设置，还没接到引擎上，留哪些、删哪些再定。</p></div>
 <section class="set-sec"><div class="set-sec-h">外观</div><div class="cv-card set-card">
-<div class="set-row"><div class="set-l"><b>主题</b><span>亮色或暗色</span></div><x-import component-from-global-scope="Convertor.Segmented" dc-props="{{themeSeg}}"></x-import></div>
+<div class="set-row"><div class="set-l"><b>主题</b><span>亮色、暗色或跟随系统</span></div><x-import component-from-global-scope="Convertor.Segmented" dc-props="{{themeSetSeg}}"></x-import></div>
 <div class="set-row"><div class="set-l"><b>密度</b><span>字号、行高和控件尺寸一起变</span></div><x-import component-from-global-scope="Convertor.Dropdown" dc-props="{{setDensityDd}}" size="sm" aria-label="密度"></x-import></div>
 </div></section>
 <sc-for list="{{setCands}}" as="g" hint-placeholder-count="3">
@@ -1155,7 +1153,7 @@ svg.i{width:var(--icon);height:var(--icon);flex:none;display:block}
 
 </div>
 </x-dc>
-<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;],&quot;default&quot;:&quot;dark&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;compact&quot;,&quot;standard&quot;,&quot;relaxed&quot;],&quot;default&quot;:&quot;standard&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;rightW&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:400,&quot;min&quot;:240,&quot;max&quot;:480,&quot;step&quot;:10,&quot;unit&quot;:&quot;px&quot;,&quot;section&quot;:&quot;布局&quot;},&quot;initialView&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;scheme&quot;},&quot;initialTab&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;tags&quot;},&quot;initialModal&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;&quot;},&quot;route&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;app&quot;,&quot;connect&quot;,&quot;lib&quot;,&quot;settings&quot;],&quot;default&quot;:&quot;app&quot;,&quot;section&quot;:&quot;视图&quot;},&quot;sideMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;wide&quot;,&quot;narrow&quot;],&quot;default&quot;:&quot;wide&quot;,&quot;section&quot;:&quot;视图&quot;},&quot;tabMotion&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;fade&quot;,&quot;slide&quot;,&quot;axis&quot;,&quot;roll&quot;,&quot;none&quot;],&quot;default&quot;:&quot;fade&quot;,&quot;section&quot;:&quot;动效&quot;},&quot;navMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;wide&quot;,&quot;narrow&quot;,&quot;hidden&quot;],&quot;default&quot;:&quot;wide&quot;,&quot;section&quot;:&quot;视图&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+<script type="text/x-dc" data-dc-script data-props="{&quot;theme&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;light&quot;,&quot;dark&quot;,&quot;auto&quot;],&quot;default&quot;:&quot;light&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;density&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;compact&quot;,&quot;standard&quot;,&quot;relaxed&quot;],&quot;default&quot;:&quot;standard&quot;,&quot;section&quot;:&quot;外观&quot;},&quot;rightW&quot;:{&quot;editor&quot;:&quot;int&quot;,&quot;default&quot;:400,&quot;min&quot;:240,&quot;max&quot;:480,&quot;step&quot;:10,&quot;unit&quot;:&quot;px&quot;,&quot;section&quot;:&quot;布局&quot;},&quot;initialView&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;scheme&quot;},&quot;initialTab&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;tags&quot;},&quot;initialModal&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;&quot;},&quot;route&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;app&quot;,&quot;connect&quot;,&quot;lib&quot;,&quot;settings&quot;],&quot;default&quot;:&quot;app&quot;,&quot;section&quot;:&quot;视图&quot;},&quot;sideMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;wide&quot;,&quot;narrow&quot;],&quot;default&quot;:&quot;wide&quot;,&quot;section&quot;:&quot;视图&quot;},&quot;tabMotion&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;fade&quot;,&quot;slide&quot;,&quot;axis&quot;,&quot;roll&quot;,&quot;none&quot;],&quot;default&quot;:&quot;fade&quot;,&quot;section&quot;:&quot;动效&quot;},&quot;navMode&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;wide&quot;,&quot;narrow&quot;,&quot;hidden&quot;],&quot;default&quot;:&quot;wide&quot;,&quot;section&quot;:&quot;视图&quot;},&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
 /* ===== engine ===== */
 /* ===================== Convertor demo engine ===================== */
 /* Pure functions over the scheme document + fetched subscription data. */
@@ -2422,8 +2420,6 @@ var LIB_ACTIONS = {
 var uidCounter = 0;
 function uid(p) { uidCounter++; return (p || 'i') + Date.now().toString(36).slice(-4) + uidCounter.toString(36); }
 function clone(o) { return JSON.parse(JSON.stringify(o)); }
-/* the client apps' icons as line masks (152px png, alpha = the lines; tools/edge_icons.py from the apps' own icons) — inlined by the build from project/icons/ */
-var APP_ICONS = {"clashx": "data:image/png;base64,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", "flclash": "data:image/png;base64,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", "party": "data:image/png;base64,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", "shadowrocket": "data:image/png;base64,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", "stash": "data:image/png;base64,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", "surge": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJgAAACYCAYAAAAYwiAhAAAEsUlEQVR42u3d/XGbMBzG8Se5jKHuEbIH3oPsUXsP2MNkD7NH+oehITYSkrB5Ed/Pna+tS3ItfiL9EJKQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAOiFU7CoTJJpf19xOvCoUJWSvgdeZ0lFL3RAEFuwbl8XSTmnC88IV/9FyODlGBGu7kV3CSczIVxdXQZEtV7nthss2rqLVgzBbMEpBlq6C7UYQtmuEofkluPLrf7n3/j8vfUHRRtJ9YTvVQe+j4RD5RpeKNtjQluw8oHHYwdDC0cChhAxg6IlAbv3SpbuFJFXbfnAleHuEbB7nwt9bZK4irxvhYzjCu/Ua+WGinvTfo+lpt6Ym39X3V7xYuW1Vznh2GfXYKa9yLAN0l7av+duwIoDZiwf7NIBc43+r2IKEDWYn8bzvbm7wzqgZTLyG7cjYPhfX8V0e+Wc3SUB2+5QSmxIzJxXuwQsraGUpv27Q/tr4wgowxSwtkC21iu7CVXl6EozzXBznRZse2xFejXQYrlmfcxShxGw9C263pKAgYDBS03A8EwNAQNdJEDAQMAAAgYCBgIGEDAQMEyTETA8gm3E/t3yfkHAEKJ2tGDlQLiywO/zUClOOMzan+b+ie0m3qWyRrDS8AqhXNfVQ7V+7wY0FC7WSwYq5LcdpWuinW3Zms1Sy9YyTduWc7Z6LZUuspR7h5v+BxO7Gmdt3WTswo1KM07teU0kXCELSk0iITspfLZqpeuCEIr8gG4xZrWyURq7CR4CAnOaO1wpBGzK+j6jNLZbqnR95tRBvxd+NL0W60Xs/BN1tejacdD0jrt4Fs9bKfI3Y8st2LvjJ7q/6LR2XDWxPTgBc7ZgtoDdmrorNHY+TDEWMImBRQIGAgYQMBAwEDCAgG2V7T5oTsDwCLa5WotODiRg21Q5QtMP1FH2e6NfBCxOrut9tu5e4UXh02/WzrXD4Fn2J+B2uAsRwfdRea7ZDqE3pn2Of8bNbsn/YQmh54AWzPJBFwFBTOFZibeb84Z0rycCFhau0O4vhcfkNREhm3326dYDlk2orY5a6cLSiJD51FOfKYRLmnfZ2t+Rkz+21KpIoNhtJH3o57F7+cA5qIRgRv7Pu3Y9znirRf5uzdVFugYQb+eKH+RevQwC5s12hfTlaAlBwCZjYJGAAQQMBAwEDCBgIGAgYAABAwEDCBh2GzDuORKwh8gC3wcBG2SbKpwPtFZG9pmv3ATfmLlmtLqWbtW6Tjps2j9/OkLKHl8EzOqk4cUbRn573B/5uOgixwIS2wI12vjyLQI2Tx12iPw6in4C5l2LHSLCtXTtZTzfw8IBk67Lsv6MdHldl7iGcNnqP2rCjejWB3Yv35bhGcvWXE9sO/f+jWfHcey9n4hnBEyatlHJhY9l+S5y7Y4LfS120oK5jnW9WNFNC+ate3JZyIXLgdNGwEJD9jEStKo9hnBZpPhQePPAoY1aP/dR+zv/sK3ljmsw2zDBJbBmw84VjqECE3AsYO0KXeNR3fO8z1z5IdZZ8YOi3+ImOkZkE8JF6wUvOeHCmkJGuBBd9B8dwxGpPaJmE14SDltXwDMoCgAAAAAAAAAAAAAAAAAAAAAAAAAAAGBZ/wCFydwJR7NKoQAAAABJRU5ErkJggg==", "verge": "data:image/png;base64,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"};
 /* a hue per platform, for the tags on the 安装 card */
 var PLATFORM_HUE = { macOS: 'violet', iOS: 'peach', iPadOS: 'peach', Windows: 'blue', Linux: 'amber', Android: 'green', tvOS: 'teal' };
 /* platforms always read in this order, whatever order an app lists them in */
@@ -2448,7 +2444,7 @@ function fmtTime(iso) {
 function mkSeg(items, idx, o) {
   o = o || {};
   return { value: idx, hue: o.hue == null ? 'violet' : (o.hue || undefined), 'aria-label': o.label || undefined, className: o.cls || undefined,
-    items: items.map(function (it, i) { return { value: i, label: it.text || undefined, icon: it.icon || undefined, ariaLabel: it.label || it.text || undefined }; }),
+    items: items.map(function (it, i) { return { value: i, label: it.text || undefined, icon: it.icon || undefined, tip: it.tip || undefined, ariaLabel: it.label || it.text || undefined }; }),
     onChange: function (v) { var it = items[v]; if (it && it.pick) it.pick(); } };
 }
 function markLast(rows) { if (rows.length) rows[rows.length - 1].lastCls = 'last'; return rows; }
@@ -2482,7 +2478,11 @@ var SETTING_CANDIDATES = [
     { name: '导出 / 导入方案', desc: '把整个方案存成一个文件，或从文件恢复' },
     { name: '恢复示例', desc: '清空当前方案，回到演示数据' } ] }
 ];
-var THEME_IDS = ['light', 'dark'];
+var THEME_IDS = ['light', 'dark', 'auto'];
+function readSysTheme() {
+  if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
+  return 'light';
+}
 var DENSITY_IDS = ['compact', 'standard', 'relaxed'];
 var SCOPE_BASE = [{ v: 'all', label: '全部来源' }, { v: 'subs', label: '全部订阅' }, { v: 'mine', label: '我的节点' }];
 var MODE_LABEL = { select: '手动', urltest: '测速', fallback: '故障转移', loadbalance: '负载均衡', smart: '智能' };
@@ -2576,6 +2576,7 @@ class Component extends DCLogic {
       pv: 'surge',
       past: [], future: [],
       theme: THEME_IDS.indexOf(p.theme) >= 0 ? p.theme : THEME_IDS[0],
+      sysTheme: readSysTheme(),
       density: DENSITY_IDS.indexOf(p.density) >= 0 ? p.density : 'standard',
       app: 'surge', connClient: ['surge', 'shadowrocket', 'mihomo'].indexOf(p.connClient) >= 0 ? p.connClient : 'surge', mihomoApp: 'verge', connTab: 'install', connPrev: null, qrOpen: false, navMode: ['wide', 'narrow', 'hidden'].indexOf(p.navMode) >= 0 ? p.navMode : 'wide',
       view: view, sourceId: view === 'source' ? 'demoline' : null,
@@ -2584,7 +2585,7 @@ class Component extends DCLogic {
       route: ['lib', 'connect', 'settings'].indexOf(p.route) >= 0 ? p.route : 'app', libTheme: 'both',
       sourceTab: 'excludes', resultTab: 'nodes', drawer: false,
       modal: null, linkOpen: {}, highlight: null, selected: {}, selName: '', collapsed: {}, mineOpen: true,
-      search: '', ruleSearch: '', drafts: {}, toast: null, confirm: null, focus: null, groupsPop: null,
+      ruleSearch: '', drafts: {}, toast: null, confirm: null, focus: null, groupsPop: null,
       leftW: clampW(p.leftW, 300), rightW: clampW(p.rightW, 400), drag: null, menu: null,
       enc: null, res: null, updating: false
     };
@@ -2602,18 +2603,23 @@ class Component extends DCLogic {
       document.addEventListener('keydown', this.srcEsc);
     }
     if (!this.libInst && typeof window !== 'undefined' && window.matchMedia) {
-      var mq1 = window.matchMedia('(max-width: 1279px)'), mq2 = window.matchMedia('(max-width: 639px)');
+      var mq1 = window.matchMedia('(max-width: 1279px)'), mq2 = window.matchMedia('(max-width: 639px)'), mq3 = window.matchMedia('(prefers-color-scheme: dark)');
       var onMq = function () {
         var next = readVpTier();
         if (next !== me.state.vpTier) me.setState({ vpTier: next, sideOvr: null, drawer: false, menu: null });
       };
-      if (mq1.addEventListener) { mq1.addEventListener('change', onMq); mq2.addEventListener('change', onMq); }
-      else if (mq1.addListener) { mq1.addListener(onMq); mq2.addListener(onMq); }
+      var onSysTheme = function () {
+        var next = readSysTheme();
+        if (next !== me.state.sysTheme) me.setState({ sysTheme: next });
+      };
+      if (mq1.addEventListener) { mq1.addEventListener('change', onMq); mq2.addEventListener('change', onMq); mq3.addEventListener('change', onSysTheme); }
+      else if (mq1.addListener) { mq1.addListener(onMq); mq2.addListener(onMq); mq3.addListener(onSysTheme); }
       this.mqCleanup = function () {
-        if (mq1.removeEventListener) { mq1.removeEventListener('change', onMq); mq2.removeEventListener('change', onMq); }
-        else if (mq1.removeListener) { mq1.removeListener(onMq); mq2.removeListener(onMq); }
+        if (mq1.removeEventListener) { mq1.removeEventListener('change', onMq); mq2.removeEventListener('change', onMq); mq3.removeEventListener('change', onSysTheme); }
+        else if (mq1.removeListener) { mq1.removeListener(onMq); mq2.removeListener(onMq); mq3.removeListener(onSysTheme); }
       };
       onMq();
+      onSysTheme();
     }
     if (this.libInst) return;
     var p = this.props || {};
@@ -3829,17 +3835,12 @@ class Component extends DCLogic {
     /* result column: the plan's result, independent of any client — what a client drops (unsupported nodes) or renames
        (FINAL / MATCH) shows on the 接入 page, next to that client */
     var client = appById(s.app).client;
-    var q = s.search.trim().toLowerCase();
-    var matchQ = function (n) { return !q || n.name.toLowerCase().indexOf(q) >= 0 || String(n.server || '').toLowerCase().indexOf(q) >= 0; };
-    // section counts follow what is listed: while searching, each header shows its matches (and the total, faint),
-    // sections without a match drop out, collapsed sections open so matches are never hidden
     var section = function (id, name, all, loading) {
-      var hit = all.filter(matchQ);
-      var open = q ? true : !s.collapsed[id];
+      var open = !s.collapsed[id];
       return {
-        id: id, name: name, n: hit.length, total: all.length, filtered: !!q && hit.length !== all.length, open: open, chevCls: open ? 'open' : '', loading: loading,
-        toggle: function () { if (q) return; var c = Object.assign({}, self.state.collapsed); if (c[id]) delete c[id]; else c[id] = true; self.setState({ collapsed: c }); },
-        rows: markLast(hit.map(function (n) { return nodeRow(n, res, true); }))
+        id: id, name: name, n: all.length, total: all.length, filtered: false, open: open, chevCls: open ? 'open' : '', loading: loading,
+        toggle: function () { var c = Object.assign({}, self.state.collapsed); if (c[id]) delete c[id]; else c[id] = true; self.setState({ collapsed: c }); },
+        rows: markLast(all.map(function (n) { return nodeRow(n, res, true); }))
       };
     };
     var sections = doc.sources.map(function (x) {
@@ -3847,8 +3848,6 @@ class Component extends DCLogic {
       return section(x.id, x.name, bs.all, !!s.loading[x.id]);
     });
     sections.push(section('mine', '我的节点', res.nodes.filter(function (n) { return n.mine; }), false));
-    var matchedNodes = sections.reduce(function (a, sec) { return a + sec.n; }, 0);
-    if (q) sections = sections.filter(function (sec) { return sec.n > 0; });
     var autoVisible = res.autoGroups.filter(function (a) { return a.nodes.length > 0; });
     var autoNames = autoVisible.map(function (a) { return a.name; });
     var autoByName2 = {}; autoVisible.forEach(function (a) { autoByName2[a.name] = a; });
@@ -3900,10 +3899,9 @@ class Component extends DCLogic {
       tabNodes: s.resultTab === 'nodes', tabGroups: s.resultTab === 'groups', tabRules: s.resultTab === 'rules', tabRps: s.resultTab === 'rproviders' || s.resultTab === 'rules', ttlRps: s.resultTab === 'rproviders', rpsHead: s.resultTab === 'rules' && (res.ruleProviders || []).length > 0,
       goNodes: tabS({ resultTab: 'nodes' }), goGroups: tabS({ resultTab: 'groups' }), goRules: tabS({ resultTab: 'rules' }), goRps: tabS({ resultTab: 'rproviders' }),
       rps: rRps, rpsN: rRps.length, noRps: rRps.length === 0,
-      count: s.resultTab === 'nodes' ? (q ? matchedNodes : res.eff.length) : s.resultTab === 'groups' ? rgroups.length : allRules.length,
-      noMatch: !!q && matchedNodes === 0, searchText: s.search.trim(),
+      count: s.resultTab === 'nodes' ? res.eff.length : s.resultTab === 'groups' ? rgroups.length : allRules.length,
       bodyCls: s.updating ? 'busy' : '',
-      search: s.search, searchChange: function (e) { self.setState({ search: e.target.value }); },
+      wheel: function (e) { if (e.target === e.currentTarget) { var sc = e.currentTarget.querySelector('.scroll'); if (sc) sc.scrollTop += e.deltaY; } },
       hlOn: !!s.highlight, hlN: s.highlight ? s.highlight.n : 0, hlCancel: setS({ highlight: null }),
       dimCls: s.highlight ? 'hl-dim' : '',
       selOn: selKeys.length > 0, selN: selKeys.length, selName: s.selName,
@@ -4233,8 +4231,9 @@ class Component extends DCLogic {
     var gSrc = this.ghost('src', srcVM), gSub = this.ghost('sub', mSub), gNode = this.ghost('node', mNode), gClient = this.ghost('client', mClient);
     var tier = s.vpTier || 0;
     var effSideMode = tier === 2 ? 'wide' : (s.sideOvr || (tier === 1 ? 'narrow' : 'wide'));
+    var effTheme = s.theme === 'auto' ? (s.sysTheme || readSysTheme()) : s.theme;
     var out = {
-      theme: s.theme, density: s.density,
+      theme: effTheme, density: s.density,
       route: s.route, hasTopbar: true, rkCls: (s.reorder ? 'is-rk' : '') + (s.drag ? ' is-col-drag' : ''),
       routeFx: this.fx('route', s.route), routeDir: this.dir('route', s.route, ['app', 'connect', 'lib', 'settings'].indexOf(s.route)),
       isApp: s.route === 'app', isConnect: s.route === 'connect', isLib: s.route === 'lib', isSettings: s.route === 'settings', libOpen: setS({ route: 'lib' }), libBack: setS({ route: 'app' }),
@@ -4261,7 +4260,7 @@ class Component extends DCLogic {
             { value: 'rules', label: '分流规则', icon: 'rules', count: doc.rules.length }
           ] },
           { key: 'clients', label: '客户端', items: CC.map(function (c) {
-            return { value: c, label: clientLabel(c), image: APP_ICONS[c] || undefined, tint: true, icon: APP_ICONS[c] ? undefined : 'monitor',
+            return { value: c, label: clientLabel(c), icon: c === 'surge' ? 'surge' : c === 'shadowrocket' ? 'shadowrocket' : 'monitor',
               action: { icon: 'sliders', label: clientLabel(c) + ' 配置', tip: '配置', onClick: function () { self.openClientModal(c); } } };
           }) },
           { key: 'sys', pin: 'bottom', items: [
@@ -4271,7 +4270,14 @@ class Component extends DCLogic {
         ] },
       setDensityDd: mkdd('density-set', s.density, DENSITY_OPTS, function (v) { self.setState({ density: v }); }, { minW: 110 }),
       setCands: SETTING_CANDIDATES,
-      themeSeg: mkSeg(THEME_IDS.map(function (id) { return { icon: id === 'light' ? 'sun' : 'moon', label: id === 'light' ? '亮色' : '暗色', pick: function () { self.setState({ theme: id }); } }; }), Math.max(0, THEME_IDS.indexOf(s.theme)), { cls: 'seg-theme', label: '主题' }),
+      themeSeg: mkSeg(THEME_IDS.map(function (id) {
+        var lbl = id === 'light' ? '亮色' : id === 'dark' ? '暗色' : '跟随系统';
+        return { icon: id === 'light' ? 'sun' : id === 'dark' ? 'moon' : 'contrast', label: lbl, tip: lbl, pick: function () { self.setState({ theme: id }); } };
+      }), Math.max(0, THEME_IDS.indexOf(s.theme)), { cls: 'seg-theme', label: '主题' }),
+      themeSetSeg: mkSeg(THEME_IDS.map(function (id) {
+        var lbl = id === 'light' ? '亮色' : id === 'dark' ? '暗色' : '跟随系统';
+        return { icon: id === 'light' ? 'sun' : id === 'dark' ? 'moon' : 'contrast', text: lbl, pick: function () { self.setState({ theme: id }); } };
+      }), Math.max(0, THEME_IDS.indexOf(s.theme)), { label: '主题' }),
       midFx: this.fx('mid', s.schemeTab), srcFx: this.fxOpen('src', s.view === 'source' ? s.sourceId + '|' + s.sourceTab : null), srcDir: this.dir('src', s.sourceId + '|' + s.sourceTab, ['excludes', 'nodes', 'groups', 'rules'].indexOf(s.sourceTab)),
       midDir: this.dir('mid', s.schemeTab, ['subs', 'tags', 'groups', 'rules'].indexOf(s.schemeTab)),
       noUndo: s.past.length === 0, noRedo: s.future.length === 0,

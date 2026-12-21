@@ -5,20 +5,53 @@ mod rule;
 mod source;
 
 pub use proxy::{ExpectedStatus, HealthCheck, NameReplacement, ProxyOverrides, ProxyProvider};
-pub use rule::{RuleFormat, RuleProvider, RuleSetItem, RuleSource};
+pub use rule::{RuleFormat, RuleProvider, RuleSource};
 pub use source::{ExternalResource, ProviderSource};
 
 use super::{ExtraFields, Policy, PolicyIndex, PolicyRef, ProxyGroup, ResolveError};
 use serde::{Deserialize, Serialize};
 
-/// 在独立区块中声明的供应。名称属于注册位置，区段内就地声明无需伪造名称。
-#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
-pub struct NamedProvider<P> {
-    /// 供其他配置项引用的资源名，与策略名称独立。
-    pub name: String,
-    /// 与区段内相同的声明，JSON 中与 name 同级。
-    #[serde(flatten)]
-    pub provider: P,
+/// 没有名称的就地供应使用此值。独立列表中的同名资源仍按真实名称处理。
+pub const ANONYMOUS_PROVIDER_NAME: &str = "ANONYMOUS_PROVIDER";
+
+pub(crate) fn anonymous_provider_name() -> String {
+    ANONYMOUS_PROVIDER_NAME.to_owned()
+}
+
+pub(crate) fn is_anonymous_provider_name(name: &str) -> bool {
+    name == ANONYMOUS_PROVIDER_NAME
+}
+
+/// 独立列表要求显式名称。即使资源名与匿名占位值同名，也要原样写出。
+pub(crate) mod named_providers {
+    use super::ANONYMOUS_PROVIDER_NAME;
+    use serde::ser::SerializeSeq;
+    use serde::{Deserialize, Deserializer, Serialize, Serializer};
+    use serde_json::Value;
+
+    pub fn deserialize<'de, P: Deserialize<'de>, D: Deserializer<'de>>(input: D) -> Result<Vec<P>, D::Error> {
+        Vec::<Value>::deserialize(input)?
+            .into_iter()
+            .map(|provider| {
+                if provider.get("name").is_none() {
+                    return Err(serde::de::Error::missing_field("name"));
+                }
+                P::deserialize(provider).map_err(serde::de::Error::custom)
+            })
+            .collect()
+    }
+
+    pub fn serialize<P: Serialize, S: Serializer>(providers: &[P], output: S) -> Result<S::Ok, S::Error> {
+        let mut seq = output.serialize_seq(Some(providers.len()))?;
+        for provider in providers {
+            let mut value = serde_json::to_value(provider).map_err(serde::ser::Error::custom)?;
+            if let Value::Object(fields) = &mut value {
+                fields.entry("name").or_insert_with(|| ANONYMOUS_PROVIDER_NAME.into());
+            }
+            seq.serialize_element(&value)?;
+        }
+        seq.end()
+    }
 }
 
 /// 内联节点或策略组可以直接给出定义，也可以复用已有策略。
@@ -46,6 +79,9 @@ impl<T: Policy> InlinePolicy<T> {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct PolicyProvider {
+    /// 独立资源的名称。就地引入时使用 [`ANONYMOUS_PROVIDER_NAME`]。
+    #[serde(default = "anonymous_provider_name", skip_serializing_if = "is_anonymous_provider_name")]
+    pub name: String,
     /// 按文档顺序保留本地、远程和内联来源。
     pub sources: Vec<ProviderSource<InlinePolicy<ProxyGroup>>>,
     /// 客户端扩展字段。

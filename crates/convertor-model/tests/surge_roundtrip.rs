@@ -1,16 +1,71 @@
-use convertor_model::client_profile::{ClientProfile, SurgeProfile};
-use convertor_model::profile::{PolicyRef, ProviderSource, ProxyProtocol, RuleCondition, RuleOption, SectionEntry};
+use convertor_model::client_profile::{ClientProfile, SectionEntry, SurgeProfile};
+use convertor_model::profile::{Entry, PolicyRef, ProviderSource, ProxyProtocol, RuleCondition, RuleOption};
 
 const MOCK: &str = include_str!("../../convertor/test-assets/surge/mock_profile.conf");
 const CONVERSION: &str = include_str!("../../convertor/test-assets/surge/conversion_profile.conf");
 
 #[test]
+fn mixed_ruleset_keeps_its_provider_between_rules_and_its_layout_in_surge() {
+    use convertor_model::profile::RuleProvider;
+    let input = "[Ruleset Streaming]\r\n# heading\r\nDOMAIN,a.example\n\t \n#!include video.dconf, https://cdn.example/rules.conf  ; include\nDOMAIN,b.example\n\n[Rule]\nRULE-SET,Streaming,DIRECT\nFINAL,REJECT";
+    let mut doc = roundtrip(input);
+    let mut fat = doc.to_profile();
+    let wire = serde_json::to_string(&fat).unwrap();
+    assert!(wire.contains("# heading") && !wire.contains("\"blank\""));
+    fat = serde_json::from_str(&wire).unwrap();
+    doc.apply_profile(fat.clone()).unwrap();
+    assert_eq!(doc.encode().unwrap(), input);
+    let RuleProvider::Classical(source) = &mut fat.rule_providers[0] else {
+        panic!()
+    };
+    let ProviderSource::Inline { payload } = &mut source.sources[0] else {
+        panic!()
+    };
+    let [
+        Entry::Comment(heading),
+        Entry::Item(_),
+        Entry::Comment(space),
+        Entry::Provider(p),
+        Entry::Item(last),
+        Entry::Comment(blank),
+    ] = &mut payload[..]
+    else {
+        panic!()
+    };
+    assert_eq!(heading, "# heading");
+    assert_eq!(space, "\t ");
+    assert!(blank.is_empty());
+    assert_eq!(p.comment.as_deref(), Some("; include"));
+    assert!(matches!(p.sources[..], [ProviderSource::File { .. }, ProviderSource::Http { .. }]));
+    last.condition = RuleCondition::Domain("new.example".into());
+    doc.apply_profile(fat).unwrap();
+    assert_eq!(doc.encode().unwrap(), input.replace("b.example", "new.example"));
+}
+
+#[test]
+fn named_ruleset_layout_stays_with_its_name_when_reordered_or_removed() {
+    let a = "[Ruleset A] # A\r\n# first\r\nDOMAIN,a.example\r\n";
+    let b = "[Ruleset B]\n; second\nDST-PORT,23\nDOMAIN,b.example\n";
+    let between = "[Host]\nlocalhost = 127.0.0.1\n";
+    let mut doc = roundtrip(&format!("{a}{between}{b}"));
+    let mut fat = doc.to_profile();
+    fat.rule_providers.reverse();
+    doc.apply_profile(fat.clone()).unwrap();
+    assert_eq!(doc.encode().unwrap(), format!("{b}{between}{a}"));
+    fat.rule_providers.remove(0);
+    doc.apply_profile(fat.clone()).unwrap();
+    let text = doc.encode().unwrap();
+    assert_eq!(text, format!("{between}{a}"));
+    assert_eq!(roundtrip(&text).to_profile(), fat);
+}
+
+#[test]
 fn fat_profile_flows_through_the_document_without_absorbing_host_settings() {
     let mut doc = SurgeProfile::decode(MOCK).unwrap();
     let mut fat = doc.to_profile();
-    assert_eq!(fat.rule_providers[0].name, "Streaming");
+    assert_eq!(fat.rule_providers[0].name(), "Streaming");
     assert_eq!(fat.policy_index().direct_proxies("Local").unwrap()[0].name, "local-socks");
-    if let SectionEntry::Item(rule) = &mut fat.rules[1] {
+    if let Entry::Item(rule) = &mut fat.rules[1] {
         rule.target = PolicyRef::Named("重新分流".into());
     }
     doc.apply_profile(fat).unwrap();
@@ -158,6 +213,30 @@ fn real_profiles_have_structured_nodes_and_ordered_rules() {
 }
 
 #[test]
+fn anonymous_includes_and_a_literal_ruleset_name_survive_the_same_document() {
+    use convertor_model::profile::{ANONYMOUS_PROVIDER_NAME, RuleProvider};
+    let input = "[General]\n#!include general.dconf\n[Proxy]\n#!include proxies.dconf\n[Proxy Group]\n#!include groups.dconf\n[Ruleset ANONYMOUS_PROVIDER]\n#!include streaming.dconf\n[Rule]\n#!include rules.dconf\nRULE-SET,ANONYMOUS_PROVIDER,DIRECT\nFINAL,REJECT\n";
+    let mut doc = roundtrip(input);
+    let fat = doc.to_profile();
+    let RuleProvider::Classical(set) = &fat.rule_providers[0] else {
+        panic!()
+    };
+    let Entry::Provider(nested) = &set.sources[0].inline_payload().unwrap()[0] else {
+        panic!()
+    };
+    assert_eq!(nested.name, ANONYMOUS_PROVIDER_NAME);
+    let wire = serde_json::to_value(&fat).unwrap();
+    assert_eq!(wire["rule_providers"][0]["name"], "ANONYMOUS_PROVIDER");
+    assert!(
+        wire["rule_providers"][0]["sources"][0]["payload"][0]["provider"]
+            .get("name")
+            .is_none()
+    );
+    doc.apply_profile(serde_json::from_value(wire).unwrap()).unwrap();
+    assert_eq!(doc.encode().unwrap(), input);
+}
+
+#[test]
 fn real_providers_and_inline_rulesets_stay_in_place() {
     let doc = roundtrip(MOCK);
     let SectionEntry::Provider(p) = &doc.proxies[1] else { panic!() };
@@ -167,8 +246,8 @@ fn real_providers_and_inline_rulesets_stay_in_place() {
     let external = doc.proxy_groups[1].item().unwrap();
     assert_eq!(external.policy_path.as_ref().unwrap().update_interval, Some(3600));
     assert_eq!(external.options.policy_regex_filter.as_deref(), Some("HK"));
-    assert_eq!(doc.rulesets[0].name, "Streaming");
-    assert_eq!(doc.rulesets[0].rules[2].item().unwrap().options, [RuleOption::NoResolve]);
+    assert_eq!(doc.rule_providers[0].name, "Streaming");
+    assert_eq!(doc.rule_providers[0].rules[2].item().unwrap().options, [RuleOption::NoResolve]);
 }
 
 #[test]
@@ -176,7 +255,7 @@ fn a_rule_set_has_no_target_and_can_be_reused_by_different_main_rules() {
     let source = "[Ruleset Video]\nDOMAIN,video.example\n[Rule]\nRULE-SET,Video,A\nRULE-SET,Video,B\nFINAL,DIRECT";
     let mut doc = roundtrip(source);
     assert_eq!(
-        doc.rulesets[0].rules[0].item().unwrap().condition,
+        doc.rule_providers[0].rules[0].item().unwrap().condition,
         RuleCondition::Domain("video.example".into())
     );
     assert_eq!(doc.rules[0].item().unwrap().target.name(), "A");

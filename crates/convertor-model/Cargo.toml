@@ -11,6 +11,7 @@ repository.workspace = true
 regex = { workspace = true, features = ["std", "unicode"] }
 serde = { workspace = true, features = ["derive", "std"] }
 serde_json = { workspace = true, features = ["std"] }
+thiserror = { workspace = true }
 url = { workspace = true }
 uuid = { workspace = true, features = ["serde"] }
 yaml-rust2 = { workspace = true }

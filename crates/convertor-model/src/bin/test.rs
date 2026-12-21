@@ -1,9 +1,9 @@
-use convertor_model::client_profile::SurgeProfile;
+use convertor_model::client_profile::{SurgeCodecError, SurgeProfile};
 
-fn main() {
+fn main() -> Result<(), SurgeCodecError> {
     let surge_profile = SurgeProfile::decode(include_str!(
         "/Users/bppleman/Library/Mobile Documents/iCloud~com~nssurge~inc/Documents/surge/surge.conf"
-    ))
-    .unwrap();
+    ))?;
     println!("{:?}", surge_profile);
+    Ok(())
 }

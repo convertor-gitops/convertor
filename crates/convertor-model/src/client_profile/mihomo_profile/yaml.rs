@@ -5,7 +5,14 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value};
 use std::str::Chars;
 use yaml_rust2::parser::{Event, Parser};
-use yaml_rust2::scanner::{Marker, TScalarStyle};
+use yaml_rust2::scanner::{Marker, ScanError, TScalarStyle};
+
+impl From<ScanError> for MihomoCodecError {
+    fn from(error: ScanError) -> Self {
+        // 扫描器可能在诊断中包含配置原文，只保留物理行号。
+        Self::at(error.marker().line(), "invalid YAML")
+    }
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub(super) struct Document {
@@ -113,7 +120,7 @@ impl Document {
                     if reading {
                         remaining = remaining
                             .checked_sub(key.len() + v.to_string().len())
-                            .ok_or_else(|| super::invalid("excessive YAML alias expansion"))?;
+                            .ok_or("excessive YAML alias expansion")?;
                         map.insert(key.clone(), v.clone());
                     } else if map.get(key) == Some(v) {
                         map.remove(key);
@@ -339,11 +346,6 @@ impl<'a> Reader<'a> {
             .nth(mark.col())
             .map_or(self.text.len() - line, |(i, _)| i)
     }
-    fn next(&mut self) -> Result<(Event, Marker)> {
-        self.parser
-            .next_token()
-            .map_err(|e| MihomoCodecError::at(e.marker().line(), "invalid YAML"))
-    }
     fn atom(&self, mark: Marker, text: String, style: TScalarStyle, in_flow: bool) -> Result<Parsed> {
         let mut start = self.at(mark);
         let quote = match style {
@@ -416,7 +418,7 @@ impl<'a> Reader<'a> {
         })
     }
     fn node(&mut self, depth: usize, in_flow: bool) -> Result<Parsed> {
-        let (event, mark) = self.next()?;
+        let (event, mark) = self.parser.next_token()?;
         let error = |reason| MihomoCodecError::at(mark.line(), reason);
         if depth > 100 {
             return Err(error("YAML nesting limit exceeded"));
@@ -453,13 +455,9 @@ impl<'a> Reader<'a> {
         let mut cursor = start + usize::from(flow);
         let mut indent = mark.col();
         let tail = loop {
-            let (next, loc) = self
-                .parser
-                .peek()
-                .map_err(|e| MihomoCodecError::at(e.marker().line(), "invalid YAML"))?
-                .clone();
+            let (next, loc) = self.parser.peek()?.clone();
             if matches!(next, Event::MappingEnd | Event::SequenceEnd) {
-                self.next()?;
+                self.parser.next_token()?;
                 if flow {
                     let end = self.at(loc) + 1;
                     let tail = self
@@ -473,7 +471,7 @@ impl<'a> Reader<'a> {
                 break String::new();
             }
             let key = if mapping {
-                let (Event::Scalar(key, ..), pos) = self.next()? else {
+                let (Event::Scalar(key, ..), pos) = self.parser.next_token()? else {
                     return Err(error("expected a scalar YAML key"));
                 };
                 if children.is_empty() && !flow {
@@ -488,7 +486,7 @@ impl<'a> Reader<'a> {
             } else {
                 None
             };
-            let (anchor, alias) = match self.parser.peek().map_err(|_| error("invalid YAML"))?.0 {
+            let (anchor, alias) = match self.parser.peek()?.0 {
                 Event::Scalar(_, _, id, _) | Event::MappingStart(id, _) | Event::SequenceStart(id, _) if id != 0 => (Some(id), None),
                 Event::Alias(id) => (None, Some(id)),
                 _ => (None, None),
@@ -560,8 +558,8 @@ pub(super) fn parse(input: &str) -> Result<(Document, Value)> {
         parser: Parser::new_from_str(text),
         lines: std::iter::once(0).chain(text.match_indices('\n').map(|(i, _)| i + 1)).collect(),
     };
-    reader.next()?;
-    let (event, mark) = reader.next()?;
+    reader.parser.next_token()?;
+    let (event, mark) = reader.parser.next_token()?;
     let eol = if text.contains("\r\n") { "\r\n" } else { "\n" }.to_owned();
     if event == Event::StreamEnd {
         return Ok((
@@ -587,7 +585,7 @@ pub(super) fn parse(input: &str) -> Result<(Document, Value)> {
     if !parsed.value.is_object() {
         return Err(MihomoCodecError::at(mark.line(), "expected a YAML mapping"));
     }
-    if reader.next()?.0 != Event::DocumentEnd || reader.next()?.0 != Event::StreamEnd {
+    if reader.parser.next_token()?.0 != Event::DocumentEnd || reader.parser.next_token()?.0 != Event::StreamEnd {
         return Err(MihomoCodecError::at(mark.line(), "expected a single YAML document"));
     }
     let layout = Document {

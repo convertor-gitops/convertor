@@ -6,7 +6,6 @@ use crate::plan::{
 };
 use crate::profile;
 use std::collections::{BTreeMap, BTreeSet};
-use std::fmt;
 use url::Url;
 
 /// 规则选择结果，保持成员次序。规则集的引用地址由交付端决定。
@@ -22,13 +21,14 @@ pub enum SelectedRule {
         key: RuleSetKey,
         /// 引用此桶时使用的策略。
         target: profile::PolicyRef,
-        /// 桶内原序的规则内容，保留逐条选项与注释。
-        payload: Vec<profile::Rule>,
+        /// 桶内原序的无目标条目，保留逐条选项与注释。
+        payload: Vec<profile::RuleSetItem>,
     },
 }
 
 /// 规则选择时的输入错误。只记录声明身份，避免暴露订阅链接。
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
+#[error("rule selection failed: {self:?}")]
 pub enum RuleSelectionError {
     /// 重复的订阅源声明。
     DuplicateSource(SourceId),
@@ -38,8 +38,6 @@ pub enum RuleSelectionError {
     MissingRules(SourceId),
     /// 订阅地址无法提供用于匹配的主机名。
     InvalidSubscriptionHost(SourceId),
-    /// 输入应为带目标的主规则，不能把无目标的规则集内容当作主规则。
-    MissingTarget(SourceId, usize),
     /// 重复的分桶声明。
     DuplicateGrouping(AutomaticRuleSetId),
     /// 引用了未声明的自动分桶。
@@ -47,14 +45,6 @@ pub enum RuleSelectionError {
     /// 选择键的来源与分桶方式或范围不符。
     InvalidBucketSource(AutomaticRuleSetId),
 }
-
-impl fmt::Display for RuleSelectionError {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "rule selection failed: {self:?}")
-    }
-}
-
-impl std::error::Error for RuleSelectionError {}
 
 impl RuleMatch {
     fn matches(&self, condition: &RuleCondition, host: &str) -> bool {
@@ -70,36 +60,24 @@ impl RuleMatch {
     }
 }
 
-// 主规则的目标在读取快照时检查一次。之后三种选择方式都用相同的覆盖逻辑。
-#[derive(Clone, Copy)]
-struct Row<'a> {
-    rule: &'a profile::Rule,
-    original: &'a profile::PolicyRef,
+// 直接选取、平铺和按桶引用都保留上游原生动作，除非方案显式覆盖。
+fn selected_target(original: &profile::PolicyRef, replacement: Option<&PolicyRef>) -> profile::PolicyRef {
+    replacement.cloned().map(Into::into).unwrap_or_else(|| original.clone())
 }
 
-impl Row<'_> {
-    fn target(self, replacement: Option<&PolicyRef>) -> profile::PolicyRef {
-        replacement.cloned().map(Into::into).unwrap_or_else(|| self.original.clone())
-    }
-
-    fn inline(self, replacement: Option<&PolicyRef>) -> SelectedRule {
-        SelectedRule::Rule(self.with_target(Some(self.target(replacement))))
-    }
-
-    fn with_target(self, target: Option<profile::PolicyRef>) -> profile::Rule {
-        profile::Rule {
-            condition: self.rule.condition.clone(),
-            target,
-            options: self.rule.options.clone(),
-            comment: self.rule.comment.clone(),
-        }
-    }
+fn inline(rule: &profile::Rule, replacement: Option<&PolicyRef>) -> SelectedRule {
+    SelectedRule::Rule(profile::Rule {
+        condition: rule.condition.clone(),
+        target: selected_target(&rule.target, replacement),
+        options: rule.options.clone(),
+        comment: rule.comment.clone(),
+    })
 }
 
 struct SourceRules<'a> {
     id: SourceId,
     host: String,
-    rows: Vec<Row<'a>>,
+    rules: &'a [profile::Rule],
 }
 
 impl<'a> SourceRules<'a> {
@@ -108,15 +86,11 @@ impl<'a> SourceRules<'a> {
             .ok()
             .and_then(|url| url.host_str().map(str::to_owned))
             .ok_or(RuleSelectionError::InvalidSubscriptionHost(id))?;
-        let mut rows = Vec::with_capacity(rules.len());
-        for (index, rule) in rules.iter().enumerate() {
-            if rule.condition == RuleCondition::MatchAll {
-                continue;
-            }
-            let original = rule.target.as_ref().ok_or(RuleSelectionError::MissingTarget(id, index))?;
-            rows.push(Row { rule, original });
-        }
-        Ok(Self { id, host, rows })
+        Ok(Self { id, host, rules })
+    }
+
+    fn ordinary_rules(&self) -> impl Iterator<Item = &'a profile::Rule> {
+        self.rules.iter().filter(|rule| rule.condition != RuleCondition::MatchAll)
     }
 }
 
@@ -172,7 +146,8 @@ impl Plan {
         Ok(inputs)
     }
 
-    /// 对当前客户端已准备好的各来源主规则执行选择和分桶。输入按来源 ID 查找，顺序由方案决定。
+    /// 读取各来源已装配的主规则。直接选取和平铺返回主规则，按桶引用返回目标及无目标载荷。
+    /// 输入按来源 ID 查找，顺序由方案决定。
     /// 只读取成员选中的来源，缺少该端入口的来源不贡献规则。
     /// 不访问网络、不解析外部依赖，也不根据策略是否存在改写规则或添加兜底。
     pub fn select_rules(
@@ -219,10 +194,9 @@ impl Plan {
                     if let Some(input) = sources.iter().find(|s| s.id == *source) {
                         output.extend(
                             input
-                                .rows
-                                .iter()
-                                .filter(|row| matcher.matches(&row.rule.condition, &input.host))
-                                .map(|row| row.inline(override_target)),
+                                .ordinary_rules()
+                                .filter(|rule| matcher.matches(&rule.condition, &input.host))
+                                .map(|rule| inline(rule, override_target)),
                         );
                     }
                 }

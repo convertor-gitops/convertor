@@ -7,6 +7,12 @@ use serde::{Deserialize, Serialize};
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case", deny_unknown_fields)]
 pub struct ProxyProvider {
+    /// 组通过此名称引用节点供应。就地引入时使用 [`super::ANONYMOUS_PROVIDER_NAME`]。
+    #[serde(
+        default = "super::anonymous_provider_name",
+        skip_serializing_if = "super::is_anonymous_provider_name"
+    )]
+    pub name: String,
     /// 多个来源按声明顺序保留。每个来源独立决定 payload 的用途。
     pub sources: Vec<ProviderSource<InlinePolicy<Proxy>>>,
     /// 加密代理集合的解密密钥。

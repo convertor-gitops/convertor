@@ -16,7 +16,7 @@ pub use automatic_grouping::{AutomaticGroupingId, AutomaticGroupingPlan, GroupDi
 pub use automatic_rule_set::{AutomaticRuleSetId, AutomaticRuleSetPlan, RuleGrouping, RuleOptions, RuleSetKey, SourceScope};
 pub use group::{GroupId, GroupMember, GroupPlan, GroupStrategy};
 pub use policy::{PolicyRef, PolicySelector};
-pub use rule::{Rule, RuleMatch, RuleMember, RulePlan, RuleSelectionError, RuleSelector, RuleSetSelector, SelectedRule};
+pub use rule::{ExplicitRule, RuleMatch, RuleMember, RulePlan, RuleSelectionError, RuleSelector, RuleSetSelector, SelectedRule};
 pub use selector::{
     CompiledSelector, ExcludeCondition, ExcludeSelector, InvalidSelectorRegex, NodeCondition, ProxySelector, Selector, SelectorInput,
     StringMatch, TagSelector, TaggedNodeCondition,
